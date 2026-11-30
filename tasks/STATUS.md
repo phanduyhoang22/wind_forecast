@@ -483,7 +483,7 @@ Kit set up on 2026-11-21. Work before that date followed a 3-agent meeting proce
 ## T32 — Chronos-T5 known-corpus TSFM arm (M23)
 - owner: worker | priority: P1 | status: TODO | attempt_count: 0 | created: 2026-11-30 (Leader, M23)
 - goal: a zero-shot TSFM whose pretraining corpus is published and has no NREL WTK/SEA data (`docs/t24_tsfm_corpus.md`, T24-c).
-- frozen plan (before any run): model `amazon/chronos-t5-base` (pinned HF revision recorded), same origins/metrics/contexts (512 primary, 96 matched) and the same descriptive comparison as the T24 M22 frozen plan; sample-based forecasts with a fixed seed (0) and the package default number of samples, median as point forecast; descriptive only, outside Holm.
+- frozen plan (before any run): model `amazon/chronos-t5-base` (pinned HF revision recorded), same origins/metrics/contexts (512 primary, 96 matched) and the same descriptive comparison as the T24 M22 frozen plan; sample-based forecasts with a fixed seed (0) and the package default number of samples, median as point forecast; descriptive only, outside Holm. Leader 2026-11-30 (before the GPU run, after the CPU OOM at batch 256 reported by the worker): `--batch 32` fixed for the T4 run (results depend on batch size via the per-batch seed), recorded in RESULTS.
 - acceptance_criteria: (1) one MODELS entry (+ seed handling) in `scripts/30_tsfm.py`; existing Bolt behaviour unchanged (selftest; one Bolt site re-run on the same device within 1e-6, or documented why not); (2) selftest passes; (3) qa PASS before the GPU run; (4) results in RESULTS whatever the direction; (5) latest HANDOFF section 7 checks with real output or NOT_VERIFIED.
 - allowed_paths: `scripts/30_tsfm.py`, `results/tsfm_loso8.csv` (append rows, new model key)
 
