@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-11-30 23:00 — leader — T21 DONE, họp M21, T24 phase A đang chạy
+- Làm được: Colab kiểm tra khớp HANDOFF; ghép CSV Mamba (md5 27fc5a92) + RF → 2592 dòng, `--stats` (R37); qa phase B PASS; commit `bd7cddc`; dọn 9 worktree; contract T24 (`481981f`), worker T24 phase A đang chạy.
+- Quyết định: M21 (agent + Director theo ủy quyền User): phương án B — 1h có ý nghĩa với cả 2 scaler; 3h/6h chỉ có ý nghĩa với S1, biên mỏng; S2 hỏng do scaler cửa sổ ngắn; T21 APPROVE → DONE; trigger RevIN bật → T27.
+- Dở dang / bước tiếp: QA T24 phase A → chạy Colab; T23 LightGBM E1 (CPU, khi không có job khác); T28 viết lại phần transfer; T29 ghi chú S2.
+- Mở chat tiếp: /role leader T24
+
 ## 2026-11-28 06:06 — leader — handoff: RF T21 xong, T23 phase A merge, tắt máy
 - Làm được: RF T21 24/24 fold, 1296 dòng (R36, `14bb563`); T23 phase A qa vòng 2 PASS, merge `32b3589`; T25 bước 1 DONE (`5a20aa8`); shift check 0 FAIL.
 - Quyết định: User: xong RF thì handoff + tắt máy, không chạy LightGBM đêm nay; CSV Mamba T21 chép qua Colab lần sau; LOSO LightGBM chỉ chạy đủ 8 site, CSV mới (QA-T23-04).
