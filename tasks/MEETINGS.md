@@ -2,6 +2,18 @@
 
 Meetings M01–M08 (2026-11-09 → 2026-11-15) were held before the kit with three standing agents (methods/statistics reviewer, wind-energy domain expert, ML engineer) and Claude deciding by majority. Full minutes (Vietnamese): `docs/NHAT_KY_DU_AN.md` §5 and later sections; briefs: `docs/meetings/`. From now on, meetings follow `/meeting` (qa, worker, Leader, Director, User decides).
 
+## M23 — 2026-11-30 — T24 result: zero-shot Chronos-Bolt ≈ Mamba-W LOSO (M22 trigger)
+- trigger: M22 frozen trigger fired: TSFM c512 above Mamba-W LOSO on the 8-site mean at 6h (0.128 vs S0 0.124 / S1 0.125) and on >= 5/8 sites at 3h/6h vs S1.
+- evidence: R38 (`results/tsfm_loso8.csv`, md5 5364f18e), M22 frozen plan (STATUS T24). c512 skill 0.081/0.082/0.128; vs LOSO S1 wins 1/5/5, exact Wilcoxon p 0.078/0.945/0.742 (descriptive); vs E1 Mamba (0.161/0.218/0.279) 0/8 wins, p 0.008. c96 below persistence (-0.001/-0.084/-0.109). qa phase B pending.
+- question: how does the paper state the TSFM result and does it change the transfer claim (M21) or the paper framing?
+- options: A) keep current plan: report TSFM descriptively as "a zero-shot univariate foundation model at its native context reaches about the same skill as Mamba-W LOSO (no significant difference, contamination not excluded), both well below site-trained models"; transfer claim (M21) unchanged. B) A + reframe the transfer section: the LOSO result is "on par with a zero-shot foundation model", which lowers the novelty of the LOSO claim; Discussion emphasises cost (CPU latency, params) and multivariate interpretability (SHAP) as Mamba's added value. C) A + extra run before wording: TSFM fine-tuning or Mamba long-context (rejected in M22 as confirmatory) -> not proposed as confirmatory.
+- qa:
+- worker:
+- leader:
+- director recommendation:
+- decision (agent meeting + Director under User delegation 2026-11-30):  | status: DECISION_PENDING
+- action items:
+
 ## M22 — 2026-11-30 — T24 risks before full TSFM results (contamination, context, possible claim change)
 - trigger: User 2026-11-30 asked for a meeting on the T24 risks; T24 phase B (full 8 sites, Colab T4) is running, no full-test score seen yet.
 - evidence: T24 phase A qa PASS (`614d969`); CPU smoke only (not results): site A first 100/300 test origins, Chronos-Bolt-base skill vs persistence 1h/3h/6h: context 512 0.40/0.44/0.46 (n=100, qa) and 0.30/0.28/0.33 (n=300, worker); context 96 0.08/-0.01/-0.18 and 0.19/0.02/-0.03. Reference: Mamba-W LOSO S1 mean skill 0.093/0.089/0.125 (R37); E1 per-site models ~0.15-0.28 (M18). Corpus note `docs/t24_tsfm_corpus.md`: Bolt training corpus unpublished; documented Chronos corpus includes Wind Farms (AU wind power), WeatherBench (wind), NREL Solar; NREL WIND Toolkit not listed.
