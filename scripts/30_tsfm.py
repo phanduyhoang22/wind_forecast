@@ -11,6 +11,7 @@ dau tap test (chi qua khu, khong bao gio tuong lai). Du bao diem = trung vi (qua
 horizon 4/12/24 buoc lay tu MOT lan goi nhieu buoc. Khong tinh chinh, khong fine-tune, khong dung nhan val/test.
 
     py scripts/30_tsfm.py                                       (Colab T4, 8 tram -> results/tsfm_loso8.csv)
+    py scripts/30_tsfm.py --models chronos-t5-base              (T32, Colab T4, cung goc/context)
     py scripts/30_tsfm.py --selftest
     py scripts/30_tsfm.py --sites A --max-origins 300 --out <scratch>/t.csv   (chay thu CPU)
 """
@@ -26,7 +27,17 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(os.path.dirname(HERE), "results")
-MODELS = {"chronos-bolt-base": "amazon/chronos-bolt-base"}
+MODELS = {"chronos-bolt-base": "amazon/chronos-bolt-base",
+          "chronos-t5-base": "amazon/chronos-t5-base"}
+# T32 (M23): T5 ghim revision HF (api/models/amazon/chronos-t5-base, sha tra cuu 2026-11-30);
+# Bolt giu nguyen cach nap cu (khong revision) de ket qua T24 khong doi
+REVISIONS = {"chronos-t5-base": "ad294eaacead15db499b740ea4122266dd2a81a2"}
+# T5 du bao bang lay mau (num_samples mac dinh cua goi), trung vi = quantile 0.5 cua cac mau.
+# Seed 0 dat lai truoc MOI batch -> ket qua 1 batch chi phu thuoc noi dung batch (va kich thuoc),
+# khong phu thuoc thu tu/so batch chay truoc. Lap lai chi dam bao tren cung thiet bi + phien ban torch;
+# CPU vs GPU, hoac doi --batch, se cho mau khac.
+SAMPLED = {"chronos-t5-base"}
+SEED = 0
 
 
 def _load(mod, path):
@@ -69,9 +80,12 @@ def forecast(predict, ws, idx, c, batch):
 def chronos_predictor(name, device):
     import torch
     from chronos import BaseChronosPipeline
-    pipe = BaseChronosPipeline.from_pretrained(MODELS[name], device_map=device)
+    kw = {"revision": REVISIONS[name]} if name in REVISIONS else {}
+    pipe = BaseChronosPipeline.from_pretrained(MODELS[name], device_map=device, **kw)
 
     def predict(ctx, steps):
+        if name in SAMPLED:
+            torch.manual_seed(SEED)
         with torch.no_grad():
             q, _ = pipe.predict_quantiles(torch.from_numpy(ctx), prediction_length=steps, quantile_levels=[0.5])
         return q[..., 0].float().cpu().numpy()
@@ -161,6 +175,9 @@ def _selftest(data_dir):
     assert np.array_equal(p, y_true(lin, idx)) and np.array_equal(p, forecast(oracle, lin, idx, 512, 1000))
     tag = lambda ctx, steps: np.tile(np.arange(1000, 1000 + steps, dtype=np.float32), (len(ctx), 1))
     assert (forecast(tag, ws, idx, 96, 5) == np.array([999 + k for k in KS], np.float32)).all()
+    # (d) T32: moi model ghim/lay mau deu co trong MODELS; sha day du 40 ky tu
+    assert set(REVISIONS) <= set(MODELS) and SAMPLED <= set(MODELS)
+    assert all(len(v) == 40 for v in REVISIONS.values())
     print("selftest 30: dat (y_true vs y_raw persistence: lech max {:.1f} m/s; ws(t) MinMax nguoc vs tho: {:.1e})"
           .format(worst, now_d))
 
@@ -168,7 +185,7 @@ def _selftest(data_dir):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--models", default=",".join(MODELS))
+    ap.add_argument("--models", default="chronos-bolt-base", help="T32: chronos-t5-base phai chon tuong minh")
     ap.add_argument("--sites", default=",".join(dp.SITES))
     ap.add_argument("--context", default="512,96", help="do dai context (buoc 15 phut), co dinh truoc khi cham")
     ap.add_argument("--batch", type=int, default=256)
