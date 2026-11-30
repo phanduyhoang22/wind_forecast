@@ -10,58 +10,72 @@ E1 tables and tests: see Section 3.1 in `section3_results.md`. Below, the only E
 
 ## 3.2 Zero-shot transfer: leave-one-site-out (LOSO, 8 folds)
 
-In each fold, Mamba with the wind-only set W is trained on the other seven sites (early stopping on their validation partitions) and applied without retraining to the held-out site, which is scaled with min–max statistics of its own training partition ("zero-shot with target climatology scaling"). Three seeds per fold <!-- README.md:97 (--seeds 3); scripts/22_transfer_stats.py:28 (SEEDS 0-2); M08 -->. RF-W (max_depth 16) <!-- README.md:98 (--tuned results/tuned_rf_d16.json); results/tuned_rf_d16.json; M07, M08; Section 2.5.3 --> is the comparator; the pooled ("global") model trained on all eight sites is an upper reference that has seen the target's training data.
+In each fold, Mamba with the wind-only set W is trained on the other seven sites (early stopping on their validation partitions) and applied without retraining to the held-out site, which is scaled with min–max statistics of its own training partition ("zero-shot with target climatology scaling", scaler S0). The same trained models are also evaluated with the pre-registered target-free scaler S1, fitted on the pooled training partitions of the seven source sites (Section 2.6) <!-- R37 / results/loso8_scaler_stats.csv; scripts/27_loso_scaler.py:60-70 -->. Three seeds per fold <!-- README.md:97 (--seeds 3); scripts/22_transfer_stats.py:28 (SEEDS 0-2); M08 -->. RF-W (max_depth 16) <!-- README.md:98 (--tuned results/tuned_rf_d16.json); results/tuned_rf_d16.json; M07, M08; Section 2.5.3 --> is the comparator; the pooled ("global") model trained on all eight sites is an upper reference that has seen the target's training data.
 
-**Table 3.2a.** Per-site skill (%) vs persistence, median seed.
+**Table 3.2a.** Per-site skill (%) vs persistence, median seed. S0 = target training-partition scaler, S1 = target-free pooled-source scaler.
 
-| Site | Regime | LOSO Mamba-W 1 h | 3 h | 6 h | LOSO RF-W 1 h | 3 h | 6 h | Global Mamba-W 1 h | 3 h | 6 h |
-|---|---|---|---|---|---|---|---|---|---|---|
-| A | Inland | 11.3 | 10.2 | 15.3 | 9.5 | 10.6 | 15.8 | 15.1 | 19.0 | 25.7 |
-| B | Coastal | 2.6 | 0.6 | 3.9 | 3.5 | 4.5 | 7.0 | 12.2 | 15.3 | 19.5 |
-| C | Complex | 16.6 | 18.9 | 25.6 | 8.3 | 7.8 | 11.3 | 19.0 | 24.3 | 33.3 |
-| D | Offshore | 0.5 | −1.1 | −7.0 | 0.9 | −7.1 | −13.0 | 6.7 | 2.7 | 3.5 |
-| E | Inland | 13.7 | 13.0 | 19.1 | 9.1 | 9.5 | 14.4 | 18.6 | 25.7 | 34.7 |
-| F | Coastal | 9.4 | 12.8 | 20.1 | 6.3 | 7.7 | 10.8 | 17.6 | 24.0 | 34.0 |
-| G | Complex | 11.7 | 15.5 | 20.3 | 8.9 | 9.2 | 11.7 | 16.0 | 22.9 | 28.9 |
-| H | Offshore | 5.3 | −0.1 | 1.5 | 3.6 | −2.9 | −3.1 | 7.7 | 9.4 | 12.1 |
-| Mean | | 8.9 | 8.7 | 12.4 | 6.3 | 4.9 | 6.9 | 14.1 | 17.9 | 24.0 |
+| Site | Regime | LOSO Mamba-W S0 1 h | 3 h | 6 h | LOSO Mamba-W S1 1 h | 3 h | 6 h | LOSO RF-W S0 1 h | 3 h | 6 h | Global Mamba-W 1 h | 3 h | 6 h |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | Inland | 11.3 | 10.2 | 15.3 | 10.4 | 9.7 | 14.9 | 9.5 | 10.6 | 15.8 | 15.1 | 19.0 | 25.7 |
+| B | Coastal | 2.6 | 0.6 | 3.9 | 6.1 | 3.8 | 7.6 | 3.5 | 4.5 | 7.0 | 12.2 | 15.3 | 19.5 |
+| C | Complex | 16.6 | 18.9 | 25.6 | 13.8 | 13.8 | 20.6 | 8.3 | 7.8 | 11.3 | 19.0 | 24.3 | 33.3 |
+| D | Offshore | 0.5 | −1.1 | −7.0 | 1.7 | −3.1 | −11.4 | 0.9 | −7.1 | −13.0 | 6.7 | 2.7 | 3.5 |
+| E | Inland | 13.7 | 13.0 | 19.1 | 13.9 | 15.0 | 19.8 | 9.1 | 9.5 | 14.4 | 18.6 | 25.7 | 34.7 |
+| F | Coastal | 9.4 | 12.8 | 20.1 | 10.1 | 12.1 | 19.5 | 6.3 | 7.7 | 10.8 | 17.6 | 24.0 | 34.0 |
+| G | Complex | 11.7 | 15.5 | 20.3 | 13.7 | 18.0 | 23.9 | 8.9 | 9.2 | 11.7 | 16.0 | 22.9 | 28.9 |
+| H | Offshore | 5.3 | −0.1 | 1.5 | 5.1 | 1.7 | 5.2 | 3.6 | −2.9 | −3.1 | 7.7 | 9.4 | 12.1 |
+| Mean | | 8.9 | 8.7 | 12.4 | 9.3 | 8.9 | 12.5 | 6.3 | 4.9 | 6.9 | 14.1 | 17.9 | 24.0 |
 
-<!-- R21, R21c, R16 / results/transfer_per_site.csv (seed == median); means = results/transfer_stats.csv (metric skill, seed median, column mean) -->
+<!-- R21, R21c, R16 / results/transfer_per_site.csv (seed == median); means = results/transfer_stats.csv (metric skill, seed median, column mean). S1 columns: R37 / results/loso8_scaler_stats.csv (section site, model Mamba, variant S1, column skill; mean = section test, Mamba, S1, metric skill, column mean); S0 site rows of the same file equal the S0 columns -->
+
+LOSO RF-W under S1 is reported in Table 3.2b only. The per-site RF-W S1 skills are in R37.
 
 **Table 3.2b.** Transfer tests (exact two-sided Wilcoxon, n = 8, Holm over horizons). Mean skill %; for "Mamba-W vs RF-W" skill = 1 − RMSE_Mamba / RMSE_RF.
 
 | Comparison | h | Mean SS | Wins/8 | r_rb | Holm p (skill) | Holm p (RMSE diff.) |
 |---|---|---|---|---|---|---|
-| LOSO Mamba-W vs persistence | 1 h | 8.9 | 8 | 1.00 | **0.023** | **0.023** |
+| LOSO Mamba-W (S0) vs persistence | 1 h | 8.9 | 8 | 1.00 | **0.023** | **0.023** |
 | | 3 h | 8.7 | 6 | 0.78 | 0.078 | 0.078 |
 | | 6 h | 12.4 | 7 | 0.83 | 0.078 | 0.078 |
-| LOSO RF-W vs persistence | 1 h | 6.3 | 8 | 1.00 | **0.023** | **0.023** |
+| LOSO Mamba-W (S1) vs persistence | 1 h | 9.3 | 8 | 1.00 | **0.023** | **0.023** |
+| | 3 h | 8.9 | 7 | 0.89 | **0.047** | **0.047** |
+| | 6 h | 12.5 | 7 | 0.83 | **0.047** | **0.047** |
+| LOSO RF-W (S0) vs persistence | 1 h | 6.3 | 8 | 1.00 | **0.023** | **0.023** |
 | | 3 h | 4.9 | 6 | 0.78 | 0.109 | 0.109 |
 | | 6 h | 6.9 | 6 | 0.61 | 0.148 | 0.109 |
+| LOSO RF-W (S1) vs persistence | 1 h | 5.2 | 7 | 0.94 | **0.047** | **0.047** |
+| | 3 h | 2.6 | 7 | 0.56 | 0.391 | 0.219 |
+| | 6 h | 3.2 | 7 | 0.56 | 0.391 | 0.219 |
 | LOSO Mamba-W vs RF-W | 1 h | 2.9 | 6 | 0.83 | 0.117 | 0.117 |
 | | 3 h | 4.0 | 6 | 0.72 | 0.117 | 0.117 |
 | | 6 h | 6.0 | 6 | 0.83 | 0.117 | 0.117 |
 | Global Mamba-W vs persistence | 1 / 3 / 6 h | 14.1 / 17.9 / 24.0 | 8 / 8 / 8 | 1.00 | 0.023 each | 0.023 each |
 | Global Mamba-W vs global RF-W | 1 / 3 / 6 h | 3.4 / 5.3 / 7.5 | 8 / 8 / 8 | 1.00 | 0.023 each | 0.023 each |
 
-<!-- R21, R21c, R16 / results/transfer_stats.csv (seed median; metric skill and d_rmse) -->
+<!-- R21, R21c, R16 / results/transfer_stats.csv (seed median; metric skill and d_rmse). S1 rows: R37 / results/loso8_scaler_stats.csv (section test, variant S1, models Mamba and RF, metrics skill and d_rmse; columns mean, wins, rank_biserial, p_holm); the S0 rows of that file equal the S0 rows above -->
 
-**Zero-shot skill.** LOSO Mamba-W beats persistence at all eight unseen sites at 1 h (mean 8.9 %, median 10.4 %, Holm p = 0.023) <!-- R21 / results/transfer_stats.csv (losoW Mamba persistence median skill 1h: mean 0.0889, median 0.1039, wins 8, p_holm 0.0234) -->; this is the only horizon with a significant improvement. At 3 h and 6 h the mean skill stays positive (8.7 % and 12.4 %; wins 6/8 and 7/8) but is not significant (Holm p = 0.078 both) <!-- R21 / results/transfer_stats.csv -->. The losses sit offshore: D is below persistence at 3 h (−1.1 %) and 6 h (−7.0 %), H marginally at 3 h (−0.1 %); the coastal site B gains only 0.6–3.9 % <!-- R21 / results/transfer_per_site.csv -->. The RMSE-difference test agrees (Table 3.2b). Against the own-site E1-W model (14.19 / 18.23 / 24.09 %) <!-- R22 / results/runs_wind.csv (median seed, mean A–H) -->, zero-shot transfer gives up about 5 / 9 / 12 pp <!-- derived: R22 − R21 (14.19−8.89, 18.23−8.74, 24.09−12.36) -->, while the pooled model reaches the own-site level (14.1 / 17.9 / 24.0 %) <!-- R21c / results/transfer_stats.csv (globalW Mamba persistence median skill) -->; these two comparisons are descriptive, not tested.
+**Zero-shot skill.** LOSO-W Mamba beats persistence significantly at 1 h under both scalers; at 3 h and 6 h it is significant only under the target-free scaler S1, with a thin margin (below). Under S0, LOSO Mamba-W beats persistence at all eight unseen sites at 1 h (mean 8.9 %, median 10.4 %, Holm p = 0.023) <!-- R21 / results/transfer_stats.csv (losoW Mamba persistence median skill 1h: mean 0.0889, median 0.1039, wins 8, p_holm 0.0234) -->; under S0 this is the only horizon with a significant improvement. At 3 h and 6 h the mean skill stays positive (8.7 % and 12.4 %; wins 6/8 and 7/8) but is not significant (Holm p = 0.078 both) <!-- R21 / results/transfer_stats.csv -->. The losses sit offshore: D is below persistence at 3 h (−1.1 %) and 6 h (−7.0 %), H marginally at 3 h (−0.1 %); the coastal site B gains only 0.6–3.9 % <!-- R21 / results/transfer_per_site.csv -->. The RMSE-difference test agrees (Table 3.2b). Against the own-site E1-W model (14.19 / 18.23 / 24.09 %) <!-- R22 / results/runs_wind.csv (median seed, mean A–H) -->, zero-shot transfer gives up about 5 / 9 / 12 pp <!-- derived: R22 − R21 (14.19−8.89, 18.23−8.74, 24.09−12.36) -->, while the pooled model reaches the own-site level (14.1 / 17.9 / 24.0 %) <!-- R21c / results/transfer_stats.csv (globalW Mamba persistence median skill) -->; these two comparisons are descriptive, not tested.
+
+**Target-free scaling (S1).** Under S0 the held-out site is scaled with its own training-partition minimum and maximum, so the model sees target data. Under the pre-registered primary variant S1 no target data enter the prediction; the trained models are unchanged (Section 2.6). LOSO Mamba-W then beats persistence at 8/8 sites at 1 h (mean 9.3 %, Holm p = 0.023) and at 7/8 sites at 3 h and 6 h (8.9 % and 12.5 %, Holm p = 0.047 both) <!-- R37 / results/loso8_scaler_stats.csv (section test, Mamba, S1, skill: mean 0.0934/0.0888/0.1250, wins 8/7/7, p_holm 0.0234/0.0469/0.0469) -->. The 3 h and 6 h results are significant only under S1, and with a thin margin. At 3 h the change from S0 depends on one site: H moves from −0.1 % to +1.7 % (wins 6/8 to 7/8; raw p 0.055 to 0.023) <!-- R37 / results/loso8_scaler_stats.csv (section site, Mamba, H, 3h, skill S0 −0.0008, S1 0.0169; section test, Mamba, 3h, skill, p_raw S0 0.0547, S1 0.0234) -->. At 6 h the raw p is 0.039 under both scalers; the Holm p falls from 0.078 to 0.047 only through the Holm step-down: with the smaller 3 h p under S1, the 6 h p is the largest of the three and is capped by the adjusted 3 h p instead of being doubled <!-- R37 / results/loso8_scaler_stats.csv (section test, Mamba, 6h, skill, p_raw 0.0391 S0 and S1, p_holm 0.0781 S0, 0.0469 S1) -->. The mean skill under S1 differs from S0 by +0.5 / +0.1 / +0.1 pp <!-- derived: R37 / results/loso8_scaler_stats.csv (section test, Mamba, skill, mean S1 − S0: 0.0934−0.0889, 0.0888−0.0874, 0.1250−0.1236) -->; no paired S1-vs-S0 test was pre-registered, and we do not claim that S1 is better than S0. Per-site changes go in both directions (Table 3.2a); offshore D stays below persistence at 3 h and 6 h (−3.1 %, −11.4 %) <!-- R37 / results/loso8_scaler_stats.csv (section site, Mamba, S1, D, skill −0.0309/−0.1137) -->. LOSO RF-W under S1 is significant at 1 h only (5.2 %, 7/8, Holm p = 0.047); at 3 h and 6 h its mean skill is 2.6 % and 3.2 % (Holm p = 0.391 both) <!-- R37 / results/loso8_scaler_stats.csv (section test, RF, S1, skill: mean 0.0518/0.0261/0.0319, wins 7/7/7, p_holm 0.0469/0.3906/0.3906) -->. The short-window variant S2 (min–max from four weeks of target training data, Section 2.6) is a failed scaler design, not a transfer result: under both windows LOSO Mamba-W falls below persistence at all eight sites and horizons <!-- R37 / results/loso8_scaler_stats.csv (section test, Mamba, S2_DB and S2_TN, skill, wins 0 at 1h/3h/6h) --> **[T29]**. S1 was fixed after the S0 test scores were known, on the same test partition (Section 3.6, item 3).
 
 **Mamba vs RF.** LOSO Mamba-W has a lower RMSE than LOSO RF-W on average (2.9 / 4.0 / 6.0 %) at 6 of 8 sites per horizon, but not significantly (Holm p = 0.117 each) <!-- R21c / results/transfer_stats.csv (losoW Mamba RF median skill) -->: a consistent direction, not a superiority. RF-W is better at B at all horizons <!-- results/transfer_per_site.csv (losoW median RMSE B: Mamba 0.624/1.183/1.479, RF 0.618/1.138/1.430) -->. In the pooled setting Mamba-W wins 8/8 (Holm p = 0.023) <!-- R21c / results/transfer_stats.csv (globalW Mamba RF) -->, but that setting is not zero-shot. LOSO covers only Mamba and RF, so a transfer advantage cannot be attributed to the Mamba architecture.
 
-**Seed sensitivity (Table 3.2c).** The 1 h result holds for seeds 1 and 2 but not for seed 0, which loses at B (−5.0 %) and D (−0.8 %) and gives Holm p = 0.117 on skill or 0.078 on the RMSE difference <!-- R21c / results/transfer_stats.csv (losoW Mamba persistence seed 0); results/transfer_per_site.csv (seed 0, 1h) -->. At 3 h and 6 h seed 1 alone would reach Holm p < 0.05, the other seeds would not; we report the seed median. Per-site signs change across seeds at B (all horizons), D (1 h) and H (3 h, 6 h) <!-- results/transfer_per_site.csv (losoW Mamba seeds 0,1,2) -->. RF is practically seed-invariant.
+**Seed sensitivity (Table 3.2c).** The 1 h result holds for seeds 1 and 2 but not for seed 0, which loses at B (−5.0 %) and D (−0.8 %) and gives Holm p = 0.117 on skill or 0.078 on the RMSE difference <!-- R21c / results/transfer_stats.csv (losoW Mamba persistence seed 0); results/transfer_per_site.csv (seed 0, 1h) -->. At 3 h and 6 h seed 1 alone would reach Holm p < 0.05, the other seeds would not; we report the seed median. Per-site signs change across seeds at B (all horizons), D (1 h) and H (3 h, 6 h) <!-- results/transfer_per_site.csv (losoW Mamba seeds 0,1,2) -->. RF is practically seed-invariant. Under S1 the 1 h result holds for every seed (Holm p = 0.047 / 0.023 / 0.023 for seeds 0 / 1 / 2), the 3 h result for seeds 0 and 1 (0.047, 0.031) but not for seed 2 (0.078), and the 6 h result for seed 1 only (0.031; seeds 0 and 2: 0.055, 0.078) (Table 3.2c) <!-- results/loso8_scaler.csv (R37) recomputed per seed with scripts/22_transfer_stats.py compare (T28 step 0); its median-seed rows reproduce results/loso8_scaler_stats.csv and its S0 rows reproduce the S0 rows below -->. The seed dependence at 3 h and 6 h is a further reason to call the S1 margin thin.
 
 **Table 3.2c.** LOSO Mamba-W vs persistence per seed (mean skill %, wins/8, Holm p on skill).
 
-| Seed | 1 h | 3 h | 6 h |
-|---|---|---|---|
-| 0 | 7.7, 6/8, 0.117 | 8.4, 7/8, 0.117 | 12.1, 7/8, 0.117 |
-| 1 | 9.4, 8/8, 0.023 | 9.3, 6/8, 0.039 | 13.0, 7/8, 0.031 |
-| 2 | 9.4, 8/8, 0.023 | 7.4, 5/8, 0.219 | 11.4, 5/8, 0.219 |
-| median | 8.9, 8/8, 0.023 | 8.7, 6/8, 0.078 | 12.4, 7/8, 0.078 |
+| Scaler | Seed | 1 h | 3 h | 6 h |
+|---|---|---|---|---|
+| S0 | 0 | 7.7, 6/8, 0.117 | 8.4, 7/8, 0.117 | 12.1, 7/8, 0.117 |
+| | 1 | 9.4, 8/8, 0.023 | 9.3, 6/8, 0.039 | 13.0, 7/8, 0.031 |
+| | 2 | 9.4, 8/8, 0.023 | 7.4, 5/8, 0.219 | 11.4, 5/8, 0.219 |
+| | median | 8.9, 8/8, 0.023 | 8.7, 6/8, 0.078 | 12.4, 7/8, 0.078 |
+| S1 | 0 | 7.6, 7/8, 0.047 | 7.4, 7/8, 0.047 | 10.6, 7/8, 0.055 |
+| | 1 | 9.9, 8/8, 0.023 | 9.8, 7/8, 0.031 | 13.6, 7/8, 0.031 |
+| | 2 | 9.7, 8/8, 0.023 | 7.9, 7/8, 0.078 | 12.1, 7/8, 0.078 |
+| | median | 9.3, 8/8, 0.023 | 8.9, 7/8, 0.047 | 12.5, 7/8, 0.047 |
 
-<!-- R21, R21c / results/transfer_stats.csv (losoW, Mamba, persistence, skill, seeds 0/1/2/median) -->
+<!-- S0: R21, R21c / results/transfer_stats.csv (losoW, Mamba, persistence, skill, seeds 0/1/2/median). S1: R37 / results/loso8_scaler.csv (variant S1, split test, per seed; persistence from results/baselines.csv; scripts/22_transfer_stats.py compare, T28 step 0); S1 median row = results/loso8_scaler_stats.csv (section test, Mamba, S1, skill) -->
 
 LOSO keeps the target's regime partner in the training pool (fold D trains on H), so these are transfers to unseen sites, not unseen regimes; we make no regime-level claim. Sites A and D were also the tuning sites (Section 2.5.1).
 
@@ -203,7 +217,7 @@ The planned RF TreeSHAP comparison and the `air_density` negative control were n
 
 1. **LOSO is 8-fold** (M08: n = 4 cannot reach p < 0.125), not the originally planned 4-fold A–D design (Section 2.5.3). The 4-fold results (R06–R08, R15) are superseded; some of their files were overwritten, and no reported number depends on them (M09).
 2. **Transfer test chosen after R21** (M13): exact Wilcoxon on per-site skill of the median-seed RMSE, plus the RMSE-difference version. The DM tests for zero-shot vs persistence foreseen in Section 2.6 are not reported. No extra seeds were added (optional stopping).
-3. **Target climatology scaling** in all transfer and few-shot settings: "zero-shot" means no target labels in training, not no target data.
+3. **Target data in scaling, and test reuse for S1.** Under scaler S0, used in all transfer and few-shot settings, "zero-shot" means no target labels in training, not no target data: the target is scaled with statistics of its own training partition. Under the LOSO scaler S1 (Section 3.2), "zero-shot" means no target labels and no target data for scaling. S1 was pre-registered as the primary scaler before the T21 runs, but after the R21 (S0) test scores were known, and it is evaluated on the same test partition; one fold-H RF check score was also seen before code review (R32). Its 3 h and 6 h significance is thin (Section 3.2) and has not been confirmed on separate data. <!-- M21 (2), (7); STATUS T21 contract (f01dccb, aaa048b); RESULTS R21, R32, R37 -->
 4. **Tuning sites A and D** (Section 2.5.1) are also LOSO targets.
 5. **RF depth:** RF-W in LOSO uses max_depth 16, not the tuned 24 (M07, R16). <!-- README.md:98; results/tuned_rf_d16.json; results/tuned.json (RF max_depth 24) -->
 6. **Cross-site design:** one same-regime source per target; targets are not independent.
