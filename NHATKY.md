@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-01 00:45 — leader — handoff: T32 chạy trên Colab, LightGBM E1 xong
+- Làm được: T21, T24, T28, T29 DONE (qa PASS); họp M21-M23; LightGBM E1 120/120 (R39, `3f409c3`); T32 code merge `90956fe`, đang chạy Colab T4 batch 16 (batch 32 OOM, chưa có dòng nào).
+- Quyết định: bài theo hướng M23 (thang skill: tại chỗ >> LOSO ≈ TSFM zero-shot > persistence); LOSO LightGBM để sau (User).
+- Dở dang / bước tiếp: thu T32 từ Drive `results/t32/tsfm_t5.csv` → so sánh theo kế hoạch đã khóa → qa; T33 benchmark CPU; LightGBM 1h nhỉnh hơn Mamba (mô tả) → xét bằng bảng Holm sau LOSO.
+- Mở chat tiếp: /role leader T32
+
 ## 2026-11-30 23:00 — leader — T24 DONE, M23: đổi hướng bài theo chuẩn Q1
 - Làm được: T24 phase B xong (R38, `7cddf3c`), qa PASS; T28/T29 DONE (`6b37d66`, `cc2665a`, sửa lỗi chữ `d30d115`); tra corpus TSFM (T24-c, `16b0090`, chờ qa).
 - Quyết định: M23 = B lấy thang skill làm trọng tâm: mô hình huấn luyện tại chỗ >> {LOSO, TSFM zero-shot} > persistence; Mamba chỉ có lợi thế chi phí/SHAP khi đo được; Chronos-T5 (corpus công khai) làm nhánh sạch; T24 APPROVE.
