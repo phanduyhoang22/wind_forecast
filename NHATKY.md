@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-11-30 23:59 — leader — M22 (rủi ro T24), T24 phase B chạy, T28/T29 chờ qa
+- Làm được: T24 phase A qa PASS, merge `614d969`, phase B chạy trên Colab T4; LightGBM E1 chạy local (pid 19256); T28 (`666afa7`) và T29 (`18b1e48`) xong, qa đang chạy.
+- Quyết định: M22 = B sửa theo qa: context 512 là chính, 96 là "matched context"; chỉ mô tả, công bố nguy cơ nhiễm dữ liệu; số chạy thử không báo cáo; T30 (2016) và T31 (TTM, sau T27) thêm vào; C (Mamba 512) bác.
+- Dở dang / bước tiếp: chờ phase B T24 xong → đọc toàn bộ → họp nếu TSFM thắng; qa T28/T29 → merge; LightGBM E1 → LOSO.
+- Mở chat tiếp: /role leader T24
+
 ## 2026-11-30 23:00 — leader — T21 DONE, họp M21, T24 phase A đang chạy
 - Làm được: Colab kiểm tra khớp HANDOFF; ghép CSV Mamba (md5 27fc5a92) + RF → 2592 dòng, `--stats` (R37); qa phase B PASS; commit `bd7cddc`; dọn 9 worktree; contract T24 (`481981f`), worker T24 phase A đang chạy.
 - Quyết định: M21 (agent + Director theo ủy quyền User): phương án B — 1h có ý nghĩa với cả 2 scaler; 3h/6h chỉ có ý nghĩa với S1, biên mỏng; S2 hỏng do scaler cửa sổ ngắn; T21 APPROVE → DONE; trigger RevIN bật → T27.
