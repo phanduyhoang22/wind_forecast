@@ -453,7 +453,7 @@ Kit set up on 2026-11-21. Work before that date followed a 3-agent meeting proce
 - risk: Mamba loses to LightGBM or smart persistence -> claim change -> meeting (M20). CPU/RAM: 96×31 float32 window ≈ 1.5 GB per site; RF/LightGBM jobs never in parallel.
 
 ## T28 — Paper: transfer section update per M21
-- owner: worker | priority: P1 | status: TODO | attempt_count: 0 | created: 2026-11-30 (Leader, M21)
+- owner: worker | priority: P1 | status: DONE (2026-11-30, Leader: worker 666afa7, qa PASS, Leader approval (light task), merged `6b37d66`; QA-T28-01 (medium, pre-existing) Table 3.4b S0 label fixed to "S0, target-scaled", QA-T28-02 (low) Holm wording fixed, by Leader direct change) | attempt_count: 0 | created: 2026-11-30 (Leader, M21)
 - goal: put the T21 result into the paper with the M21 option-B wording and conditions (1)-(8).
 - scope: S1 columns in Tables 3.2/3.2c of `docs/paper/section3_results_transfer.md`, scaler variants in `docs/paper/section2_data_methods.md` (~l.209-212), limitation 3 rewrite, test-reuse disclosure; numbers only from `results/loso8_scaler_stats.csv` (R37).
 - acceptance_criteria: (1) first step: confirm a per-seed S1 breakdown exists (stats file or recompute from `results/loso8_scaler.csv`); missing -> BLOCKED, back to the Leader; (2) every number traces to R37 and matches the stats file; (3) M21 conditions (1)-(8) each met, listed with the sentence that meets it; (4) only allowed paths change; (5) latest HANDOFF §7 mandatory checks with real output or NOT_VERIFIED.
@@ -461,7 +461,7 @@ Kit set up on 2026-11-21. Work before that date followed a 3-agent meeting proce
 - dependencies: T21 DONE; T29 before any S2 sentence cites ranges.
 
 ## T29 — S2 range-coverage note (M21 condition 5)
-- owner: worker | priority: P2 | status: TODO | attempt_count: 0 | created: 2026-11-30 (Leader, M21)
+- owner: worker | priority: P2 | status: DONE (2026-11-30, Leader: worker 18b1e48, qa PASS, Leader approval (light task), merged `cc2665a`; QA-T29-01 (low) "89-100 %" -> "78-100 %" fixed by Leader direct change; scratch script path in temp folder (copy if the supplement cites T29)) | attempt_count: 0 | created: 2026-11-30 (Leader, M21)
 - goal: descriptive check why S2 fails: per site and window, 4-week range / full-train range for the target and each of the 19 W inputs, and the share of test values outside the window min/max; flag near-constant columns.
 - acceptance_criteria: (1) read-only on `data_v2/`; same windows as `scripts/27_loso_scaler.py`; (2) short table in `docs/t29_s2_range.md`, descriptive only, no causal claim; (3) latest HANDOFF §7 checks with real output or NOT_VERIFIED.
 - allowed_paths: `docs/t29_s2_range.md` (and a scratch script outside the repo)

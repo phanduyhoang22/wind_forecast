@@ -34,6 +34,6 @@ y ratio = window span / train span of `wind_speed`. "in ratio" = window span / t
 
 ## Observations (descriptive)
 - Output scaler: the 4-week `wind_speed` span is 42–78 % of the full-train span at every site and window (window max 8.2–16.3 m/s vs train max 15.0–22.7 m/s). 0.2–29.8 % of the scored test targets fall outside the window [min, max].
-- Inputs: in every window, `month_sin` and `month_cos` are near-constant (span < 1 % of train span; minimum input ratio 0.00) because each window lies inside one season; 89–100 % of their test values fall outside the window range. The hour/day cycle columns cover their full range (max ratio 1.00).
+- Inputs: in every window, `month_sin` and `month_cos` are near-constant (span < 1 % of train span; minimum input ratio 0.00) because each window lies inside one season; 78–100 % of their test values fall outside the window range. The hour/day cycle columns cover their full range (max ratio 1.00).
 - Wind-speed inputs share the target's coverage pattern; the largest out-of-range share among unflagged inputs is mostly `ws_rolling_mean_6h` (1.2–43.8 %).
 - Coverage varies by site and window (e.g. A, E low out-of-range share; D S2_TN high). This table alone does not attribute the S2 RMSE collapse to range coverage; a per-site link to S2 RMSE was not tested here.
