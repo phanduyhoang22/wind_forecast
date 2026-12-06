@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-07 01:10 — leader — T23 bước F1 DONE, T36 pha B đang chạy
+- Làm được: T23 LOSO chết ~23:54 → chạy lại WMI (resume). Bước F1 (`--f1`, worker `d5b074a`, qa PASS, Director APPROVE, merge `2530acf`, R42). T36 pha B chạy trên Colab T4 (checkpoint Drive đủ).
+- Kết quả F1: Mamba không kém Transformer (NI) ở 1h/3h/6h; không kém LightGBM ở 3h/6h, nhưng 1h thua LightGBM ở 8/8 trạm (−2.95 pp). Câu chữ: 1h "NI vs one", 3h/6h "NI vs both".
+- Quyết định: không họp (luật đăng ký trước M24 đk 6); bài báo không được viết "không kém mô hình tốt nhất" cho mọi horizon.
+- Dở dang / bước tiếp: theo dõi T36 (s1 → s2 → Transformer → removal → compare), RESULTS + qa; T23 LOSO xong → `--stats`.
+- Mở chat tiếp: /role leader T36
+
 ## 2026-12-07 00:00 — leader — handoff: T36 pha A merge, T23 LOSO đang chạy
 - Làm được: T36 contract (luật SHAP chốt trước, `7d3b85d`); worker `4e6c65f` `scripts/32_shap_validate.py`; qa PASS; merge `dfa1a4c`. T32 DROPPED theo M25 (probe R41: 22.1 giờ T4). T23 LOSO chạy lại bằng WMI, fold A xong (46 dòng).
 - Quyết định: Leader trả lời Q1–Q4 T36 (seed 1/2 dùng cùng cửa sổ seed 0; nhóm đầu = tổng mean|SHAP|; y theo horizon; trung bình theo hàng cửa sổ train).
