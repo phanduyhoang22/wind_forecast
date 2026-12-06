@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-06 21:40 — leader — M25: bỏ T32, T23 LOSO chạy lại
+- Làm được: T23 LOSO chết 20:57 (^C khi đóng terminal) → chạy lại tách bằng WMI, resume từ 8 dòng. Họp M25 (qa, worker, Director) → User chọn E. Probe R41 (val, không metric): c512 6.07 s/batch → 22.1 giờ T4 cho 8 site.
+- Quyết định: theo luật M25, T32 DROPPED (> 10 giờ T4); bài nêu "nhánh Chronos-T5 không chạy vì chi phí tính toán". User cho phép tự commit, tự họp quyết khi vắng.
+- Dở dang / bước tiếp: T23 LOSO (CPU 6-10 h) → bước `--f1`; viết contract T36 (kiểm chứng SHAP), T30, T26.
+- Mở chat tiếp: /role leader T23
+
 ## 2026-12-06 19:45 — leader — handoff: T35, T33 DONE; T23 LOSO + T32 đang chạy
 - Làm được: T35 đăng ký trước (merge `7ebb436`); T33 DONE (R40/R40c, F3 "không rẻ hơn" x3, `2796a0b`); T23 LightGBM LOSO chạy nền pid 10608; T32 chạy lại trên Colab T4 (0/48 dòng lúc 12:40 Colab).
 - Quyết định: Leader trả lời Q1–Q7 T35, luật phase B T33; không họp vì F3 (M24 điều kiện 6).

@@ -15,6 +15,7 @@ Meetings M01–M08 (2026-11-09 → 2026-11-15) were held before the kit with thr
 - director recommendation: E) measure first, decide by a rule frozen now: (1) probe on val origins, metrics hidden, c512, batch 16, 20 batches, chronos-forecasting pinned 2.3.2; (2) if the hang hypothesis is confirmed -> fix and re-probe; (3) if measured c512 time x 8 sites <= 10 T4-h -> run c512 only, full test origins (same origins as R38, no Bolt re-run), c96 dropped and disclosed, with intra-unit resume (light task, qa); (4) otherwise -> C (drop T32, disclose "known-corpus arm not run for compute reasons", contamination handled by T24-c). No subsample (B) and no model swap (D): both add post-hoc choices for a descriptive arm. dissent: worker preferred B (subsample) over dropping.
 - decision (User): E (probe, then the frozen rule above), 2026-12-06 | status: DECIDED
 - action items: Leader runs the probe on Colab (no repo edit); then T32 resume light task or T32 DROPPED per the rule.
+- outcome (2026-12-06, Leader): probe R41: c512 6.07 s/batch -> 22.1 T4-h > 10 -> T32 DROPPED; disclosure sentence goes to T34.
 
 ## M24 — 2026-12-06 — Final paper plan with Mamba as the protagonist (revisits M23 framing)
 - trigger: User 2026-12-06: "make one concrete, literature-backed plan we execute without changing direction again; Mamba is the protagonist". Proposed change of framing vs M23.
