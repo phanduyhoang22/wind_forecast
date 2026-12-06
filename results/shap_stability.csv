@@ -1,0 +1,97 @@
+site,horizon,comparison,rho,top_group_a,top_group_b
+A,1h,seed s0-s1,0.9370967741935484,trac dien gio,trac dien gio
+A,1h,seed s0-s2,0.8370967741935486,trac dien gio,chu ky
+A,1h,seed s1-s2,0.8685483870967743,trac dien gio,chu ky
+A,1h,Mamba s0-Transformer s0,0.8370967741935486,trac dien gio,trac dien gio
+A,3h,seed s0-s1,0.9229838709677419,trac dien gio,trac dien gio
+A,3h,seed s0-s2,0.8673387096774194,trac dien gio,chu ky
+A,3h,seed s1-s2,0.8302419354838709,trac dien gio,chu ky
+A,3h,Mamba s0-Transformer s0,0.8818548387096775,trac dien gio,nhiet dong luc
+A,6h,seed s0-s1,0.9491935483870969,chu ky,chu ky
+A,6h,seed s0-s2,0.9048387096774195,chu ky,chu ky
+A,6h,seed s1-s2,0.9088709677419355,chu ky,chu ky
+A,6h,Mamba s0-Transformer s0,0.8959677419354839,chu ky,nhiet dong luc
+B,1h,seed s0-s1,0.8286290322580646,quan tinh,trac dien gio
+B,1h,seed s0-s2,0.8431451612903227,quan tinh,quan tinh
+B,1h,seed s1-s2,0.8447580645161291,trac dien gio,quan tinh
+B,1h,Mamba s0-Transformer s0,0.7528225806451614,quan tinh,trac dien gio
+B,3h,seed s0-s1,0.8689516129032258,quan tinh,trac dien gio
+B,3h,seed s0-s2,0.8375000000000001,quan tinh,trac dien gio
+B,3h,seed s1-s2,0.8919354838709678,trac dien gio,trac dien gio
+B,3h,Mamba s0-Transformer s0,0.783467741935484,quan tinh,trac dien gio
+B,6h,seed s0-s1,0.8741935483870968,quan tinh,huong gio
+B,6h,seed s0-s2,0.790725806451613,quan tinh,quan tinh
+B,6h,seed s1-s2,0.8959677419354839,huong gio,quan tinh
+B,6h,Mamba s0-Transformer s0,0.7568548387096775,quan tinh,trac dien gio
+C,1h,seed s0-s1,0.8028225806451613,quan tinh,trac dien gio
+C,1h,seed s0-s2,0.7387096774193549,quan tinh,quan tinh
+C,1h,seed s1-s2,0.8520161290322582,trac dien gio,quan tinh
+C,1h,Mamba s0-Transformer s0,0.806451612903226,quan tinh,trac dien gio
+C,3h,seed s0-s1,0.9173387096774194,quan tinh,huong gio
+C,3h,seed s0-s2,0.9237903225806452,quan tinh,quan tinh
+C,3h,seed s1-s2,0.9387096774193548,huong gio,quan tinh
+C,3h,Mamba s0-Transformer s0,0.7879032258064517,quan tinh,trac dien gio
+C,6h,seed s0-s1,0.9229838709677419,quan tinh,huong gio
+C,6h,seed s0-s2,0.917741935483871,quan tinh,quan tinh
+C,6h,seed s1-s2,0.9000000000000001,huong gio,quan tinh
+C,6h,Mamba s0-Transformer s0,0.7088709677419356,quan tinh,trac dien gio
+D,1h,seed s0-s1,0.8584677419354839,quan tinh,trac dien gio
+D,1h,seed s0-s2,0.8633064516129033,quan tinh,quan tinh
+D,1h,seed s1-s2,0.8669354838709679,trac dien gio,quan tinh
+D,1h,Mamba s0-Transformer s0,0.6762096774193549,quan tinh,trac dien gio
+D,3h,seed s0-s1,0.9120967741935486,quan tinh,trac dien gio
+D,3h,seed s0-s2,0.9173387096774194,quan tinh,quan tinh
+D,3h,seed s1-s2,0.8834677419354839,trac dien gio,quan tinh
+D,3h,Mamba s0-Transformer s0,0.8245967741935485,quan tinh,trac dien gio
+D,6h,seed s0-s1,0.9036290322580647,quan tinh,quan tinh
+D,6h,seed s0-s2,0.835483870967742,quan tinh,quan tinh
+D,6h,seed s1-s2,0.9040322580645163,quan tinh,quan tinh
+D,6h,Mamba s0-Transformer s0,0.7580645161290323,quan tinh,quan tinh
+E,1h,seed s0-s1,0.7935483870967742,trac dien gio,trac dien gio
+E,1h,seed s0-s2,0.8290322580645162,trac dien gio,trac dien gio
+E,1h,seed s1-s2,0.7875,trac dien gio,trac dien gio
+E,1h,Mamba s0-Transformer s0,0.7185483870967743,trac dien gio,trac dien gio
+E,3h,seed s0-s1,0.8173387096774194,chu ky,trac dien gio
+E,3h,seed s0-s2,0.8754032258064517,chu ky,chu ky
+E,3h,seed s1-s2,0.7645161290322581,trac dien gio,chu ky
+E,3h,Mamba s0-Transformer s0,0.878225806451613,chu ky,trac dien gio
+E,6h,seed s0-s1,0.8955645161290322,nhiet dong luc,chu ky
+E,6h,seed s0-s2,0.8608870967741937,nhiet dong luc,chu ky
+E,6h,seed s1-s2,0.8826612903225808,chu ky,chu ky
+E,6h,Mamba s0-Transformer s0,0.8911290322580647,nhiet dong luc,chu ky
+F,1h,seed s0-s1,0.8834677419354839,trac dien gio,trac dien gio
+F,1h,seed s0-s2,0.8737903225806453,trac dien gio,trac dien gio
+F,1h,seed s1-s2,0.8350806451612903,trac dien gio,trac dien gio
+F,1h,Mamba s0-Transformer s0,0.8342741935483873,trac dien gio,trac dien gio
+F,3h,seed s0-s1,0.8778225806451613,trac dien gio,trac dien gio
+F,3h,seed s0-s2,0.9286290322580647,trac dien gio,chu ky
+F,3h,seed s1-s2,0.8818548387096775,trac dien gio,chu ky
+F,3h,Mamba s0-Transformer s0,0.8169354838709678,trac dien gio,trac dien gio
+F,6h,seed s0-s1,0.8834677419354839,quan tinh,huong gio
+F,6h,seed s0-s2,0.9387096774193548,quan tinh,quan tinh
+F,6h,seed s1-s2,0.9185483870967744,huong gio,quan tinh
+F,6h,Mamba s0-Transformer s0,0.822983870967742,quan tinh,trac dien gio
+G,1h,seed s0-s1,0.7790322580645163,quan tinh,trac dien gio
+G,1h,seed s0-s2,0.8116935483870968,quan tinh,trac dien gio
+G,1h,seed s1-s2,0.8169354838709678,trac dien gio,trac dien gio
+G,1h,Mamba s0-Transformer s0,0.7012096774193549,quan tinh,trac dien gio
+G,3h,seed s0-s1,0.7927419354838711,trac dien gio,quan tinh
+G,3h,seed s0-s2,0.8548387096774196,trac dien gio,trac dien gio
+G,3h,seed s1-s2,0.8415322580645161,quan tinh,trac dien gio
+G,3h,Mamba s0-Transformer s0,0.7088709677419356,trac dien gio,quan tinh
+G,6h,seed s0-s1,0.8342741935483873,quan tinh,trac dien gio
+G,6h,seed s0-s2,0.875,quan tinh,quan tinh
+G,6h,seed s1-s2,0.9274193548387099,trac dien gio,quan tinh
+G,6h,Mamba s0-Transformer s0,0.8028225806451613,quan tinh,quan tinh
+H,1h,seed s0-s1,0.9028225806451612,quan tinh,trac dien gio
+H,1h,seed s0-s2,0.8826612903225808,quan tinh,quan tinh
+H,1h,seed s1-s2,0.8729838709677421,trac dien gio,quan tinh
+H,1h,Mamba s0-Transformer s0,0.8044354838709679,quan tinh,trac dien gio
+H,3h,seed s0-s1,0.928225806451613,chu ky,trac dien gio
+H,3h,seed s0-s2,0.8463709677419357,chu ky,huong gio
+H,3h,seed s1-s2,0.8544354838709678,trac dien gio,huong gio
+H,3h,Mamba s0-Transformer s0,0.7850806451612905,chu ky,trac dien gio
+H,6h,seed s0-s1,0.9681451612903226,chu ky,chu ky
+H,6h,seed s0-s2,0.8987903225806452,chu ky,huong gio
+H,6h,seed s1-s2,0.8991935483870968,chu ky,huong gio
+H,6h,Mamba s0-Transformer s0,0.8383064516129033,chu ky,huong gio
