@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-06 19:00 — leader — T33 DONE (chi phí CPU), T23 LOSO chạy
+- Làm được: T33 script (`032fb90`), đo thật 49 phút (R40, sửa R40c), qa PASS → DONE. LightGBM LOSO T23 chạy nền (pid 10608, `results/lgbm_loso8.csv`).
+- Kết quả: F3 "không rẻ hơn" với cả Transformer, LightGBM, Chronos-Bolt (Mamba quét cả cửa sổ chậm trên CPU; thua Bolt ở batch 256/4 luồng 1.45x). Bài chỉ nêu số tham số + RAM; Mamba-step báo riêng. Không họp (M24 điều kiện 6).
+- Dở dang / bước tiếp: T23 LOSO xong → làm bước `--f1` (worker+qa) → chọn câu F1; T32 Colab vẫn 0/48 dòng (rủi ro không kịp, họp nếu đến ~13:00 Colab vẫn 0).
+- Mở chat tiếp: /role leader T23
+
 ## 2026-12-06 17:00 — leader — T35 DONE (đăng ký trước M24), T32 chạy lại
 - Làm được: T35 viết `docs/preregistration_m24.md` (F1 NI −1.0 pp, F2 R37, F3 luật chi phí ≥2x, câu chữ dự phòng); worker hỏi Q1–Q7, Leader quyết (`91d6f49`); qa PASS, Leader sửa 5 lỗi nhỏ trước khi khóa; merge `7ebb436` = mốc đăng ký trước.
 - Kiểm tra: shift check 62 PASS, 1 FAIL đã biết (lgbm_loso8); Drive runs.csv 85118 B, shap npz mới nhất 2026-11-26T02:24Z. T32 lần 01/12 mất runtime, 0 dòng → chạy lại T4 batch 16, `results/t32/tsfm_t5.csv`, log `t32c.log`.
