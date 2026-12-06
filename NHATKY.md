@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-07 02:40 — leader — T36 DONE (kiểm chứng SHAP), họp M26
+- Làm được: T36 pha B trên Colab T4 (SHAP seed 1, 2, Transformer; removal toàn bộ val; compare), R43/R43c, commit `3d4dfe0`; qa PASS (tự tính lại khớp); Director APPROVE → DONE. Runtime Colab đã giải phóng.
+- Kết quả: trung thành khi bỏ đặc trưng ĐẠT (8/7/7 trên 8 trạm); ổn định theo seed KHÔNG đạt (nhóm đầu trùng 4/24 < 20; rho 0.87 đạt).
+- Quyết định: họp M26 (qa, worker, Director, theo ủy quyền User) chọn B: câu chữ sửa nêu đúng tiêu chí trượt, có ghi vào danh sách sai lệch; không đổi số/ngưỡng. Mở T37 (P3) sửa câu in ra của script.
+- Dở dang / bước tiếp: T23 LOSO đang chạy CPU (fold B/C) → `--stats` → commit, push, tắt máy. Shift check có 1 FAIL giả (đường dẫn `{s1,s2}` ở R43).
+- Mở chat tiếp: /role leader T23
+
 ## 2026-12-07 01:10 — leader — T23 bước F1 DONE, T36 pha B đang chạy
 - Làm được: T23 LOSO chết ~23:54 → chạy lại WMI (resume). Bước F1 (`--f1`, worker `d5b074a`, qa PASS, Director APPROVE, merge `2530acf`, R42). T36 pha B chạy trên Colab T4 (checkpoint Drive đủ).
 - Kết quả F1: Mamba không kém Transformer (NI) ở 1h/3h/6h; không kém LightGBM ở 3h/6h, nhưng 1h thua LightGBM ở 8/8 trạm (−2.95 pp). Câu chữ: 1h "NI vs one", 3h/6h "NI vs both".
