@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-07 00:00 — leader — handoff: T36 pha A merge, T23 LOSO đang chạy
+- Làm được: T36 contract (luật SHAP chốt trước, `7d3b85d`); worker `4e6c65f` `scripts/32_shap_validate.py`; qa PASS; merge `dfa1a4c`. T32 DROPPED theo M25 (probe R41: 22.1 giờ T4). T23 LOSO chạy lại bằng WMI, fold A xong (46 dòng).
+- Quyết định: Leader trả lời Q1–Q4 T36 (seed 1/2 dùng cùng cửa sổ seed 0; nhóm đầu = tổng mean|SHAP|; y theo horizon; trung bình theo hàng cửa sổ train).
+- Dở dang / bước tiếp: T36 pha B trên Colab T4 (kiểm checkpoint Drive trước); T23 xong → bước `--f1`.
+- Mở chat tiếp: /role leader T36
+
 ## 2026-12-06 21:40 — leader — M25: bỏ T32, T23 LOSO chạy lại
 - Làm được: T23 LOSO chết 20:57 (^C khi đóng terminal) → chạy lại tách bằng WMI, resume từ 8 dòng. Họp M25 (qa, worker, Director) → User chọn E. Probe R41 (val, không metric): c512 6.07 s/batch → 22.1 giờ T4 cho 8 site.
 - Quyết định: theo luật M25, T32 DROPPED (> 10 giờ T4); bài nêu "nhánh Chronos-T5 không chạy vì chi phí tính toán". User cho phép tự commit, tự họp quyết khi vắng.
