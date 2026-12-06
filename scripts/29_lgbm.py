@@ -18,6 +18,7 @@ Quy trinh (thiet ke dang ky truoc, STATUS.md T23):
     py scripts/29_lgbm.py --setting e1 --lag-step 4                     # -> results/lgbm_e1.csv
     py scripts/29_lgbm.py --setting loso --lag-step 4                   # -> results/lgbm_loso8.csv
     py scripts/29_lgbm.py --stats                                       # -> results/references_stats.csv
+    py scripts/29_lgbm.py --f1                                          # -> results/f1_stats.csv (prereg M24 F1)
     # CPU mode (chay thu, chi ra thu muc nhap):
     py scripts/29_lgbm.py --setting e1 --sites A --seeds 1 --lag-step 4 --max-rows 500 --n-estimators 50 --out <scratch>/e1.csv
 """
@@ -29,6 +30,7 @@ import time
 
 import numpy as np
 import pandas as pd
+from scipy.stats import wilcoxon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(os.path.dirname(HERE), "results")
@@ -220,8 +222,10 @@ def median_rmse(df, ucol, seeds, name):
 
 
 def stats(runs_e1, loso_nn, lgb_e1, lgb_loso, refs, base, loso_rf=None):
-    """Ho Holm m = 6 (xac nhan): Mamba vs LightGBM, E1 + LOSO-W, 3 horizon, Wilcoxon chinh xac n = 8
-    tren skill = 1 - RMSE_Mamba / RMSE_LightGBM cua seed trung vi (quy uoc cua 22). Con lai: mo ta."""
+    """Ho Holm m = 6 cu: Mamba vs LightGBM, E1 + LOSO-W, 3 horizon, Wilcoxon chinh xac n = 8
+    tren skill = 1 - RMSE_Mamba / RMSE_LightGBM cua seed trung vi (quy uoc cua 22). Con lai: mo ta.
+    Prereg M24 D4: bang nay khong con xac nhan -> dong E1 'superseded_by_F1' (thay bang --f1),
+    dong LOSO-W 'secondary' (bao cao, ngoai Holm)."""
     f = lambda df: df[df.stage == "final"]
     e1 = {"Mamba": median_rmse(runs_e1[runs_e1.model == "Mamba"], "site", list(range(5)), "E1 Mamba"),
           "LightGBM": median_rmse(f(lgb_e1), "site", list(range(5)), "E1 LightGBM")}
@@ -231,8 +235,8 @@ def stats(runs_e1, loso_nn, lgb_e1, lgb_loso, refs, base, loso_rf=None):
     conf = pd.concat([ts.compare(e1["Mamba"], e1["LightGBM"]).assign(setting="E1"),
                       ts.compare(lo["Mamba"], lo["LightGBM"]).assign(setting="losoW")])
     conf["p_holm"] = conf.groupby("metric").p_raw.transform(ts.holm)    # m = 6 trong moi metric
-    # chi skill la ho xac nhan; d_rmse (m/s) la phu, ghi nhan rieng de khong doc nham la xac nhan
-    conf = conf.assign(table=np.where(conf.metric == "skill", "confirmatory", "secondary"),
+    # D4 (prereg M24): khong dong nao con la xac nhan; E1 bi F1 thay the, LOSO-W chi la phu
+    conf = conf.assign(table=np.where(conf.setting == "E1", "superseded_by_F1", "secondary"),
                        model="Mamba", ref="LightGBM")
 
     # Mo ta: skill moi model vs persistence / P1 / P2 (seed trung vi), khong hieu chinh
@@ -259,6 +263,81 @@ def stats(runs_e1, loso_nn, lgb_e1, lgb_loso, refs, base, loso_rf=None):
     out = pd.concat([conf] + desc, ignore_index=True)
     key = ["table", "setting", "model", "ref", "metric", "horizon"]
     return out[key + [c for c in out if c not in key]]
+
+
+F1_MARGIN = 0.010                                # bien NI -1.0 pp skill (prereg M24 2.1)
+F1_COLS = ["claim_id", "comparator", "horizon", "n", "mean_d_pp", "k_pos", "p_one_sided", "p_holm", "ni_pass",
+           "skill_mamba_mean", "skill_x_mean"]
+# cau dong bang prereg 3.1, chep nguyen van
+F1_TEXT = {
+    "both": "At {h}, Mamba was non-inferior to the best of Transformer and LightGBM within a pre-registered margin "
+            "of -1.0 percentage point of skill (mean skill difference {dT} pp vs Transformer, Holm-adjusted "
+            "one-sided p = {pT}; {dL} pp vs LightGBM, p = {pL}; n = 8 sites).",
+    "one": "At {h}, Mamba was non-inferior to {X} within the pre-registered margin of -1.0 percentage point of "
+           "skill (mean difference {dX} pp, Holm-adjusted one-sided p = {pX}), but non-inferiority to {Y} was not "
+           "shown (mean difference {dY} pp, p = {pY}; n = 8 sites); we therefore do not claim non-inferiority to "
+           "the best reference model at {h}.",
+    "none": "At {h}, non-inferiority of Mamba within the pre-registered margin of -1.0 percentage point of skill "
+            "was shown neither against Transformer (mean difference {dT} pp, Holm-adjusted one-sided p = {pT}) nor "
+            "against LightGBM ({dL} pp, p = {pL}; n = 8 sites).",
+    "sup": "Descriptively, Mamba's skill was higher than {X}'s at {kX} of 8 sites (no superiority test was performed).",
+}
+
+
+def mean_skill(df, pers, name):
+    """Skill tung seed = 1 - RMSE/RMSE_persistence, roi trung binh 5 seed (prereg 1).
+    Moi tram x horizon phai co dung seed 0-4: thieu/thua/trung -> ValueError (ts.check)."""
+    ts.check(df, ["site", "seed", "horizon"], [ts.SITES, list(range(5)), HORIZONS], name)
+    sk = 1 - df.RMSE.to_numpy() / np.array([pers.loc[s, h] for s, h in zip(df.site, df.horizon)])
+    return df.assign(skill=sk).groupby(["site", "horizon"]).skill.mean().unstack()[HORIZONS]
+
+
+def f1_p(v, name):
+    """p mot phia (greater) Wilcoxon hang dau chinh xac. Chi dung khi khong co 0 / trung |v| / NaN;
+    gap la loi (prereg 1, guard cua 22 compare()), khong chon cau nao."""
+    if not np.isfinite(v).all() or (v == 0).any() or len(np.unique(np.abs(v))) < len(v):
+        raise ValueError(name + ": d_i + 0.010 co NaN/0/trung hang, Wilcoxon khong chinh xac")
+    return wilcoxon(v, alternative="greater", method="exact").pvalue
+
+
+def f1(runs_e1, lgb_e1, base):
+    """F1 (prereg M24 2.1): NI Mamba vs Transformer / LightGBM, E1 31 dac trung, n = 8 tram.
+    Wilcoxon hang dau chinh xac mot phia tren d_i + 0.010; Holm m = 6 (mot ho)."""
+    p = base[base.model == "persistence"]
+    ts.check(p, ["site", "horizon"], [ts.SITES, HORIZONS], "persistence")
+    pers = p.pivot(index="site", columns="horizon", values="RMSE")
+    lg = lgb_e1[lgb_e1.stage == "final"]
+    if (lg.lag_step != 4).any():
+        raise ValueError("LightGBM E1 phai la --lag-step 4 (R39)")
+    sk = {m: mean_skill(runs_e1[runs_e1.model == m], pers, "E1 " + m) for m in ("Mamba", "Transformer")}
+    sk["LightGBM"] = mean_skill(lg, pers, "E1 LightGBM")
+    rows = []
+    for c, x in (("T", "Transformer"), ("L", "LightGBM")):
+        for h in HORIZONS:
+            d = (sk["Mamba"][h] - sk[x][h]).to_numpy()
+            rows.append(dict(claim_id="F1.{}.{}".format(c, h), comparator=x, horizon=h, n=len(d),
+                             mean_d_pp=100 * d.mean(), k_pos=int((d > 0).sum()),
+                             p_one_sided=f1_p(d + F1_MARGIN, "F1 {} {}".format(x, h)),
+                             skill_mamba_mean=sk["Mamba"][h].mean(), skill_x_mean=sk[x][h].mean()))
+    out = pd.DataFrame(rows)
+    out["p_holm"] = ts.holm(out.p_one_sided)
+    out["ni_pass"] = out.p_holm < 0.05
+    return out[F1_COLS]
+
+
+def f1_sentence(t, l):
+    """Chon cau 3.1 cho mot horizon tu dong F1.T.h (t) va F1.L.h (l); tra (loai, cau, cau S-SUP)."""
+    f = lambda r: dict(d="{:.2f}".format(r.mean_d_pp), p="{:.3f}".format(r.p_holm), k=r.k_pos)
+    T, L = f(t), f(l)
+    if t.ni_pass and l.ni_pass:
+        kind, s = "NI vs both", F1_TEXT["both"].format(h=t.horizon, dT=T["d"], pT=T["p"], dL=L["d"], pL=L["p"])
+    elif t.ni_pass or l.ni_pass:
+        (X, a), (Y, b) = (("Transformer", T), ("LightGBM", L)) if t.ni_pass else (("LightGBM", L), ("Transformer", T))
+        kind, s = "NI vs one", F1_TEXT["one"].format(h=t.horizon, X=X, dX=a["d"], pX=a["p"], Y=Y, dY=b["d"], pY=b["p"])
+    else:
+        kind, s = "NI vs none", F1_TEXT["none"].format(h=t.horizon, dT=T["d"], pT=T["p"], dL=L["d"], pL=L["p"])
+    sup = [F1_TEXT["sup"].format(X=x, kX=r["k"]) for x, r in (("Transformer", T), ("LightGBM", L))]
+    return kind, s, sup
 
 
 def _selftest():
@@ -336,9 +415,11 @@ def _selftest():
                          for h in HORIZONS])
     out = stats(runs_e1, loso_nn, mk("-", "LightGBM", range(5), rm_l), mk("losoW", "LightGBM", range(3), rm_l),
                 refs, base)
-    c = out[out.table.isin(["confirmatory", "secondary"])]
-    assert len(c) == 12 and (c.wins == 8).all()
-    assert set(c[c.table == "confirmatory"].metric) == {"skill"} and set(c[c.table == "secondary"].metric) == {"d_rmse"}
+    c = out[out.table != "descriptive"]
+    assert len(c) == 12 and (c.wins == 8).all() and "confirmatory" not in set(out.table)    # D4
+    assert set(c.table) == {"superseded_by_F1", "secondary"}
+    assert set(c[c.table == "superseded_by_F1"].setting) == {"E1"} and set(c[c.table == "secondary"].setting) == {"losoW"}
+    assert (c.groupby(["table", "metric"]).size() == 3).all()
     assert np.allclose(c.p_raw, 2 / 256) and np.allclose(c.p_holm, 12 / 256)
     dsc = out[out.table == "descriptive"]
     assert len(dsc) == (3 + 2) * 3 * 6 and set(dsc.model) == {"Mamba", "LSTM", "LightGBM"} and dsc.p_holm.isna().all()
@@ -349,6 +430,59 @@ def _selftest():
         pass
     else:
         raise AssertionError("thieu seed LightGBM ma khong bao loi")
+    # 6) F1 gia: persistence = 10, skill Mamba = 0.2 - 0.001 seed; X lech d_i = v_i - 0.010 o moi seed
+    vT = {"1h": [1, 2, 3, 4, 5, 6, 7, -8], "3h": list(range(1, 9)), "6h": [-1, 2, 3, 4, 5, 6, 7, 8]}
+    vL = [4 * j for j in range(1, 9)]
+    rm_mb = lambda q: 8 + 0.01 * q
+    mkf = lambda m, v, seeds=range(5): pd.DataFrame([
+        dict(stage="final", site=s, model=m, seed=q, horizon=h, lag_step=4,
+             RMSE=rm_mb(q) + (0 if v is None else 10 * (1e-3 * v[h][i] - F1_MARGIN)))
+        for i, s in enumerate(S) for q in seeds for h in HORIZONS])
+    vLh = {h: vL for h in HORIZONS}
+    runs_f = pd.concat([mkf("Mamba", None), mkf("Transformer", vT), mkf("LSTM", vT)])
+    lgb_f = pd.concat([mkf("LightGBM", vLh), mkf("LightGBM", vLh, [0]).assign(stage="select", RMSE=np.nan)])
+    base_f = pd.concat([pd.DataFrame([dict(site=s, model=m, horizon=h, RMSE=10.0 + (m == "climatology"))
+                                      for s in S for h in HORIZONS]) for m in ("persistence", "climatology")])
+    r = f1(runs_f, lgb_f, base_f).set_index("claim_id")
+    assert list(r.index) == ["F1.T.1h", "F1.T.3h", "F1.T.6h", "F1.L.1h", "F1.L.3h", "F1.L.6h"] and (r.n == 8).all()
+    # p tay: [1..7,-8] -> W+ = 28, P(W- <= 8) = so tap con {1..8} tong <= 8 = 25 -> 25/256;
+    # tat ca duong -> 1/256; [-1,2..8] -> P(W- <= 1) = 2/256
+    assert np.allclose(r.p_one_sided, np.array([25, 1, 2, 1, 1, 1]) / 256, rtol=0, atol=1e-12)
+    # Holm m = 6 tren [25,1,2,1,1,1]/256: buoc nho nhat 6/256 keo deu; 25/256 x 1 giu nguyen
+    assert np.allclose(r.p_holm, np.array([25, 6, 6, 6, 6, 6]) / 256, rtol=0, atol=1e-12)
+    assert list(r.ni_pass) == [False, True, True, True, True, True]            # 0.0977 >= 0.05 > 0.0234
+    assert np.allclose(r.mean_d_pp, [-0.75, -0.55, -0.575, 0.8, 0.8, 0.8]) and list(r.k_pos) == [0, 0, 0, 6, 6, 6]
+    assert np.allclose(r.skill_mamba_mean, 0.198) and np.allclose(r.loc["F1.L.1h", "skill_x_mean"], 0.198 - 0.008)
+    rr = r.reset_index()
+    kinds = [f1_sentence(rr.iloc[j], rr.iloc[j + 3])[0] for j in range(3)]
+    assert kinds == ["NI vs one", "NI vs both", "NI vs both"]
+    k1, s1, sup1 = f1_sentence(rr.iloc[0], rr.iloc[3])
+    assert "non-inferior to LightGBM" in s1 and "non-inferiority to Transformer was not" in s1 and "{" not in s1
+    assert "0.098" in s1 and "-0.75" in s1 and sup1[1].endswith("at 6 of 8 sites (no superiority test was performed).")
+    assert f1_sentence(rr.iloc[0], rr.iloc[3].copy().replace({True: False}))[0] == "NI vs none"
+    t_ok = rr.iloc[1].copy()
+    l_bad = rr.iloc[4].copy()
+    l_bad["ni_pass"] = False
+    assert f1_sentence(t_ok, l_bad)[1].startswith("At 3h, Mamba was non-inferior to Transformer")
+    # guard tren gia tri chinh xac (qua RMSE thi sai so float lam mat 0 / trung dung)
+    assert np.isclose(f1_p(np.arange(1.0, 9.0), "ok"), 1 / 256)
+    for v in ([1.0, 2, 3, 4, 5, 6, 7, -7], [0.0, 2, 3, 4, 5, 6, 7, 8], [np.nan, 2, 3, 4, 5, 6, 7, 8]):
+        try:
+            f1_p(np.array(v), "gia")
+        except ValueError:
+            continue
+        raise AssertionError("F1: 0/trung hang/NaN ma khong bao loi")
+    # du lieu: thieu seed, trung dong, LightGBM khac lag_step -> ValueError
+    bad = [(pd.concat([mkf("Mamba", None, range(4)), mkf("Transformer", vT)]), lgb_f),
+           (runs_f, mkf("LightGBM", vLh, range(4))),
+           (runs_f, pd.concat([lgb_f, mkf("LightGBM", vLh, [2])])),
+           (runs_f, lgb_f.assign(lag_step=1))]
+    for rf_, lg_ in bad:
+        try:
+            f1(rf_, lg_, base_f)
+        except ValueError:
+            continue
+        raise AssertionError("F1: du lieu loi ma khong bao loi")
     print("selftest: dat")
 
 
@@ -357,6 +491,7 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--time-pilot", action="store_true")
     ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--f1", action="store_true", help="F1 prereg M24 -> results/f1_stats.csv")
     ap.add_argument("--setting", choices=["e1", "loso"])
     ap.add_argument("--lag-step", type=int, choices=[1, 4], help="bat buoc khi chay: 1 day du, 4 du phong")
     ap.add_argument("--sites", default=",".join(dp.SITES))
@@ -377,7 +512,17 @@ def main():
                     rd("references.csv"), rd("baselines.csv"), pd.read_csv(rf) if os.path.exists(rf) else None)
         path = args.out or os.path.join(RESULTS, "references_stats.csv")
         out.to_csv(path, index=False)
-        print(out[out.table.isin(["confirmatory", "secondary"])].to_string(index=False, float_format=lambda x: "%.4f" % x))
+        print(out[out.table != "descriptive"].to_string(index=False, float_format=lambda x: "%.4f" % x))
+        print("\nGhi vao", path)
+    elif args.f1:
+        rd = lambda f: pd.read_csv(os.path.join(RESULTS, f))
+        out = f1(rd("runs.csv"), rd("lgbm_e1.csv"), rd("baselines.csv"))
+        path = args.out or os.path.join(RESULTS, "f1_stats.csv")
+        out.to_csv(path, index=False)
+        print(out.to_string(index=False, float_format=lambda x: "%.6f" % x))
+        for h in HORIZONS:                       # cau 3.1 de Leader chep, khong luu thanh claim
+            kind, s, sup = f1_sentence(*[out[out.claim_id == "F1.{}.{}".format(c, h)].iloc[0] for c in "TL"])
+            print("\n[{}] {}\n{}\n(S-SUP, tuy chon) {}\n(S-SUP, tuy chon) {}".format(h, kind, s, *sup))
         print("\nGhi vao", path)
     else:
         if not args.setting or not args.lag_step:
