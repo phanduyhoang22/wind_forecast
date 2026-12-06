@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-06 — director — M24: chốt kế hoạch cuối, Mamba là nhân vật chính
+- Làm được: họp M24 (qa, worker, agent khảo sát 14 bài báo); biên bản `tasks/MEETINGS.md`, quyết định trong `tasks/STATUS.md`.
+- Quyết định: User chọn A (đóng băng): Mamba nhỏ, hiệu quả, giải thích được, chuyển giao được, kiểm định chặt; thay khung M23. Không họp đổi hướng nữa; kết quả sau chỉ đổi số và chọn câu chữ đã chốt sẵn.
+- Dở dang / bước tiếp: Leader viết contract T35 (đăng ký trước: ngưỡng NI −1.0 pp, họ Holm F1–F3, quy tắc đo CPU, câu chữ dự phòng) rồi T33 → T23 LOSO → T32 → T36 (kiểm chứng SHAP) → T30 → T26 → T34. T31 bỏ.
+- Mở chat tiếp: /role leader T35
+
 ## 2026-12-01 00:45 — leader — handoff: T32 chạy trên Colab, LightGBM E1 xong
 - Làm được: T21, T24, T28, T29 DONE (qa PASS); họp M21-M23; LightGBM E1 120/120 (R39, `3f409c3`); T32 code merge `90956fe`, đang chạy Colab T4 batch 16 (batch 32 OOM, chưa có dòng nào).
 - Quyết định: bài theo hướng M23 (thang skill: tại chỗ >> LOSO ≈ TSFM zero-shot > persistence); LOSO LightGBM để sau (User).
