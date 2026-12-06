@@ -551,7 +551,7 @@ Kit set up on 2026-11-21. Work before that date followed a 3-agent meeting proce
   - 2026-12-07 Director APPROVE under User delegation (M26 decision B). Basis: qa phase B PASS on 3d4dfe0 (R43/R43c). Open low findings carried, none blocks: QA-T36-B-02, B-03 (handled above), B-04. Paper wording = M26 amended sentence + deviations entry. State: DONE.
 
 ## T37 — Script verdict text names the failed SHAP criterion (M26 action) — light task
-- owner: worker | priority: P3 | status: TODO (2026-12-07, Leader, M26) | attempt_count: 0
+- owner: worker | priority: P3 | status: DONE (2026-12-07, Leader: worker `24f3044` (only `scripts/32_shap_validate.py`, +48/-8); qa PASS: selftest `selftest: dat` with M26-exact, only-faithfulness, only-rho, all-fail, top+faithfulness-fail, pass-at-threshold cases; `--compare` prints the M26 sentence exactly; regenerated stability CSV byte-identical; all 8 pass/fail combos never misstate a criterion; constants and PASS_WORDING unchanged. QA-T37-01 low: rho just under 0.80 prints "0.80" (cosmetic, not current data). Leader approval (light task), merged `4edc88f`, selftest on main `selftest: dat`, worktrees removed) | attempt_count: 0
 - goal: `scripts/32_shap_validate.py --compare` prints the M26 amended sentence (or names which criterion failed) instead of the FAIL_WORDING template that blames both criteria.
 - acceptance_criteria: (1) `py scripts/32_shap_validate.py --selftest` passes with new cases for "only top-group fails", "only faithfulness fails", "both fail"; (2) `--compare` on main data prints exactly the M26 sentence; (3) `results/shap_stability.csv` byte-identical before/after (md5); (4) only the allowed path changes.
 - allowed_paths: `scripts/32_shap_validate.py`
