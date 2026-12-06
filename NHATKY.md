@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-06 17:00 — leader — T35 DONE (đăng ký trước M24), T32 chạy lại
+- Làm được: T35 viết `docs/preregistration_m24.md` (F1 NI −1.0 pp, F2 R37, F3 luật chi phí ≥2x, câu chữ dự phòng); worker hỏi Q1–Q7, Leader quyết (`91d6f49`); qa PASS, Leader sửa 5 lỗi nhỏ trước khi khóa; merge `7ebb436` = mốc đăng ký trước.
+- Kiểm tra: shift check 62 PASS, 1 FAIL đã biết (lgbm_loso8); Drive runs.csv 85118 B, shap npz mới nhất 2026-11-26T02:24Z. T32 lần 01/12 mất runtime, 0 dòng → chạy lại T4 batch 16, `results/t32/tsfm_t5.csv`, log `t32c.log`.
+- Dở dang / bước tiếp: theo dõi T32 (keep-alive 15 phút); viết contract T33 (thêm Transformer, LightGBM) rồi chạy CPU.
+- Mở chat tiếp: /role leader T33
+
 ## 2026-12-06 — director — M24: chốt kế hoạch cuối, Mamba là nhân vật chính
 - Làm được: họp M24 (qa, worker, agent khảo sát 14 bài báo); biên bản `tasks/MEETINGS.md`, quyết định trong `tasks/STATUS.md`.
 - Quyết định: User chọn A (đóng băng): Mamba nhỏ, hiệu quả, giải thích được, chuyển giao được, kiểm định chặt; thay khung M23. Không họp đổi hướng nữa; kết quả sau chỉ đổi số và chọn câu chữ đã chốt sẵn.
