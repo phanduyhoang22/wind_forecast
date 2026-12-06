@@ -1,4 +1,4 @@
-﻿# STATUS — wind_forecast
+# STATUS — wind_forecast
 
 ## Goal
 Publishable paper (Q1–Q3): Mamba vs Transformer / LSTM / PatchTST / DLinear / RF for 1h/3h/6h wind-speed forecasting at 8 Vietnamese sites (NREL SEA-WTK v3), with cross-site transfer, SHAP and honest statistics against persistence.
