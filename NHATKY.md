@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-06 19:45 — leader — handoff: T35, T33 DONE; T23 LOSO + T32 đang chạy
+- Làm được: T35 đăng ký trước (merge `7ebb436`); T33 DONE (R40/R40c, F3 "không rẻ hơn" x3, `2796a0b`); T23 LightGBM LOSO chạy nền pid 10608; T32 chạy lại trên Colab T4 (0/48 dòng lúc 12:40 Colab).
+- Quyết định: Leader trả lời Q1–Q7 T35, luật phase B T33; không họp vì F3 (M24 điều kiện 6).
+- Dở dang / bước tiếp: theo dõi T23 → bước `--f1`; T32: nếu ~13:00 Colab vẫn 0 dòng → họp khả thi (chạy tiếp/giảm origin/bỏ c96/bỏ T32).
+- Mở chat tiếp: /role leader T23
+
 ## 2026-12-06 19:00 — leader — T33 DONE (chi phí CPU), T23 LOSO chạy
 - Làm được: T33 script (`032fb90`), đo thật 49 phút (R40, sửa R40c), qa PASS → DONE. LightGBM LOSO T23 chạy nền (pid 10608, `results/lgbm_loso8.csv`).
 - Kết quả: F3 "không rẻ hơn" với cả Transformer, LightGBM, Chronos-Bolt (Mamba quét cả cửa sổ chậm trên CPU; thua Bolt ở batch 256/4 luồng 1.45x). Bài chỉ nêu số tham số + RAM; Mamba-step báo riêng. Không họp (M24 điều kiện 6).

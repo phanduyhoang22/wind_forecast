@@ -1,57 +1,59 @@
-# HANDOFF — 2026-12-01 00:45 (local) — leader — T21/T24/T28/T29 DONE, M21-M23, T32 running on Colab, LightGBM E1 done
+# HANDOFF — 2026-12-06 19:45 (local) — leader — T35 + T33 DONE; T23 LOSO running locally; T32 running on Colab
 
 Overwritten by `/handoff`. The next chat gets this file at start (hook `session_start.py`). Facts only; write "none" instead of deleting a section.
 
 ## 1. Current task
-- T32 (full loop, M23) IN_PROGRESS: code merged `90956fe` (qa PASS); full run on Colab T4 started 2026-12-01 ~00:35 with `--models chronos-t5-base --context 512,96 --batch 16`, out Drive `results/t32/tsfm_t5.csv`, log `results/t32/t32b.log` (first attempt `t32.log`: CUDA OOM at batch 32, no rows). At handoff: process alive, GPU 99 %, 14393 MiB, 0/48 rows; per-site time unknown (T5 is sample-based, 20 samples -> slower than Bolt; may take hours).
-- T23 (full loop) IN_PROGRESS: phase B E1 done (R39, `results/lgbm_e1.csv`, `3f409c3`); LOSO phase NOT started (User: later).
-- T21, T24, T28, T29 DONE this chat. T33 (CPU benchmark), T34 (paper rewrite), T30 (2016), T26, T27, T31 (optional) TODO.
-- contract: `tasks/STATUS.md` sections T23, T24 (incl. M22 frozen plan), T32 (frozen plan + batch decisions), T33, T34, T30, T31; decisions M21/M22/M23 in "Approved decisions"; RESULTS R37-R39; MEETINGS M21-M23.
-- branch / last commit: main `3203b96` + this handoff commit, pushed.
+- T23 (full loop) IN_PROGRESS: LightGBM LOSO started detached 2026-12-06 ~19:15 local, pid 10608, `py scripts/29_lgbm.py --setting loso --lag-step 4 --out results/lgbm_loso8.csv` (fresh file, default 8 sites), log `results/t23_lgbm_loso.log` / `.err`. At handoff: fold-A grid selection (`select A seed=0 3h cfg=(63, 0.03) 196s iter=2733`), no error. Expected 6-10 h CPU. No other CPU job may run meanwhile.
+- After LOSO: F1 step per T35 round 2 Q4 = new `--f1` in `scripts/29_lgbm.py` -> `results/f1_stats.csv` (one-sided exact Wilcoxon on d_i + 0.010, mean over seeds, Holm m = 6, Mamba vs Transformer and vs LightGBM, E1) via worker + qa; then `--stats` (LOSO LightGBM rows secondary); then select frozen F1 sentences from `docs/preregistration_m24.md` 3.1.
+- T32 (full loop) IN_PROGRESS: re-run on Colab T4 since ~09:5x Colab time (same frozen settings, batch 16), Drive `results/t32/tsfm_t5.csv`, log `t32c.log`; 0/48 rows at 12:40 Colab time (~2 h 45 min), GPU 99 %, no error. Feasibility risk recorded in STATUS T32.
+- T35 DONE (merge `7ebb436` = pre-registration timestamp). T33 DONE (R40, R40c).
+- contract: `tasks/STATUS.md` sections T23, T32, T33, T35; `docs/preregistration_m24.md`.
+- branch / last commit: main, this handoff commit on top of `2796a0b`; origin last pushed at `7f49389` (push is blocked for Claude by the auto-mode classifier; the User pushes with `! git push origin main`).
 
 ## 2. Verified (command -> real output)
-- `py scripts/24_shift_check.py --full` (start) -> `tong: 64 PASS, 1 WARN, 0 FAIL, 3 NOT_VERIFIED`.
-- Colab status cell (2026-11-30) -> `GPU: Tesla T4 | torch 2.14.1+cu130`; `runs.csv bytes 85118 rows 600 ends_nl True | per (model,site) counts: [15]`; `shap npz newest: 2026-11-26T02:24:22`; `t21 md5 27fc5a927319d616e40ae39b2716ba00 rows 1296 models ['Mamba']`.
-- T21 merge -> `2592 {'RF': 1296, 'Mamba': 1296} dup 0`; `--stats` -> RevIN trigger `Mamba ... -> BAT` (3.36/6.52/8.43 pp); qa phase B PASS.
-- T24 Colab -> `results/t24/tsfm_loso8.csv` md5 5364f18e9b82c5a9fb19cf6facd67a39, 48 rows; frozen comparison script -> `c512 1h TSFM mean 0.081 | LOSO S1 0.093 TSFM wins 1/8 p 0.078 ... E1 Mamba 0.161 TSFM wins 0/8 p 0.008`; qa phase B PASS.
-- Leader web check -> S3 `seasiawind_v3/` LastModified 2023-11-07; chronos-t5-base createdAt 2024-02-21 sha ad294eaa...; chronos-bolt-base createdAt 2024-11-25; `autogluon/chronos_datasets` configs contain no nrel/wtk/sup3r.
-- LightGBM E1 -> log `final H seed=4 6h ... Ghi vao results/lgbm_e1.csv`, 120 final lines, 0 errors; `lgbm_e1.csv` md5 2a689a88, 156 rows (120 final + 36 select), config (31, 0.03, lag 4).
-- T32 Colab check at handoff -> `1` process, `99 %, 14393 MiB`, `rows 0 / 48`.
+- `py scripts/24_shift_check.py --full` (start of shift) -> `tong: 62 PASS, 3 WARN, 1 FAIL, 3 NOT_VERIFIED`; FAIL = `docs csv_paths - khong co tai may: lgbm_loso8.csv` (expected until T23 LOSO writes it).
+- Drive connector: `runs.csv` fileSize 85118, modified 2026-11-26T18:31Z; newest `shap_*.npz` modifiedTime 2026-11-26T02:24:22Z; `t32b.log` stopped at "Loading weights 100%", no `tsfm_t5.csv` from the 12-01 run.
+- Colab status cell 4OpwBA6vxEMV (latest) -> `12:40:23 | proc 2`, `99 %, 14393 MiB`, `rows 0 / 48`.
+- T35 qa PASS on 81e595b; Leader fixes `5187895`; merge `7ebb436`.
+- T33 phase A qa PASS on 5bfe91d (selftest `selftest 31: dat`; LightGBM refit best_iter 1447/1040/733 = R39); merge `032fb90`.
+- T33 phase B: log `Ghi vao ...results\latency_tsfm.csv (49 phut)`; F3 table `F3.T not cheaper 0.027 0.143 4`, `F3.L not cheaper 0.009 0.080 4`, `F3.C not cheaper 1.453 26.034 4`; CSV 32 rows (30 ok, 2 ram_guard = chronos-t5-base b256). qa phase B PASS (independent recompute).
+- `Get-Process -Id 10608` -> alive; log tail `select A seed=0 3h cfg=(63, 0.03) 196s iter=2733 val_mse=0.003457`.
 
 ## 3. NOT verified, risks, open findings
-- T32 GPU run not finished; T5 at batch 16 uses 14.4 GB of 14.56 GB (OOM risk mid-run; if it dies, use `--batch 8` and record before any result). Resume key ignores batch (QA-T32-02): if re-run with another batch, use a NEW `--out`, never append to a partial file.
-- Descriptive R39: LightGBM E1 1h skill 0.187 vs Mamba E1 0.161 -> M20 risk "Mamba loses to LightGBM"; judged only on the T23 Holm table (m = 6, needs LOSO) -> meeting if confirmed.
-- T24 frozen plan: no per-site T32 lines should be read until the run ends (same rule as T24); a T32 trigger like M22 (beats LOSO on 8-site mean or >= 5/8 sites) -> meeting.
-- QA-T24c-01/02 (low; missing URLs per model, ERA5 note per row in `docs/t24_tsfm_corpus.md`) folded into T34.
-- T29 scratch script lives in the session temp folder (`.../scratchpad/t29_range.py`): copy into the repo if the supplement cites T29.
-- Open from before: R32/QA-T21-03 test-reuse disclosure (now in Section 2.6 via T28), literature full-text check, QA-T05-01, QA-T06-06, Drive `tmp_t06/` cleanup, 2016 PROVENANCE start date 2016-01-02, git author email public.
+- T32: one (context, site) unit not finished after ~2 h 45 min (Bolt took ~55 s per unit). If still 0 rows, run an agent meeting with the Director on feasibility (options: continue across sessions with resume, fewer origins, drop c96, drop T32); no row is read before the decision. Free-T4 session limit (~12 h) likely exceeded for 16 units.
+- The Colab keep-alive cron and T23 watch cron were session-only: they die with this chat. The T23 process is detached (Start-Process) and should survive; check pid 10608.
+- T33 results: Mamba full-window scan is 7-110x slower per sample than Transformer/LightGBM on CPU (pure-PyTorch scan, QA-T33-04: paper must name the implementation); the "efficient" part of the M24 framing now rests on params/RAM and Mamba-step (descriptive) only. No meeting per M24 condition 6; T34 must use the frozen 3.3 "not cheaper" sentences.
+- `29_lgbm.py --stats` still labels LOSO Mamba-vs-LightGBM rows `confirmatory` (old m = 6 family); the F1 step must relabel or the paper treats them as secondary (preregistration S-LOSO.L).
+- `--f1` needs a one-sided Wilcoxon (`22_transfer_stats.compare` is two-sided only).
+- Worktrees: ~15 agent worktrees open (all merged or qa); clean with `git worktree remove` (no `branch -D`, no `rm -rf`).
+- Older open items unchanged: R32/QA-T21-03 disclosure, literature full-text check, QA-T05-01, QA-T06-06, Drive `tmp_t06/` cleanup, 2016 PROVENANCE start date, QA-T24c-01/02 (folded into T34), T29 scratch script in temp.
 
 ## 4. Files and commits touched this chat
-- T21: `bd7cddc` (results/loso8_scaler.csv merged, loso8_scaler_stats.csv, R37), `9521791` (M21).
-- T24: `481981f` contract, `614d969` merge phase A (`scripts/30_tsfm.py`, `docs/t24_tsfm_corpus.md`), `500b902` M22, `7cddf3c` R38 + `results/tsfm_loso8.csv`, `b58c6f9` M23 + T32-T34 contracts, `4734e14` T24-c merge.
-- T28 `6b37d66`, T29 `cc2665a`, wording fixes `d30d115`; T32 `32708c9`, `90956fe`, `3203b96`; T23 R39 `3f409c3`; journal time fix `3b43f52`.
-- Files: `tasks/STATUS.md`, `tasks/RESULTS.md`, `tasks/MEETINGS.md`, `NHATKY.md`, `docs/paper/section2_data_methods.md`, `docs/paper/section3_results_transfer.md`, `docs/t29_s2_range.md`, `docs/t24_tsfm_corpus.md`, `scripts/30_tsfm.py`, `results/{loso8_scaler,loso8_scaler_stats,tsfm_loso8,lgbm_e1}.csv`.
+- T35: `ec8dc35` contract, `91d6f49` Q1-Q7 decisions, worker `81e595b`, fixes `5187895`, merge `7ebb436`, `cecd729` DONE; file `docs/preregistration_m24.md`.
+- T33: `85b0c2f` contract, worker `45c9912` + `5bfe91d` (`scripts/31_cost_benchmark.py`), merge `032fb90`, `87f42cc`, `7f49389`, `c1adfe7` (R40 + `results/latency_tsfm.csv`), `2796a0b` (R40c, DONE).
+- T32: `97e3b77` status/feasibility note. T23: STATUS line in this handoff commit.
+- Files: `tasks/STATUS.md`, `tasks/RESULTS.md`, `NHATKY.md`, `tasks/HANDOFF.md`.
 
 ## 5. Environment traps
 - Python `py` 3.12. Open chats from a terminal at `D:\Project\wind_forecast`.
-- Colab: the MCP sometimes edits a notebook copy the User does not see; if the User says "no cell visible", add a NEW cell with `add_code_cell` and ask the User to run it. Runtime resets wipe `/content`; the setup cell (mount + clone + `pip install chronos-forecasting`) is the first cell in the notebook. HF downloads are unauthenticated (slow).
-- Getting Drive CSVs local: Colab cell `files.download(path)` -> `%USERPROFILE%\Downloads`, check md5, copy into `results/`.
-- Background jobs locally: `Start-Process ... -RedirectStandardOutput` (detached). The `sec` column of `tsfm_*.csv` is per (context, site), repeated on horizon rows (do not sum over horizons).
-- Worktrees: ~9 agent worktrees open (all merged or qa); one locked by dead pid 16960. Clean with `git worktree remove` (no `branch -D`, no `rm -rf`).
-- Untracked local only: `paper_wind_prediction_ver2.md`, `results/t21_rf.err`, `results/t23_lgbm_e1.err`, `results/t23_lgbm_e1.log`, `results/t21_rf.log`.
-- Heredocs with long Python in Bash can fail to parse: write the script to the scratchpad and run it.
+- `git push` is denied for Claude by the auto-mode classifier: ask the User to run `! git push origin main`.
+- Colab: the MCP may show a notebook copy; cell ids this session: setup `TgWdfbtRw5Zj`, run `zmy-_aHWxDgU`, status `4OpwBA6vxEMV`. A runtime reset empties the notebook: re-add setup (mount Drive, clone, `pip install -q chronos-forecasting`) and status cells; the T32 run command must use a NEW `--out` if anything changes (QA-T32-02). `drive.mount` succeeded without an auth prompt this session.
+- Drive files can be checked without Colab via the Google Drive connector (`search_files`, `read_file_content`).
+- Local untracked: `paper_wind_prediction_ver2.md`, `results/*.err`, `results/*.log` (git-ignored logs incl. `t33_phaseB.log`, `t23_lgbm_loso.log`).
 
 ## 6. Waiting on the User
-- none. Standing delegation (2026-11-25, re-confirmed 2026-11-30): agent meeting + Director decide; paid/public/irreversible still need the User. User: LightGBM LOSO later (not started).
+- `! git push origin main` (origin behind by the commits after `7f49389`).
+- Standing delegation (2026-11-25, 2026-11-30, re-confirmed 2026-12-06 "auto, meet with Director, decide"): agent meeting + Director decide; paid/public/irreversible still need the User.
 
 ## 7. Next step
-- do: (1) Colab: check T32 (`results/t32/tsfm_t5.csv` rows / 48, `t32b.log` errors); when 48 rows: download, md5, append to `results/tsfm_loso8.csv` (model key `chronos-t5-base`), run the frozen comparison (same as T24, script pattern in RESULTS R38), RESULTS row, qa phase B, M22-style trigger -> meeting if fired; (2) T33 matched CPU benchmark (claim rule fixed in STATUS T33; no other CPU job); (3) T23 LightGBM LOSO when the User says so (detached, fresh `results/lgbm_loso8.csv`, default 8 sites), then `--stats` Holm m = 6, qa phase B, meeting if Mamba loses; (4) T30 2016 (patch QA-T24-03/04 first), T26 power curve, then T34 paper rewrite per M23; T27 RevIN last.
-- done when: T32 DONE with qa PASS and R40; T33 DONE; T23 DONE after LOSO + Holm table.
+- do: (1) check T23 pid 10608 / log; when done verify rows, RESULTS row, then worker+qa for `--f1` (T35 Q4), `--stats`, frozen F1 sentences; (2) Colab: run status cell; if T32 still 0 rows -> agent meeting (feasibility) with the Director; (3) then T36 SHAP validation contract (M24 condition 4), T30, T26, T34.
+- done when: T23 DONE with F1 table + qa PASS; T32 DONE or dropped by meeting decision.
 - mandatory checks (the next worker/qa must run each one and report its real output; not run -> `NOT_VERIFIED`):
-  1. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL; read every WARN / NOT_VERIFIED.
-  2. Drive `results/runs.csv` -> expected: 600 rows, 15 per (model, site), ends with newline (85118 B).
+  1. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL except `csv_paths lgbm_loso8.csv` while T23 LOSO runs; read every WARN / NOT_VERIFIED.
+  2. Drive `results/runs.csv` -> expected: 85118 B, 600 rows, 15 per (model, site).
   3. Drive `results/shap_*.npz` modifiedTime -> expected: nothing newer than 2026-11-26T02:24Z.
-  4. `git diff --stat 2f2d0ae HEAD -- results/ scripts/` -> expected: only task files (`27_loso_scaler.py`, `28_references.py`, `29_lgbm.py`, `30_tsfm.py`, `references.csv`, `loso8_scaler.csv`, `loso8_scaler_stats.csv`, `tsfm_loso8.csv`, `lgbm_e1.csv`, + the current task's own).
-  5. `git diff --stat 6d2819a HEAD -- docs/paper/` -> expected: only `section2_data_methods.md`, `section3_results_transfer.md` (T28) unless the task edits the paper.
-  6. `results/tsfm_loso8.csv` -> expected: md5 5364f18e9b82c5a9fb19cf6facd67a39 (CRLF working copy may differ; compare git blob), 48 rows Bolt only, until T32 rows are appended.
-  7. `results/loso8_scaler.csv` -> expected: 2592 rows, no duplicate (fold, model, seed, variant, split, site, horizon) keys; `results/lgbm_e1.csv` 156 rows (120 final).
+  4. `git diff --stat 2f2d0ae HEAD -- results/ scripts/` -> expected: only `27_loso_scaler.py`, `28_references.py`, `29_lgbm.py`, `30_tsfm.py`, `31_cost_benchmark.py`, `references.csv`, `loso8_scaler.csv`, `loso8_scaler_stats.csv`, `tsfm_loso8.csv`, `lgbm_e1.csv`, `latency_tsfm.csv`, + the current task's own.
+  5. `git diff --stat 6d2819a HEAD -- docs/paper/` -> expected: only `section2_data_methods.md`, `section3_results_transfer.md`.
+  6. `git show HEAD:results/tsfm_loso8.csv` -> expected: md5 5364f18e9b82c5a9fb19cf6facd67a39, 48 rows Bolt only, until T32 rows are appended.
+  7. `results/loso8_scaler.csv` -> 2592 rows, no duplicate (fold, model, seed, variant, split, site, horizon) keys; `results/lgbm_e1.csv` 156 rows (120 final); `results/latency_tsfm.csv` 32 rows (30 ok, 2 ram_guard).
+  8. `git show HEAD:docs/preregistration_m24.md` unchanged since `5187895` (`git diff --stat 5187895 HEAD -- docs/preregistration_m24.md` empty).
