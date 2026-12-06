@@ -49,8 +49,9 @@ SAME_GROUP_MIN = 20        # (a) nhom dung dau giong nhau o ca 3 seed trong >= 2
 SEED_PAIRS = ((0, 1), (0, 2), (1, 2))
 PASS_WORDING = ("SHAP feature rankings were stable across seeds (median rho = {x}) and faithful "
                 "under feature removal ({y}/8 sites per horizon)")
-FAIL_WORDING = ("SHAP rankings are reported descriptively; seed stability (median rho = {x}) and "
-                "removal faithfulness ({y}/8) did not meet the pre-set thresholds")
+# Cau FAIL dong bang cu (lech M26: do lien ca hai tieu chi du chi mot tieu chi truot):
+# "SHAP rankings are reported descriptively; seed stability (median rho = {x}) and removal
+#  faithfulness ({y}/8) did not meet the pre-set thresholds". Thay bang wording() theo tung tieu chi.
 
 DEF_RANKING = os.path.join(RESULTS, "shap_importance_Mamba_{}.csv".format(RANK_SEED))
 DEF_SEED_FILES = ",".join(os.path.join(RESULTS, "shap_importance_{}.csv".format(t))
@@ -262,10 +263,27 @@ def stability_verdict(stab, n_cells):
     return med, same, med >= RHO_MIN and same >= SAME_GROUP_MIN
 
 
-def wording(med, stable, y, faithful):
-    """Cau chu dong bang: chi PASS khi ca (a) va (b) dat. y theo thu tu 1h, 3h, 6h."""
-    t = PASS_WORDING if stable and faithful else FAIL_WORDING
-    return t.format(x="{:.2f}".format(med), y=", ".join(str(int(v)) for v in y))
+def wording(med, same, n_cells, y, faithful, labs=("1h", "3h", "6h")):
+    """Cau chu: PASS khi ca (a) va (b) dat; neu khong, cau M26 noi tung tieu chi dat/khong (khong do oan)."""
+    x, ys = "{:.2f}".format(med), ", ".join(str(int(v)) for v in y)
+    rho_ok, top_ok = med >= RHO_MIN, same >= SAME_GROUP_MIN
+    if rho_ok and top_ok and faithful:
+        return PASS_WORDING.format(x=x, y=ys)
+    hs = ", ".join(labs)
+    f = ("removal faithfulness met its pre-set threshold ({}/8 sites at {}; threshold >= {}/8)"
+         if faithful else "removal faithfulness reached only {}/8 sites at {} (threshold >= {}/8 at every horizon)"
+         ).format(ys, hs, FAITHFUL_MIN_SITES)
+    r = "the median seed-pair Spearman rho was {}{} (threshold >= {:.2f})".format(
+        "" if rho_ok else "only ", x, RHO_MIN)
+    t = "the top-ranked feature group agreed across the three seeds in {}{}/{} site-horizon cases (threshold >= {}/{})".format(
+        "" if top_ok else "only ", same, n_cells, SAME_GROUP_MIN, n_cells)
+    parts = [(faithful, f), (rho_ok, r), (top_ok, t)]
+    join = lambda c: c[0] if len(c) == 1 else ", ".join(c[:-1]) + " and " + c[-1]
+    met, missed = [c for ok, c in parts if ok], [c for ok, c in parts if not ok]
+    failed = [n for n, ok in (("seed stability", rho_ok and top_ok), ("removal faithfulness", faithful)) if not ok]
+    body = (join(met) + ", but " if met else "") + join(missed)
+    return "SHAP rankings are reported descriptively: {}, so {} did not meet the pre-set {}.".format(
+        body, " and ".join(failed), "criterion" if len(failed) == 1 else "criteria")
 
 
 def run_compare(seed_files, tr_file, removal_file, out, sites, labs):
@@ -296,7 +314,7 @@ def run_compare(seed_files, tr_file, removal_file, out, sites, labs):
         return stab, None
     print("(b) so tram trung thanh: " + ", ".join("{} {}/8".format(h, v) for h, v in y.items())
           + " -> faithful = {}".format(faithful))
-    w = wording(med, stable, y, faithful)
+    w = wording(med, same, len(sites) * len(labs), y, faithful, labs)
     print("Cau chu (dong bang, y theo 1h, 3h, 6h): " + w)
     return stab, w
 
@@ -453,7 +471,29 @@ def _selftest():
         assert w.startswith("SHAP feature rankings were stable") and "6, 6, 6/8 sites" in w
         rem_frame(bad).to_csv(p["rem"], index=False)
         assert go()[1].startswith("SHAP rankings are reported descriptively")
-        assert wording(0.9, False, [8, 8, 8], True).startswith("SHAP rankings are reported")
+        assert wording(0.9, 19, 24, [8, 8, 8], True).startswith("SHAP rankings are reported")
+        # cau M26: chi nhom dung dau truot (so lieu chinh thuc T36)
+        m26 = ("SHAP rankings are reported descriptively: removal faithfulness met its pre-set threshold "
+               "(8, 7, 7/8 sites at 1h, 3h, 6h; threshold >= 6/8) and the median seed-pair Spearman rho was "
+               "0.87 (threshold >= 0.80), but the top-ranked feature group agreed across the three seeds in "
+               "only 4/24 site-horizon cases (threshold >= 20/24), so seed stability did not meet the "
+               "pre-set criterion.")
+        assert wording(0.871, 4, 24, [8, 7, 7], True) == m26
+        # chi trung thanh truot: (a) noi dat, khong "stable"
+        w = wording(0.9, 22, 24, [8, 5, 7], False)
+        assert w.startswith("SHAP rankings are reported descriptively: the median seed-pair Spearman rho was 0.90")
+        assert "only 22/24" not in w and "reached only 8, 5, 7/8" in w and "stable" not in w
+        assert w.endswith("so removal faithfulness did not meet the pre-set criterion.")
+        # chi rho truot
+        w = wording(0.75, 22, 24, [8, 8, 8], True)
+        assert "rho was only 0.75" in w and w.endswith("so seed stability did not meet the pre-set criterion.")
+        # ca hai truot (ca 3 tieu chi truot -> khong co "but")
+        w = wording(0.5, 4, 24, [5, 5, 5], False)
+        assert ", but " not in w and w.endswith("so seed stability and removal faithfulness did not meet the pre-set criteria.")
+        w = wording(0.9, 4, 24, [8, 5, 8], False)
+        assert ", but the top-ranked" not in w and "rho was 0.90 (threshold >= 0.80), but " in w
+        assert w.endswith("seed stability and removal faithfulness did not meet the pre-set criteria.")
+        assert wording(0.9, 20, 24, [6, 6, 6], True).startswith("SHAP feature rankings were stable")
         rem_frame({k: v for k, v in good.items() if k[0] != "H"}).to_csv(p["rem"], index=False)
         assert go()[1] is None
 
