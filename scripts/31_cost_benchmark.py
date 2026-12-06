@@ -53,7 +53,7 @@ MODELS = {  # ten: (vai tro, cach dem)
     "chronos-bolt-base": ("F3.C comparator", TSFM_COUNT),
     "chronos-bolt-tiny": ("descriptive", TSFM_COUNT),
     "chronos-bolt-small": ("descriptive", TSFM_COUNT),
-    "chronos-t5-base": ("descriptive", TSFM_COUNT + ", sampled"),
+    "chronos-t5-base": ("descriptive", "1 predict call, 24 autoregressive steps x package-default samples (3 horizons)"),
 }
 RSS_METHOD = "child process per setting; peak = psutil peak_wset (Windows) / ru_maxrss (Linux)"
 
@@ -295,7 +295,7 @@ def run(args):
     if "LightGBM" in models:
         lr = ok[ok.model == "LightGBM"].iloc[0] if (ok.model == "LightGBM").any() else None
         if lr is not None:
-            print("LightGBM: tong la {} + {} byte, so cay {}".format(lr.lgbm_leaves, lr.lgbm_bytes, lr.lgbm_trees))
+            print("LightGBM: tong la {:.0f} + {:.0f} byte, so cay {}".format(lr.lgbm_leaves, lr.lgbm_bytes, lr.lgbm_trees))
     print("\nGhi vao {}  ({:.0f} phut)".format(out, (time.time() - t0) / 60))
 
 
