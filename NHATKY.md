@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-07 09:30 — leader — handoff: T23 LOSO chạy qua Task Scheduler, T30 pha A qa PASS
+- Làm được: LOSO (pid 6164) chết 08:51:05 (`^C`, chưa rõ nguyên nhân) → User chạy lại bằng Task Scheduler `t23_loso` (tắt điều kiện pin; máy đang chạy pin), python 18088 từ 08:54. 09:20 xong G seed 2 3h → CSV 99 dòng.
+- T30: viết contract đầy đủ (`934f124`); worker `a6030e3` (`--origins 2016`, tag năm trong key resume/`--out`); qa PASS AC1-4, AC6 (Drive 2-3 chưa kiểm). Gốc 2016 đầu tiên 2016-01-07 07:45 ở cả 8 trạm.
+- Quyết định: User: giữ T30 chưa merge, chat sau làm Director duyệt → merge → push → pha B Colab.
+- Dở dang / bước tiếp: LOSO còn G seed 2 6h + fold H; T30 pha B; giữ máy cắm sạc.
+- Mở chat tiếp: /role leader T30
+
 ## 2026-12-07 09:00 — leader — handoff: T23 LOSO đang chạy lại
 - Làm được: LOSO chết ~05:35 (máy tắt) → User chạy lại WMI 08:45 (python pid 6164, resume từ 98 dòng, fold G seed 2). User push `79f88a1`, `bbcf2d3`. Lần chạy trùng (pid 10192) đã tự thoát, chỉ còn 1 job.
 - Quyết định: Claude không tự push / chạy WMI được (auto-mode chặn, tự thêm quyền bị chặn và đã hoàn tác) → User chạy bằng `! lệnh`.

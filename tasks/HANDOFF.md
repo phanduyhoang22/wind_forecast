@@ -1,52 +1,58 @@
-# HANDOFF — 2026-12-07 09:00 — leader — T23 LOSO relaunched after machine stop
+# HANDOFF — 2026-12-07 09:30 — leader — T23 LOSO via Task Scheduler; T30 phase A qa PASS (not merged)
 
 Overwritten by `/handoff`. The next chat gets this file at start (hook `session_start.py`). Facts only; write "none" instead of deleting a section.
 
 ## 1. Current task
-- T23 (full loop) IN_PROGRESS: LightGBM LOSO died ~05:35 (machine off; log last line `final G seed=2 1h cfg=(127, 0.03) 340s iter=1496 val_mse=0.000990`, CSV 98 lines). Relaunched detached via WMI by the User at 08:45 (cmd 28632 -> py 17084 -> python 6164), resumes by key. Left: fold G seed 2 (3h, 6h) and fold H. F1 step code already merged (`2530acf`, R42). After LOSO: verify rows, RESULTS row, `--f1` / `--stats` on the full CSV, qa, frozen F1 sentences.
-- T36, T37 DONE (before this chat). Open TODO after T23: T30, T26, T34 (T22, T24, T31 also TODO; T21 IN_PROGRESS).
-- contract: `tasks/STATUS.md` section T23; `docs/preregistration_m24.md`.
-- branch / last commit: main, this handoff commit on top of `bbcf2d3`; origin was at `bbcf2d3` before it.
+- T30 (full loop) QA_PASSED phase A, NOT merged (User: next chat does Director approve -> merge -> push -> phase B on Colab T4). Worker commit `a6030e3` on branch `worktree-agent-ab98b2597e14bfc2a` (worktree `.claude/worktrees/agent-ab98b2597e14bfc2a`); changes only `scripts/30_tsfm.py`, `scripts/27_loso_scaler.py`.
+- T23 (full loop) IN_PROGRESS: LightGBM LOSO running as Task Scheduler task `t23_loso` (cmd 9104 -> py 27692 -> python 18088, since 08:54:05, battery conditions disabled, MultipleInstances IgnoreNew). Left: fold G seed 2 6h, fold H. Then: duplicate-key check, RESULTS row, `--stats` on the full CSV, qa, Director approve.
+- contracts: `tasks/STATUS.md` sections T30 (full contract 2026-12-07) and T23; `docs/preregistration_m24.md`.
+- branch / last commit: main, this handoff commit on top of `934f124`; origin is behind (handoff `1f3403b` push status unknown + `934f124` + this commit not pushed).
 
 ## 2. Verified (command -> real output)
-- `py scripts/24_shift_check.py --full` -> `tong: 62 PASS, 3 WARN, 1 FAIL, 3 NOT_VERIFIED`; FAIL = `csv_paths ... shap_importance_{s1,s2}_Mamba_0.csv` (false alarm: brace path in R43 text); WARN origin ahead 5 (since pushed), 14 worktrees, handoff older than HEAD.
-- `Get-CimInstance Win32_Process` at 08:42 -> only colab-mcp python processes (LOSO dead); `results/t23_lgbm_loso.log` LastWriteTime 05:35:10.
-- User `! git push origin main` -> `354d3f5..79f88a1`, then `79f88a1..bbcf2d3`.
-- User WMI relaunch -> `ProcessId 28632 ReturnValue 0`; check -> `python.exe 6164` running `scripts/29_lgbm.py --setting loso --lag-step 4 --out results/lgbm_loso8.csv`.
-- User ran the relaunch a second time (pid 10192, ReturnValue 0); check right after -> pid 10192 gone, only 28632/17084/6164 alive, `.err` tail only old `^C`, CSV still 98 lines.
+- `Get-CimInstance` / `Get-Process -Id 6164` at 08:51:05 -> `Cannot find a process with the process identifier 6164`; `.err` = `^C^C` (4 B, 08:51:05); log untouched since 05:35:10; CSV 98 lines.
+- `schtasks /Query /TN t23_loso` 08:53 -> `Status: Queued`; `Win32_Battery` -> `BatteryStatus 1` (on battery), task `DisallowStartIfOnBatteries True`; after User disabled it -> `Status: Running`, `py.exe 27692`, `python.exe 18088` `scripts/29_lgbm.py --setting loso --lag-step 4 --out results/lgbm_loso8.csv`.
+- Second `Start-ScheduledTask` (User) -> `LastTaskResult 2147946720` (0x800710E0, refused), `MultipleInstances IgnoreNew`; only python 18088 runs LOSO.
+- 09:26 `wc -l results/lgbm_loso8.csv` -> `99`; log `final G seed=2 1h ... -> da co, bo qua`, `final G seed=2 3h cfg=(127, 0.03)  1566s  iter=2115  val_mse=0.003694` (09:20:23).
+- `git diff --stat main worktree-agent-ab98b2597e14bfc2a` -> `scripts/27_loso_scaler.py | 82`, `scripts/30_tsfm.py | 86`, 2 files.
+- qa (subagent) on `a6030e3`: `selftest 30: dat`, `selftest 27: dat`; old-vs-new default path equal excl `sec` (30: 3x10, 27: 54x14); shift check `61 PASS, 4 WARN, 1 FAIL, 3 NOT_VERIFIED` (FAIL = known `{s1,s2}` + worktree `lgbm_loso8.csv`); checks (4)-(9) PASS; `lgbm_loso8.csv` 98 rows 0 duplicate keys.
+- worker: T24 unit A c96 CPU repro vs committed row max abs diff 1.19e-7 m/s (qa did not re-run).
 
 ## 3. NOT verified, risks, open findings
-- Why the second launch (10192) exited is unknown. Check `results/lgbm_loso8.csv` for duplicate keys (fold, seed, horizon, ...) once LOSO finishes.
-- No new log line seen yet from pid 6164 at handoff (data loading).
-- Claude cannot `git push` or launch WMI jobs in auto mode (classifier denies; self-adding allow rules is denied as "Undermining Oversight" and was reverted). The User runs these with `! <command>`.
-- Shift check false FAIL on `{s1,s2}` path (R43) persists until the check or RESULTS text is fixed.
-- 14 old agent worktrees still open (clean with `git worktree remove`; no `branch -D`, no `rm -rf`).
-- Older open items unchanged: R32/QA-T21-03 disclosure, literature full-text check, QA-T05-01, QA-T06-06, Drive `tmp_t06/` cleanup, 2016 PROVENANCE start date, QA-T24c-01/02 (in T34), T29 scratch script in temp.
+- Cause of the 08:51:05 death of pid 6164 unknown; it coincided with a Leader PowerShell process query. While LOSO runs, check only via Bash (`ps -W`, `wc -l`, `tail`).
+- Drive checks (2) `runs.csv` and (3) `shap_*.npz` not run this chat.
+- QA-T30-01 info: 2016 set starts 2016-01-02 00:00 (2016-01-01 missing) -> first origin 2016-01-07 07:45; disclose in RESULTS/paper. QA-T30-02 low: `--data-dir` ignored in 2016 mode -> use default. QA-T30-03 low: schema check after compute. QA-T30-04 info: never `--stats` on `loso8_2016.csv`.
+- Phase B decision (Leader): Mamba-W 2016 skill uses `pers_RMSE` from `tsfm_2016.csv` (same origins); `loso8_2016.csv` has no `pers_RMSE`.
+- GPU (autocast fp16) behaviour of the 2016 path not checked.
+- LOSO slowed by worker/qa CPU runs (G seed 2 3h took 1566 s vs ~450 s).
+- Old items unchanged: shift-check false FAIL `{s1,s2}` (R43); ~16 old worktrees (clean with `git worktree remove`, no `branch -D`, no `rm -rf`); R32/QA-T21-03, literature full-text, QA-T05-01, QA-T06-06, Drive `tmp_t06/`, QA-T24c-01/02 (T34); scratch `C:\Users\User\AppData\Local\Temp\claude\s\184352850242\scratchpad\t30\` (worker/qa smoke, delete when done).
 
 ## 4. Files and commits touched this chat
-- `bbcf2d3` docs(T23): LOSO relaunched (STATUS T23 line, NHATKY). This handoff commit: `NHATKY.md`, `tasks/HANDOFF.md`.
-- `.claude/settings.local.json` edited then reverted to the original (net no change).
+- `934f124` docs(T30): full contract; T23 LOSO relaunched via Task Scheduler (`tasks/STATUS.md`).
+- `a6030e3` (worker branch, not merged): `scripts/30_tsfm.py`, `scripts/27_loso_scaler.py`.
+- This handoff commit: `tasks/STATUS.md` (T30 QA_PASSED line, T23 lines), `NHATKY.md`, `tasks/HANDOFF.md`.
 
 ## 5. Environment traps
-- Python `py` 3.12. Open chats from a terminal at `D:\Project\wind_forecast`.
-- Long CPU jobs: WMI `Invoke-CimMethod -ClassName Win32_Process -MethodName Create` (survives chat close), launched by the User via `! powershell -NoProfile -Command "..."`; never launch twice (two writers on one CSV).
-- PowerShell 5 `Set-Content -Encoding utf8` writes a BOM: edit docs with Edit tool.
-- Colab: MCP notebook empty after reset; setup = mount Drive, `git clone --depth 1`, `pip install -q shap` if needed; release runtime with `runtime.unassign()` when idle.
+- `!` commands run in Git Bash: prefix Windows `/`-option tools with `MSYS_NO_PATHCONV=1` (e.g. `schtasks`); PowerShell one-liners in single quotes so `$` is not expanded.
+- Task Scheduler task `t23_loso` exists (ONCE 23:59 trigger, IgnoreNew); delete after LOSO ends: `MSYS_NO_PATHCONV=1 schtasks /Delete /TN t23_loso /F`. Never start it twice by hand; IgnoreNew protects only while it runs.
+- Keep the laptop on the charger (05:35 stop may have been battery).
+- Claude cannot `git push` or launch detached jobs in auto mode; the User runs them with `! <command>`.
+- Python `py` 3.12. PowerShell 5 `Set-Content -Encoding utf8` writes BOM: edit docs with Edit tool.
+- Colab: MCP notebook empty after reset; setup = mount Drive, `git clone --depth 1` (needs T30 merged AND pushed first), `pip install -q` deps; free T4 only; release runtime when idle.
 
 ## 6. Waiting on the User
-- Push of the handoff commit (`! git push origin main`).
-- Whether to start T30 contract on Colab T4 in parallel with the CPU LOSO (asked, no answer yet).
+- Push: `! git push origin main` after the merge (and for `934f124` + this commit).
 
 ## 7. Next step
-- do: (1) check pid 6164 / log / CSV line count; (2) if the User agrees, write the T30 contract (Colab T4) with the checks below in its acceptance criteria; (3) when LOSO finishes: duplicate-key check, RESULTS row, `--f1` + `--stats` on the full CSV, qa, Director approve, frozen F1 sentences; (4) then T26, T34.
-- done when: T23 DONE with full-LOSO F1 table + qa PASS.
+- do: (1) Director APPROVE T30 phase A (qa PASS recorded) -> merge `worktree-agent-ab98b2597e14bfc2a` into main, record merge commit in STATUS, remove worker + qa worktrees; User pushes. (2) Phase B on Colab T4: `py scripts/30_tsfm.py --origins 2016` (Bolt c512 + c96, 8 sites) and `py scripts/27_loso_scaler.py --origins 2016` (24 `losoW8_*` checkpoints, S0/S1), default `--data-dir`, resumable, Drive outputs -> `results/tsfm_2016.csv`, `results/loso8_2016.csv`; RESULTS rows; qa; Director. (3) T23: when LOSO ends -> duplicate-key check, RESULTS row, `--stats`, qa, Director; delete task `t23_loso`. (4) Then T26, T34.
+- done when: T30 phase B rows qa PASS + Director APPROVE; T23 DONE with full LOSO + qa PASS.
 - mandatory checks (the next worker/qa must run each one and report its real output; not run -> `NOT_VERIFIED`):
-  1. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL except the known false `{s1,s2}` csv_paths line; read every WARN / NOT_VERIFIED.
+  1. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL except the known false `{s1,s2}` csv_paths line (in a worktree also `csv_paths lgbm_loso8.csv`); read every WARN / NOT_VERIFIED.
   2. Drive `results/runs.csv` -> expected: 85118 B, 600 rows, 15 per (model, site).
   3. Drive `results/shap_*.npz` modifiedTime -> expected: nothing newer than the T36 phase B files (s1/s2/Transformer, 2026-12-07); seed-0 Mamba files <= 2026-11-26T02:24Z.
-  4. `git diff --stat 2f2d0ae HEAD -- results/ scripts/` -> expected: only `27_loso_scaler.py`, `28_references.py`, `29_lgbm.py`, `30_tsfm.py`, `31_cost_benchmark.py`, `32_shap_validate.py`, `references.csv`, `loso8_scaler.csv`, `loso8_scaler_stats.csv`, `tsfm_loso8.csv`, `lgbm_e1.csv`, `latency_tsfm.csv`, T36 outputs (`shap_removal.csv`, `shap_stability.csv`, `shap_importance_*` s1/s2/Transformer), + the current task's own.
+  4. `git diff --stat 2f2d0ae HEAD -- results/ scripts/` -> expected: only `27_loso_scaler.py`, `28_references.py`, `29_lgbm.py`, `30_tsfm.py`, `31_cost_benchmark.py`, `32_shap_validate.py`, `references.csv`, `loso8_scaler.csv`, `loso8_scaler_stats.csv`, `tsfm_loso8.csv`, `lgbm_e1.csv`, `latency_tsfm.csv`, `f1_stats.csv`, T36 outputs (`shap_removal.csv`, `shap_stability.csv`, `shap_importance_*` and `shap_temporal_*` s1/s2/Transformer), + the current task's own (`tsfm_2016.csv`, `loso8_2016.csv`, `lgbm_loso8.csv`).
   5. `git diff --stat 6d2819a HEAD -- docs/paper/` -> expected: only `section2_data_methods.md`, `section3_results_transfer.md`.
   6. `git show HEAD:results/tsfm_loso8.csv` -> expected: md5 5364f18e9b82c5a9fb19cf6facd67a39, 48 rows Bolt only.
   7. `results/loso8_scaler.csv` -> 2592 rows, no duplicate (fold, model, seed, variant, split, site, horizon) keys; `results/lgbm_e1.csv` 156 rows (120 final); `results/latency_tsfm.csv` 32 rows (30 ok, 2 ram_guard).
   8. `git diff --stat 5187895 HEAD -- docs/preregistration_m24.md` -> expected: empty.
-  9. `results/lgbm_loso8.csv` -> no duplicate keys (second launch pid 10192 risk); line count only grows.
+  9. `results/lgbm_loso8.csv` -> no duplicate (stage, strategy, fold, test_site, model, seed, horizon, num_leaves, learning_rate, lag_step) keys; line count only grows (>= 99).
+  10. T30 phase B: `results/tsfm_2016.csv` 48 rows (8 sites x 2 contexts x 3 h) all `origins=2016`, first origin 2016-01-07 07:45; `results/loso8_2016.csv` 144 rows (8 folds x 3 seeds x 2 scalers x 3 h), no duplicate keys; no 2016 data in any fit.
