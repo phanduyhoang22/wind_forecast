@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-07 14:35 — director — T30 pha A APPROVE (handoff)
+- Làm được: duyệt T30 pha A (`a6030e3`, qa PASS AC1-4, AC6); ghi dòng quyết định trong `tasks/STATUS.md` mục T30.
+- Quyết định: APPROVE pha A; pha B cần qa PASS riêng (AC5 + 10 kiểm tra HANDOFF §7) và Director duyệt lại. Chạy với `--data-dir` mặc định, không `--stats` trên `loso8_2016.csv`, công bố ngày bắt đầu 2016-01-02.
+- Dở dang / bước tiếp: Leader merge, ghi commit merge, xoá worktree worker + qa; User push; rồi pha B trên Colab T4. T23 LOSO 14:35: 103 dòng, xong fold H seed 0.
+- Mở chat tiếp: /role leader T30
+
 ## 2026-12-07 09:30 — leader — handoff: T23 LOSO chạy qua Task Scheduler, T30 pha A qa PASS
 - Làm được: LOSO (pid 6164) chết 08:51:05 (`^C`, chưa rõ nguyên nhân) → User chạy lại bằng Task Scheduler `t23_loso` (tắt điều kiện pin; máy đang chạy pin), python 18088 từ 08:54. 09:20 xong G seed 2 3h → CSV 99 dòng.
 - T30: viết contract đầy đủ (`934f124`); worker `a6030e3` (`--origins 2016`, tag năm trong key resume/`--out`); qa PASS AC1-4, AC6 (Drive 2-3 chưa kiểm). Gốc 2016 đầu tiên 2016-01-07 07:45 ở cả 8 trạm.
