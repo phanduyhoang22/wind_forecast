@@ -14,6 +14,11 @@ horizon 4/12/24 buoc lay tu MOT lan goi nhieu buoc. Khong tinh chinh, khong fine
     py scripts/30_tsfm.py --models chronos-t5-base              (T32, Colab T4, cung goc/context)
     py scripts/30_tsfm.py --selftest
     py scripts/30_tsfm.py --sites A --max-origins 300 --out <scratch>/t.csv   (chay thu CPU)
+    py scripts/30_tsfm.py --origins 2016                        (T30, Colab T4 -> results/tsfm_2016.csv)
+
+T30 (M22, QA-T24-03/04): --origins 2021 (mac dinh, nhu T24) | 2016 = ca nam 2016 cua 17_backtest_2016.py,
+goc tu chi so 511 (context 512 nam gon trong 2016), cung goc cho c512, c96 va Mamba-W (27_loso_scaler.py).
+2016 chi la dau vao/nhan khi cham; scaler persistence fit tren train 2017-2021 (17). Khoa resume co tap goc.
 """
 
 import argparse
@@ -48,12 +53,43 @@ def _load(mod, path):
 
 
 dp = _load("dp", "04_data_pipeline.py")
+bt = _load("bt", "17_backtest_2016.py")
 KS = [k for k, _ in dp.HORIZONS]
+OUT = {"2021": "tsfm_loso8.csv", "2016": "tsfm_2016.csv"}     # QA-T24-03: file mac dinh theo tap goc
+FIRST_2016 = 511                                              # = 512 - 1: goc dau tien co du context 512 trong 2016
+TEST_DIR = os.path.join(os.path.dirname(HERE), "data_2016")
 
 
 def ws_series(site, data_dir):
     """wind_speed tho (m/s, float32) dung nhu load_site() cua 04 dung de tao y_raw."""
     return dp._read_site(site, data_dir)[dp.TARGET].to_numpy(np.float32)
+
+
+def load_origins(site, origins, data_dir=dp.DATA_DIR, test_dir=TEST_DIR):
+    """-> (d, ws, idx). d: X/y_raw/scaler_y/features cho persistence; ws: wind_speed tho m/s; idx: goc.
+    2016: Backtest cua 17 (scaler fit tren train 2017-2021, khong bao gio tren 2016), goc >= FIRST_2016."""
+    if origins == "2021":
+        d = dp.load_site(site, data_dir)
+        return d, ws_series(site, data_dir), d.idx_test
+    if origins != "2016":
+        raise ValueError(origins)
+    d = bt.Backtest(dp, site, test_dir)
+    return d, ws_series(site, test_dir), d.idx_test[d.idx_test >= FIRST_2016]
+
+
+def resume_keys(prev, cols):
+    """Khoa resume = (tap goc,) + cols. File khong co cot 'origins' = 2021 (dinh dang T24) -> QA-T24-03."""
+    tag = prev["origins"].astype(str) if "origins" in prev.columns else pd.Series("2021", index=prev.index)
+    return set(zip(tag, *(prev[c] for c in cols)))
+
+
+def append_csv(out, path):
+    """Ghi noi; tu choi neu cot khac file da co (vd. dong 2016 co cot 'origins' vao file 2021)."""
+    if os.path.exists(path):
+        old = list(pd.read_csv(path, nrows=0).columns)
+        if old != list(out.columns):
+            sys.exit("DUNG: cot {} khac file {} ({}), khong ghi noi".format(list(out.columns), path, old))
+    out.to_csv(path, mode="a" if os.path.exists(path) else "w", header=not os.path.exists(path), index=False)
 
 
 def contexts(ws, idx, c):
@@ -101,8 +137,7 @@ def run(args):
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     done = set()
     if os.path.exists(args.out):
-        prev = pd.read_csv(args.out)
-        done = set(zip(prev.model, prev.context, prev.site))
+        done = resume_keys(pd.read_csv(args.out), ["model", "context", "site"])
     ctxs = [int(c) for c in args.context.split(",")]
     for name in [m.strip() for m in args.models.split(",")]:
         predict = None
@@ -110,14 +145,14 @@ def run(args):
             d = ws = None
             for c in ctxs:
                 tag = "{} context={} site={}".format(name, c, site)
-                if (name, c, site) in done:
+                if (args.origins, name, c, site) in done:
                     print(tag, "-> da co, bo qua")
                     continue
                 if predict is None:
                     predict = chronos_predictor(name, device)
                 if d is None:
-                    d, ws = dp.load_site(site, args.data_dir), ws_series(site, args.data_dir)
-                idx = d.idx_test[:args.max_origins] if args.max_origins else d.idx_test
+                    d, ws, idx_all = load_origins(site, args.origins, args.data_dir, args.test_dir)
+                idx = idx_all[:args.max_origins] if args.max_origins else idx_all
                 yt = d.y_raw[idx]
                 assert np.array_equal(y_true(ws, idx), yt), "nhan lech persistence"
                 t0 = time.time()
@@ -128,8 +163,9 @@ def run(args):
                              pers_RMSE=pers[h], skill=1 - r.RMSE / pers[h], n=len(idx), sec=sec)
                         for h, r in dp.metrics(yt, p).iterrows()]
                 out = pd.DataFrame(rows)
-                out.to_csv(args.out, mode="a" if os.path.exists(args.out) else "w",
-                           header=not os.path.exists(args.out), index=False)
+                if args.origins != "2021":           # 2021 giu dung dinh dang T24 (tsfm_loso8.csv)
+                    out["origins"] = args.origins
+                append_csv(out, args.out)
                 print("{}  {:.0f}s  n={}  skill {}".format(tag, sec, len(idx), "  ".join(
                     "{}={:.3f}".format(r.horizon, r.skill) for r in out.itertuples())), flush=True)
     print("\nGhi vao", args.out)
@@ -178,11 +214,33 @@ def _selftest(data_dir):
     # (d) T32: moi model ghim/lay mau deu co trong MODELS; sha day du 40 ky tu
     assert set(REVISIONS) <= set(MODELS) and SAMPLED <= set(MODELS)
     assert all(len(v) == 40 for v in REVISIONS.values())
+    # (e) T30 tap goc 2016: ca nam cua 17, goc dau = 511 o moi tram, context 512 trong 2016, nhan = y_raw
+    first = {}
+    for s in dp.SITES:
+        d16, ws16, i16 = load_origins(s, "2016", data_dir)
+        assert i16[0] == FIRST_2016 and np.array_equal(i16, np.arange(FIRST_2016, len(ws16) - dp.MAX_H))
+        assert np.array_equal(i16, d16.idx_test[d16.idx_test >= 511]) and d16.idx_test[0] == dp.SEQ_LEN - 1
+        assert contexts(ws16, i16[:1], 512)[0, 0] == ws16[0]      # c512 dung tu hang dau cua 2016
+        assert np.array_equal(y_true(ws16, i16), d16.y_raw[i16]) and not np.isnan(d16.y_raw[i16]).any()
+        assert d16.time.max() < dp._read_site(s, data_dir).index.min()
+        first[s] = str(d16.time[FIRST_2016])
+    # (f) khoa resume co tap goc: dong 2021 khong bo qua don vi 2016 va nguoc lai
+    r21 = pd.DataFrame(dict(model=["m"], context=[512], site=["A"]))
+    r16 = r21.assign(origins=[2016])                     # read_csv doc '2016' thanh so -> van khop
+    assert resume_keys(r21, ["model", "context", "site"]) == {("2021", "m", 512, "A")}
+    assert ("2016", "m", 512, "A") not in resume_keys(r21, ["model", "context", "site"])
+    assert resume_keys(r16, ["model", "context", "site"]) == {("2016", "m", 512, "A")}
+    assert ("2021", "m", 512, "A") not in resume_keys(r16, ["model", "context", "site"])
+    # (g) --out mac dinh theo tap goc
+    for o, f in OUT.items():
+        assert _args(["--origins", o]).out == os.path.join(RESULTS, f)
+    assert _args([]).out == os.path.join(RESULTS, "tsfm_loso8.csv") and _args([]).origins == "2021"
+    print("goc 2016 dau tien (chi so 511):", first)
     print("selftest 30: dat (y_true vs y_raw persistence: lech max {:.1f} m/s; ws(t) MinMax nguoc vs tho: {:.1e})"
           .format(worst, now_d))
 
 
-def main():
+def _args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--models", default="chronos-bolt-base", help="T32: chronos-t5-base phai chon tuong minh")
@@ -191,9 +249,17 @@ def main():
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--device", default=None, help="mac dinh: cuda neu co, khong thi cpu")
     ap.add_argument("--data-dir", default=dp.DATA_DIR)
-    ap.add_argument("--out", default=os.path.join(RESULTS, "tsfm_loso8.csv"))
+    ap.add_argument("--origins", default="2021", choices=sorted(OUT), help="T30: tap goc (mac dinh 2021 nhu T24)")
+    ap.add_argument("--test-dir", default=TEST_DIR, help="du lieu 2016 (chi dung voi --origins 2016)")
+    ap.add_argument("--out", default=None, help="mac dinh results/" + " | ".join(OUT.values()))
     ap.add_argument("--max-origins", type=int, default=0, help="chay thu: chi N goc test dau tien")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
+    args.out = args.out or os.path.join(RESULTS, OUT[args.origins])
+    return args
+
+
+def main():
+    args = _args()
     if args.selftest:
         _selftest(args.data_dir)
     else:

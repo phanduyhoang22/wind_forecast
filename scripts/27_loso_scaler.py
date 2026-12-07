@@ -15,6 +15,10 @@ Them (M20): S0/S1 tren val cua 7 tram nguon (S1 = scaler S1 cua fold) -> mean |d
     py scripts/27_loso_scaler.py --stats                                        -> results/loso8_scaler_stats.csv
     py scripts/27_loso_scaler.py --selftest
     py scripts/27_loso_scaler.py --folds A --seeds 1 --max-batches 2 --random-init --out <scratch>/s.csv   (chay thu CPU)
+    py scripts/27_loso_scaler.py --models Mamba --seeds 3 --origins 2016        (T30, Colab T4 -> results/loso8_2016.csv)
+
+T30 (M22): --origins 2016 = cham tram dich tren ca nam 2016, cung goc voi 30_tsfm.py (tu chi so 511), chi S0/S1;
+scaler S0/S1 van fit tren train 2017-2021 (fit_rows), 2016 chi la dau vao/nhan. Mac dinh 2021 khong doi.
 """
 
 import argparse
@@ -47,6 +51,8 @@ g = _load("g", "09_global_loso.py")
 dp, bm = g.dp, g.bm
 fs = _load("fs", "18_fewshot.py")           # WINDOWS, STEPS_PER_WEEK
 ts = _load("ts", "22_transfer_stats.py")    # compare (Wilcoxon chinh xac + Holm), check
+tsfm = _load("tsfm", "30_tsfm.py")          # T30: load_origins (cung goc 2016 voi TSFM), resume_keys, append_csv
+OUT = {"2021": "loso8_scaler.csv", "2016": "loso8_2016.csv"}
 SITES, SEEDS, HORIZONS = ts.SITES, ts.SEEDS, ts.HORIZONS
 
 
@@ -89,26 +95,37 @@ def as_val(d):
     return d
 
 
-def build_fold(fold, sites, raw, nmax=0):
+def load_2016(fold, sites, test_dir):
+    """T30: (SiteData 2016 cua tram dich, du lieu tho 2016). Goc = tsfm.load_origins (cung goc voi TSFM)."""
+    b, _, idx = tsfm.load_origins(fold, "2016", test_dir=test_dir)
+    raw16 = dp._read_site(fold, test_dir)[sites[fold].features].to_numpy(np.float32)
+    e = np.empty(0, np.int64)
+    return dp.SiteData(fold, b.X, None, b.y_raw, e, e, idx, b.features, b.scaler_y, b.time), raw16
+
+
+def build_fold(fold, sites, raw, nmax=0, t16=None):
     """Mot Pooled cho ca fold: train = 7 nguon (S0, thu tu nhu 09 -> RF giong het R16),
-    khoi cham: tram dich x 4 bien the (test) + 7 nguon x {S0, S1} (val)."""
+    khoi cham: tram dich x 4 bien the (test) + 7 nguon x {S0, S1} (val).
+    t16 = load_2016(...) (T30): khoi cham chi tram dich 2016 x {S0, S1}; scaler van fit tren raw 2017-2021."""
     sources = [s for s in SITES if s != fold]
     wcol = sites[fold].features.index(dp.TARGET)
     blocks = {s: as_val(sites[s]) for s in sources}
     meta = {s: ("S0", "val", s, sites[s].scaler_y) for s in sources}     # khoa -> (bien the, tap, tram, sy)
+    variants = VARIANTS if t16 is None else ["S0", "S1"]
+    tgt, Xr = (sites[fold], raw[fold]) if t16 is None else t16
     sc = {}
-    for v in VARIANTS:
+    for v in variants:
         sc[v] = fit_scalers(raw, fit_rows(v, fold, sites), wcol)
-        blocks[fold + "|" + v] = rescale(sites[fold], raw[fold], *sc[v])
+        blocks[fold + "|" + v] = rescale(tgt, Xr, *sc[v])
         meta[fold + "|" + v] = (v, "test", fold, sc[v][1])
-    for s in sources:
+    for s in sources if t16 is None else []:
         blocks[s + "|S1"] = as_val(rescale(sites[s], raw[s], *sc["S1"]))
         meta[s + "|S1"] = ("S1", "val", s, sc["S1"][1])
     if nmax:                                         # chay thu: cat ngan moi tap chi so
         for k, b in blocks.items():
             b = blocks[k] = copy.copy(b)
             b.idx_train, b.idx_val, b.idx_test = b.idx_train[:nmax], b.idx_val[:nmax], b.idx_test[:nmax]
-    keys = [fold + "|" + v for v in VARIANTS] + sources + [s + "|S1" for s in sources]
+    keys = [fold + "|" + v for v in variants] + ([] if t16 else sources + [s + "|S1" for s in sources])
     return g.Pooled(blocks, sources, keys, features="wind"), meta, keys
 
 
@@ -157,19 +174,19 @@ def run(args):
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     done = set()
     if os.path.exists(args.out):
-        prev = pd.read_csv(args.out)
-        done = set(zip(prev.fold, prev.model, prev.seed))
+        done = tsfm.resume_keys(pd.read_csv(args.out), ["fold", "model", "seed"])
     models = [m.strip() for m in args.models.split(",")]
     for fold in [f.strip().upper() for f in args.folds.split(",")]:
         d = None
         for name in models:
             for seed in range(args.seeds):
                 tag = "fold={} {} seed={}".format(fold, name, seed)
-                if (fold, name, seed) in done:
+                if (args.origins, fold, name, seed) in done:
                     print(tag, "-> da co, bo qua")
                     continue
                 if d is None:                        # ghep mot lan moi fold
-                    d, meta, keys = build_fold(fold, sites, raw, args.max_batches * 256)
+                    t16 = load_2016(fold, sites, args.test_dir) if args.origins == "2016" else None
+                    d, meta, keys = build_fold(fold, sites, raw, args.max_batches * 256, t16)
                 t0 = time.time()
                 if name == "RF":
                     y_pred, _ = bm.run_rf(d, seed, **cfg["RF"])
@@ -194,15 +211,17 @@ def run(args):
                                          horizon=h, **r.to_dict(), n=int(sel.sum()), ws_lo=float(sy.lo[0]),
                                          ws_hi=float(sy.hi[0]), sec=time.time() - t0))
                 out = pd.DataFrame(rows)
-                out.to_csv(args.out, mode="a" if os.path.exists(args.out) else "w",
-                           header=not os.path.exists(args.out), index=False)
+                if args.origins != "2021":           # 2021 giu dung dinh dang loso8_scaler.csv
+                    out["origins"] = args.origins
+                tsfm.append_csv(out, args.out)
                 s0 = out[(out.variant == "S0") & (out.split == "test")].set_index("horizon").RMSE
                 diff = np.max([abs(s0[h] - ref.get((fold, name, seed, h), np.nan)) for h in HORIZONS])   # thieu ref -> nan -> dung
+                diff = diff if args.origins == "2021" else np.nan     # R21 la 2021, khong so voi 2016
                 t = out[out.split == "test"].pivot(index="variant", columns="horizon", values="RMSE")
                 print("{}  {:.0f}s  S0-R21 max|d|={:.2e}  1h RMSE {}".format(
-                    tag, time.time() - t0, diff, "  ".join("{}={:.4f}".format(v, t.loc[v, "1h"]) for v in VARIANTS)),
+                    tag, time.time() - t0, diff, "  ".join("{}={:.4f}".format(v, t.loc[v, "1h"]) for v in VARIANTS if v in t.index)),
                     flush=True)
-                if not args.max_batches and not args.random_init and not diff <= TOL:
+                if args.origins == "2021" and not args.max_batches and not args.random_init and not diff <= TOL:
                     sys.exit("DUNG: S0 khong tai lap R21/R16 ({} > {}), khong ket luan S1/S2".format(diff, TOL))
     print("\nGhi vao", args.out)
 
@@ -304,6 +323,27 @@ def _selftest(data_dir):
     assert meta["B|S1"][3].lo[0] == np.min([raw[s][:n_tr[s], wcol].min() for s in SITES if s != t])
     # thong ke: Wilcoxon/Holm cua 22 + nguong RevIN tren du lieu gia
     ts._selftest()
+    # T30: fold 2016 -> chi tram dich x {S0, S1}, goc = goc TSFM (tu 511), S0 = scaler cua 17, khong hang 2016 nao duoc fit
+    t16 = load_2016(t, sites, tsfm.TEST_DIR)
+    _, _, i30 = tsfm.load_origins(t, "2016")
+    d, meta, keys = build_fold(t, sites, raw, t16=t16)
+    assert keys == ["A|S0", "A|S1"] and list(np.unique(d.test_site)) == keys
+    for k in keys:
+        assert np.array_equal(d.idx_test[d.test_site == k] - d.idx_test[d.test_site == k][0] + i30[0], i30)
+        assert np.array_equal(d.y_raw[d.idx_test[d.test_site == k]], t16[0].y_raw[i30])
+    assert i30[0] == tsfm.FIRST_2016 == 511
+    b17 = tsfm.bt.Backtest(dp, t, tsfm.TEST_DIR)                   # S0 2016 = dung chuan hoa cua 17
+    assert np.array_equal(rescale(t16[0], t16[1], *fit_scalers(raw, fit_rows("S0", t, sites), wcol)).X, b17.X)
+    assert meta["A|S1"][3].lo[0] == np.min([raw[s][:n_tr[s], wcol].min() for s in SITES if s != t])
+    assert t16[1].shape[0] == len(b17.X) and raw[t].shape[0] == len(sites[t].X)   # raw (fit) = 2017-2021
+    s0 = d.idx_test[d.test_site == "A|S0"]
+    assert np.array_equal(d.X[s0], b17.X[i30][:, w])
+    # T30: khoa resume co tap goc; --out mac dinh theo tap goc
+    r = pd.DataFrame(dict(fold=["A"], model=["Mamba"], seed=[0]))
+    assert tsfm.resume_keys(r, ["fold", "model", "seed"]) == {("2021", "A", "Mamba", 0)}
+    assert tsfm.resume_keys(r.assign(origins=2016), ["fold", "model", "seed"]) == {("2016", "A", "Mamba", 0)}
+    assert _args([]).out == os.path.join(RESULTS, "loso8_scaler.csv") and _args([]).origins == "2021"
+    assert _args(["--origins", "2016"]).out == os.path.join(RESULTS, "loso8_2016.csv")
     rng = np.random.default_rng(0)
     rows = []
     for f in SITES:
@@ -338,7 +378,7 @@ def _selftest(data_dir):
     print("selftest 27: dat")
 
 
-def main():
+def _args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--stats", action="store_true", help="doc --out, ghi --stats-out")
@@ -347,12 +387,20 @@ def main():
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--data-dir", default=dp.DATA_DIR)
     ap.add_argument("--models-dir", default=os.path.join(RESULTS, "models_loso"))
-    ap.add_argument("--out", default=os.path.join(RESULTS, "loso8_scaler.csv"))
+    ap.add_argument("--origins", default="2021", choices=sorted(OUT), help="T30: tap goc (mac dinh 2021 nhu T21)")
+    ap.add_argument("--test-dir", default=tsfm.TEST_DIR, help="du lieu 2016 (chi dung voi --origins 2016)")
+    ap.add_argument("--out", default=None, help="mac dinh results/" + " | ".join(OUT.values()))
     ap.add_argument("--stats-out", default=os.path.join(RESULTS, "loso8_scaler_stats.csv"))
     ap.add_argument("--device", default=None)
     ap.add_argument("--max-batches", type=int, default=0, help="chay thu: moi tap chi so cat con N*256")
     ap.add_argument("--random-init", action="store_true", help="chay thu: Mamba trong so ngau nhien neu thieu .pt")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
+    args.out = args.out or os.path.join(RESULTS, OUT[args.origins])
+    return args
+
+
+def main():
+    args = _args()
     if args.selftest:
         _selftest(args.data_dir)
     elif args.stats:
