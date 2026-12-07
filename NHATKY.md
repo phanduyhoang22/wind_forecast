@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-07 15:15 — leader — T30 pha B xong (qa PASS), T23 LOSO chạy lại
+- Làm được: merge T30 pha A `6489093` (selftest 30/27 `dat`), xoá worktree; pha B trên Colab T4 (clone 3ed5c72): `tsfm_2016.csv` 48 dòng, `loso8_2016.csv` 144 dòng, R44, qa PASS, commit `289b39e`, đã push; runtime Colab đã giải phóng.
+- Kết quả 2016 (skill TB 8 trạm 1h/3h/6h): Bolt c512 0.082/0.086/0.130; c96 -0.002/-0.077/-0.096; Mamba-W S1 0.088/0.085/0.117 → giống 2021 (c512 ~ LOSO).
+- T23: LOSO chết ~10:07 (máy tắt) → chạy lại 14:32 (`schtasks /Run`); 15:11 có 105 dòng, còn H seed 1 6h + seed 2.
+- Quyết định: User: treo máy chạy ngầm, việc khác để chat sau. Lần Colab sau đếm dòng `runs.csv` trên Drive.
+- Dở dang / bước tiếp: Director duyệt T30 pha B; T23 xong → kiểm key, RESULTS, `--stats`, qa, xoá task `t23_loso`.
+- Mở chat tiếp: /role leader T23
+
 ## 2026-12-07 14:35 — director — T30 pha A APPROVE (handoff)
 - Làm được: duyệt T30 pha A (`a6030e3`, qa PASS AC1-4, AC6); ghi dòng quyết định trong `tasks/STATUS.md` mục T30.
 - Quyết định: APPROVE pha A; pha B cần qa PASS riêng (AC5 + 10 kiểm tra HANDOFF §7) và Director duyệt lại. Chạy với `--data-dir` mặc định, không `--stats` trên `loso8_2016.csv`, công bố ngày bắt đầu 2016-01-02.
