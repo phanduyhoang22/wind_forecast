@@ -1,50 +1,43 @@
-# HANDOFF — 2026-12-07 23:50 — leader — T23 LOSO QA_PASSED; T26 draft contract awaiting Director
+# HANDOFF — 2026-12-08 00:10 — director — T23 LOSO + T30 phase B APPROVE; T26 REVISE
 
 Overwritten by `/handoff`. The next chat gets this file at start (hook `session_start.py`). Facts only; write "none" instead of deleting a section.
 
 ## 1. Current task
-- T23 (full loop) QA_PASSED LOSO phase (R45), awaiting Director. F1 step already DONE (merged `2530acf`).
-- T30 (full loop) QA_PASSED phase B (R44, `289b39e`), awaiting Director.
-- T26 (full loop) DRAFT contract in `tasks/STATUS.md` section "T24–T27" -> T26 line, awaiting Director APPROVE / REVISE / REJECT before phase A. User asked: send to Director.
-- branch / last commit: main; `bbae60e` pushed to origin (by User); this handoff commit on top (not pushed).
+- T26 (full loop): draft contract REVISE by Director 2026-12-07 (R1-R6 in `tasks/STATUS.md` section "T24–T27" -> T26). Once the Leader folds R1-R6 into the contract unchanged in substance, it counts as approved; then phase A worker -> pre-check -> qa.
+- T23 LOSO phase: Director APPROVE (STATUS T23 decision line); Leader still has to set DONE and delete the scheduled task `t23_loso`.
+- T30 phase B: Director APPROVE (STATUS T30 decision line); Leader still has to set DONE.
+- branch / worktree / last commit: main; `0dc4b93` pushed (User: `bbae60e..0dc4b93  main -> main`); this handoff commit on top (not pushed).
 
 ## 2. Verified (command -> real output)
-- `MSYS_NO_PATHCONV=1 schtasks /Query /TN t23_loso /V` 22:36 -> `Status: Ready`, `Last Result: -1073741510`; CSV 106 lines, log last `final H seed=1 6h`.
-- `MSYS_NO_PATHCONV=1 schtasks /Run /TN t23_loso` -> `SUCCESS`, `Status: Running`, python pid 4195800.
-- `py scripts/24_shift_check.py --full` (22:37) -> `tong: 64 PASS, 1 WARN, 1 FAIL, 3 NOT_VERIFIED` (FAIL = known `{s1,s2}`; WARN 15 worktrees).
-- LOSO finished 22:59 -> schtasks `Last Result: 0`; log `final H seed=2 6h ... 414s`, `Ghi vao results/lgbm_loso8.csv`.
-- pandas check -> `108 dup 0`, `{'final': 72, 'select': 36}`, 9 final rows per fold A-H, seeds [0 1 2], config [[127, 0.03]], 0 NaN RMSE; md5 `32678d1de6419d8d468904410df0a3e4`.
-- `py scripts/29_lgbm.py --stats` -> `results/references_stats.csv` 174 rows, md5 `59e54d3d97431eecab609b925f70b1c9`; secondary losoW skill mean -0.0015/-0.0106/-0.0327, wins 4/3/0, p_raw 0.9453/0.3125/0.0078.
-- qa (R45) PASS: own recompute max diff 7.5e-17; `--stats --out <scratch>` byte-identical; `selftest: dat`; HANDOFF checks 1, 4-10 PASS, 2-3 NOT_VERIFIED (local runs.csv 85118 B, 600 rows, 15 per (model, site)); qa shift check `63 PASS, 2 WARN, 1 FAIL, 3 NOT_VERIFIED`.
-- `git push origin main` (User) -> `940c950..bbae60e  main -> main`.
+- Director decision lines inserted with Python utf-8 -> `grep` found them at STATUS lines 481 (T23), 502 (T30), 636 (T26); `git diff --stat` -> `tasks/STATUS.md | 10 ++++++++++`.
+- `git commit` -> `0dc4b93 docs: Director decisions T23 LOSO, T30 phase B approve; T26 revise`.
+- `! git push origin main` (User) -> `bbae60e..0dc4b93  main -> main`.
+- No shift check, Drive or Colab check was run in this Director chat.
 
 ## 3. NOT verified, risks, open findings
-- Drive `runs.csv` row count and `shap_*.npz` times not checked this chat (count rows at the next Colab session).
-- S-LOSO.L 6h: LightGBM-W beats Mamba-W at 8/8 sites (-3.27 pp, p_raw 0.0078). Leader: no meeting (M24 condition 6, numbers only); qa called it a meeting trigger -> Director confirms.
-- QA-T23-L-01 info: never quote the old `p_holm` (6h 0.047) of `secondary` rows. QA-T23-L-02 info: LOSO-W uses target-train MinMax (S0, as R21, disclosed via T28). QA-T23-L-03 info: CRLF-only diffs, use content checks.
-- T26 draft: C2 dropped site q(t) chosen by `default_rng(26)` (A->H, B->D, C->E, D->B, E->D, F->A, G->D, H->F); compute for 36 T4 units unknown (rule: > 15 T4-h -> C2 seed 0 only).
-- Task Scheduler task `t23_loso` still exists (delete after Director approves T23).
-- Old items: T30 findings QA-T30-01/-04, QA-T30-B-01..03; shift-check false FAIL `{s1,s2}`; ~15 old worktrees; scratch `C:\Users\User\AppData\Local\Temp\claude\s\184352850242\scratchpad\t30\`.
+- Director chat ran no checks: shift check, Drive `runs.csv` row count, `shap_*.npz` times all NOT_VERIFIED this chat.
+- T26 R1: S1 for C1/C2 needs the 6-source train MinMax; check whether `27_loso_scaler.py` S1 logic can be reused for non-LOSO pools (`loroW8`, `matchW8`) or the patch must add it (allowed_paths may need `27_loso_scaler.py`; if so, Leader adds it in the contract).
+- T26 compute for 36 T4 units unknown (rule: > 15 T4-h -> C2 seed 0 only, R3 then applies).
+- Open old items: S-LOSO.L conditions for T34 (STATUS T23 Director line); T30 findings QA-T30-01/-04, QA-T30-B-01..03; shift-check false FAIL `{s1,s2}`; ~15 old worktrees.
+- STATUS.md and NHATKY.md written with LF endings (git warns LF->CRLF); content checks only.
 
 ## 4. Files and commits touched this chat
-- `940c950` exp(T23): `results/lgbm_loso8.csv`, `results/references_stats.csv`, `tasks/RESULTS.md` R45, `tasks/STATUS.md`.
-- `6ef1b67` docs(T26): draft contract in `tasks/STATUS.md`.
-- `bbae60e` docs: `NHATKY.md`.
+- `0dc4b93`: `tasks/STATUS.md` (3 Director decision blocks), `NHATKY.md`.
 - This handoff commit: `NHATKY.md`, `tasks/HANDOFF.md`.
 
 ## 5. Environment traps
-- Git Bash: prefix `/`-option tools with `MSYS_NO_PATHCONV=1` (`schtasks`). Process check: `ps -W | grep Python312` (an escaped `Python312\python.exe` pattern failed silently this chat).
-- Auto-mode blocked Claude's `git push` this chat (and a combined write+commit+push command): User runs `! git push origin main`.
+- Git Bash: prefix `/`-option tools with `MSYS_NO_PATHCONV=1` (`schtasks`). Process check: `ps -W | grep Python312`.
+- Auto-mode blocks Claude's `git push`: User runs `! git push origin main`.
 - Python `py` 3.12; edit docs with the Edit tool or Python utf-8 (PowerShell 5 writes BOM).
-- Laptop must stay on the charger / no sleep for long CPU jobs (LOSO died 3 times by machine stop).
+- Laptop on the charger / no sleep for long CPU jobs.
 
 ## 6. Waiting on the User
-- Open the Director chat: `/role director T26` (decides T23 LOSO, T30 phase B, T26 contract).
 - Push of this handoff commit (`! git push origin main`).
+- Open the Leader chat: `/role leader T26`.
 
 ## 7. Next step
-- do: (1) Director: APPROVE/REVISE/REJECT T23 (LOSO phase, R45), T30 phase B (R44), T26 draft contract. (2) Leader after approvals: T23 and T30 -> DONE, delete `MSYS_NO_PATHCONV=1 schtasks /Delete /TN t23_loso /F`; T26 phase A worker (worktree) -> pre-check -> qa. (3) Then T34.
-- done when: T23, T30 DONE; T26 contract approved and phase A QA_PASSED.
+- do: (1) Leader: T23 and T30 -> DONE in STATUS (who/when/evidence), `MSYS_NO_PATHCONV=1 schtasks /Delete /TN t23_loso /F`. (2) Rewrite the T26 contract with R1-R6 (AC6 = the checks below verbatim; check 4 also allows `scripts/09_global_loso.py`, `scripts/33_power.py`, `docs/t26_power_curve.*`, and in phase B `results/t26_controls.csv`, `results/t26_power.csv`). (3) T26 phase A worker (worktree) -> pre-check -> qa. (4) Then phase B on free T4, then T34.
+- done when: T23, T30 DONE; T26 contract carries R1-R6; T26 phase A QA_PASSED.
 - mandatory checks (the next worker/qa must run each one and report its real output; not run -> `NOT_VERIFIED`):
   1. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL except the known false `{s1,s2}` csv_paths line; read every WARN / NOT_VERIFIED.
   2. Drive `results/runs.csv` -> expected: 85118 B, 600 rows, 15 per (model, site).
