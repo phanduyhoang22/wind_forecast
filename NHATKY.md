@@ -1,5 +1,10 @@
 # NHATKY
 
+## 2026-12-07 08:50 — leader — T23 LOSO chạy lại
+- Làm được: shift check 62 PASS / 3 WARN / 1 FAIL giả (`{s1,s2}` R43) / 3 NOT_VERIFIED. LOSO chết ~05:35 (máy tắt), 98 dòng, dừng ở fold G seed 2. User tự push (`79f88a1`) và chạy lại WMI (pid 6164), vì auto-mode chặn Claude.
+- Dở dang / bước tiếp: chờ LOSO xong fold G, H → `--stats`, RESULTS, qa; rồi T30, T26, T34.
+- Mở chat tiếp: /role leader T23
+
 ## 2026-12-07 02:40 — leader — T36 DONE (kiểm chứng SHAP), họp M26
 - Làm được: T36 pha B trên Colab T4 (SHAP seed 1, 2, Transformer; removal toàn bộ val; compare), R43/R43c, commit `3d4dfe0`; qa PASS (tự tính lại khớp); Director APPROVE → DONE. Runtime Colab đã giải phóng.
 - Kết quả: trung thành khi bỏ đặc trưng ĐẠT (8/7/7 trên 8 trạm); ổn định theo seed KHÔNG đạt (nhóm đầu trùng 4/24 < 20; rho 0.87 đạt).
