@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-07 23:50 — leader — handoff: T23 LOSO qa PASS, T26 nháp chờ Director
+- Làm được: T23 LOSO xong (R45, qa PASS, `940c950`); contract nháp T26 trong STATUS (`6ef1b67`); User push `940c950..bbae60e`.
+- Quyết định: User: đưa T26 cho Director duyệt; S-LOSO.L 6h (LightGBM-W thắng 8/8) chỉ báo cáo số, không họp (M24 đk 6).
+- Dở dang / bước tiếp: Director duyệt T23 (LOSO), T30 pha B, contract T26 → Leader xoá task `t23_loso`, worker T26 pha A.
+- Mở chat tiếp: /role director T26
+
 ## 2026-12-07 23:40 — leader — T23 LOSO xong (qa PASS), T26 contract nháp chờ Director
 - Làm được: LOSO chết lần 3 → chạy lại 22:37, xong 22:59; `lgbm_loso8.csv` 108 dòng, 0 trùng key; `--stats` → `references_stats.csv`; R45; qa PASS; commit `940c950` (đã push).
 - Kết quả: LOSO-W 6h LightGBM-W thắng Mamba-W 8/8 trạm (−3.27 pp, p 0.0078), là S-LOSO.L phụ; không họp (M24 điều kiện 6).
