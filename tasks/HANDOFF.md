@@ -40,7 +40,7 @@ Overwritten by `/handoff`. The next chat gets this file at start (hook `session_
 - done when: T30 phase B qa PASS + Director APPROVE; T23 DONE with full LOSO + qa PASS.
 - mandatory checks (the next worker/qa must run each one and report its real output; not run -> `NOT_VERIFIED`):
   1. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL except the known false `{s1,s2}` csv_paths line (in a worktree also `csv_paths lgbm_loso8.csv`); read every WARN / NOT_VERIFIED.
-  2. Drive `results/runs.csv` -> expected: 85118 B, 600 rows, 15 per (model, site).
+  2. Drive `results/runs.csv` -> expected: 85118 B, 600 rows, 15 per (model, site). 2026-12-07 Leader: 85118 B seen via Drive connector; rows NOT checked. User: at the NEXT Colab session, count rows in the setup/status cell (`pd.read_csv(f'{R}/runs.csv')`: len, groupby(['model','site']).size()).
   3. Drive `results/shap_*.npz` modifiedTime -> expected: nothing newer than the T36 phase B files (s1/s2/Transformer, 2026-12-07); seed-0 Mamba files <= 2026-11-26T02:24Z.
   4. `git diff --stat 2f2d0ae HEAD -- results/ scripts/` -> expected: only `27_loso_scaler.py`, `28_references.py`, `29_lgbm.py`, `30_tsfm.py`, `31_cost_benchmark.py`, `32_shap_validate.py`, `references.csv`, `loso8_scaler.csv`, `loso8_scaler_stats.csv`, `tsfm_loso8.csv`, `lgbm_e1.csv`, `latency_tsfm.csv`, `f1_stats.csv`, T36 outputs (`shap_removal.csv`, `shap_stability.csv`, `shap_importance_*` and `shap_temporal_*` s1/s2/Transformer), + the current task's own (`tsfm_2016.csv`, `loso8_2016.csv`, `lgbm_loso8.csv`).
   5. `git diff --stat 6d2819a HEAD -- docs/paper/` -> expected: only `section2_data_methods.md`, `section3_results_transfer.md`.
