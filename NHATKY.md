@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-07 23:40 — leader — T23 LOSO xong (qa PASS), T26 contract nháp chờ Director
+- Làm được: LOSO chết lần 3 → chạy lại 22:37, xong 22:59; `lgbm_loso8.csv` 108 dòng, 0 trùng key; `--stats` → `references_stats.csv`; R45; qa PASS; commit `940c950` (đã push).
+- Kết quả: LOSO-W 6h LightGBM-W thắng Mamba-W 8/8 trạm (−3.27 pp, p 0.0078), là S-LOSO.L phụ; không họp (M24 điều kiện 6).
+- T26: contract nháp trong STATUS (C1 bỏ cả chế độ, C2 cỡ nguồn khớp, đường cong công suất IEA-3.4MW), commit `6ef1b67` (chưa push: auto-mode chặn).
+- Dở dang / bước tiếp: Director duyệt T23, T30 pha B, contract T26; sau đó xoá task `t23_loso`, worker T26 pha A.
+- Mở chat tiếp: /role director T26
+
 ## 2026-12-07 15:15 — leader — T30 pha B xong (qa PASS), T23 LOSO chạy lại
 - Làm được: merge T30 pha A `6489093` (selftest 30/27 `dat`), xoá worktree; pha B trên Colab T4 (clone 3ed5c72): `tsfm_2016.csv` 48 dòng, `loso8_2016.csv` 144 dòng, R44, qa PASS, commit `289b39e`, đã push; runtime Colab đã giải phóng.
 - Kết quả 2016 (skill TB 8 trạm 1h/3h/6h): Bolt c512 0.082/0.086/0.130; c96 -0.002/-0.077/-0.096; Mamba-W S1 0.088/0.085/0.117 → giống 2021 (c512 ~ LOSO).
