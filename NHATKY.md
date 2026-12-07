@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-07 23:59 — director — duyệt T23 LOSO, T30 pha B, T26 contract
+- Làm được: ghi 3 dòng quyết định trong `tasks/STATUS.md` (T23, T30, T26).
+- Quyết định: APPROVE T23 pha LOSO (R45) — không họp, S-LOSO.L là phụ, báo cáo đủ số trong T34. APPROVE T30 pha B (R44). REVISE contract T26: R1 dùng scaler S1 làm chính (S0 phụ); R2 quy tắc tóm tắt theo prereg (LOSO median seed, E1 mean); R3 cùng seed khi cắt C2; R4 công bố 1 lần rút q(t); R5 tag checkpoint mới, không đụng `losoW8_*`; R6 dán nguyên 10 kiểm tra HANDOFF §7 vào AC6.
+- Dở dang / bước tiếp: Leader: T23, T30 -> DONE, xoá task `t23_loso`; sửa contract T26 theo R1-R6 (xong là coi như duyệt) -> worker pha A -> qa.
+- Mở chat tiếp: /role leader T26
+
 ## 2026-12-07 23:50 — leader — handoff: T23 LOSO qa PASS, T26 nháp chờ Director
 - Làm được: T23 LOSO xong (R45, qa PASS, `940c950`); contract nháp T26 trong STATUS (`6ef1b67`); User push `940c950..bbae60e`.
 - Quyết định: User: đưa T26 cho Director duyệt; S-LOSO.L 6h (LightGBM-W thắng 8/8) chỉ báo cáo số, không họp (M24 đk 6).
