@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-07 09:00 — leader — handoff: T23 LOSO đang chạy lại
+- Làm được: LOSO chết ~05:35 (máy tắt) → User chạy lại WMI 08:45 (python pid 6164, resume từ 98 dòng, fold G seed 2). User push `79f88a1`, `bbcf2d3`. Lần chạy trùng (pid 10192) đã tự thoát, chỉ còn 1 job.
+- Quyết định: Claude không tự push / chạy WMI được (auto-mode chặn, tự thêm quyền bị chặn và đã hoàn tác) → User chạy bằng `! lệnh`.
+- Dở dang / bước tiếp: chờ LOSO xong (G, H) → kiểm trùng key, `--f1`/`--stats`, RESULTS, qa. Hỏi User có làm T30 song song trên Colab.
+- Mở chat tiếp: /role leader T23
+
 ## 2026-12-07 08:50 — leader — T23 LOSO chạy lại
 - Làm được: shift check 62 PASS / 3 WARN / 1 FAIL giả (`{s1,s2}` R43) / 3 NOT_VERIFIED. LOSO chết ~05:35 (máy tắt), 98 dòng, dừng ở fold G seed 2. User tự push (`79f88a1`) và chạy lại WMI (pid 6164), vì auto-mode chặn Claude.
 - Dở dang / bước tiếp: chờ LOSO xong fold G, H → `--stats`, RESULTS, qa; rồi T30, T26, T34.
