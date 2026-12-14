@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-15 02:25 — leader — T26 pha B dừng (hết GPU)
+- Làm được: merge pha A `b259421`; kiểm Drive (runs.csv 600 dòng, shap, CSV chỉ trên Drive: PASS); D1 đường cong khớp IEA (max |dP| 4.5e-13 kW); D5 dự tính 13.6 T4-h -> C2 đủ 3 seed; C1 xong 10/12 unit (checkpoint trên Drive).
+- Dở dang: Colab mất runtime ~18:50 UTC (hết quota GPU free). Còn 2 unit C1 (Offshore seed 1-2), toàn bộ C2 (24 unit), đánh giá 27 S0/S1, `33_power.py` (D2), RESULTS, qa.
+- Bước tiếp: khi có GPU, chạy setup cell rồi queue cell (notebook MCP; nội dung trong HANDOFF); máy tắt bằng `shutdown /s /t 600`.
+- Mở chat tiếp: /role leader T26
+
 ## 2026-12-14 22:20 — leader — T26 merge pha A
 - Làm được: merge `c33b212` vào main = `b259421`; xoá worktree worker `agent-af4b2f012148b053f` (+ nhánh) và qa `agent-a295a95b0487b2e48`. Shift check: 64 PASS, 1 FAIL giả `{s1,s2}`, 1 WARN (worktree cũ), 3 NOT_VERIFIED.
 - Dở dang / bước tiếp: User push; pha B trên T4 free (D4 đếm `runs.csv`, 1 unit C1, ghi dự tính T4-h D5).
