@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-14 22:05 — director — handoff: T26 pha A APPROVE
+- Làm được: quyết định T26 pha A trong `tasks/STATUS.md`, commit `8bb9948`; User push `6d1461c..8bb9948`.
+- Quyết định: APPROVE T26 pha A, kèm điều kiện pha B D1-D5 (so đường cong IEA với file gốc, tái lập R37, đếm dòng `runs.csv`, ghi dự tính T4-h trước C2; sửa KeyError không bắt buộc).
+- Dở dang / bước tiếp: Leader merge `c33b212`, push, xoá worktree worker/qa, rồi pha B trên T4 free.
+- Mở chat tiếp: /role leader T26
+
 ## 2026-12-14 22:00 — director — duyệt T26 pha A
 - Làm được: dòng quyết định trong `tasks/STATUS.md` (T26).
 - Quyết định: APPROVE T26 pha A (qa PASS trên `c33b212`). Điều kiện pha B: D1 so đường cong công suất với file gốc IEA trước khi ghi `t26_power.csv`; D2 kiểm tái lập R37 của `33_power.py` phải PASS lần đầu; D3 sửa KeyError `--pool loro --folds` không bắt buộc; D4 đếm dòng `runs.csv` ở phiên Colab đầu; D5 ghi dự tính T4-h trước khi chạy C2.

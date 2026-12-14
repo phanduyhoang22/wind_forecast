@@ -1,28 +1,25 @@
-# HANDOFF — 2026-12-14 21:46 — leader — T26 phase A QA_PASSED
+# HANDOFF — 2026-12-14 22:05 — director — T26 phase A APPROVE
 
 Overwritten by `/handoff`. The next chat gets this file at start (hook `session_start.py`). Facts only; write "none" instead of deleting a section.
 
 ## 1. Current task
-- task_id / state / path: T26 phase A / QA_PASSED (full loop) -> Director decision on phase A.
-- contract: `tasks/STATUS.md` section "T24–T27" -> "T26 contract v2 (Leader, 2026-12-13)"; pre-check + qa evidence on the T26 status line (line ~622).
-- branch / worktree / last commit: main `a05bc58` (pushed by User: `6ec5e09..a05bc58`) + this handoff commit (not pushed). Worker commit `c33b212` on branch `worktree-agent-af4b2f012148b053f` (worktree `.claude/worktrees/agent-af4b2f012148b053f`, locked), NOT merged. qa worktree `.claude/worktrees/agent-a295a95b0487b2e48` (clean).
+- task_id / state / path: T26 phase A / QA_PASSED + Director APPROVE (full loop) -> Leader merge, then phase B.
+- contract: `tasks/STATUS.md` section "T24–T27" -> "T26 contract v2 (Leader, 2026-12-13)"; Director line "2026-12-14 Director: APPROVE T26 phase A" with conditions D1-D5 (just above "- T27").
+- branch / worktree / last commit: main `8bb9948` (pushed: `6d1461c..8bb9948`) + this handoff commit (not pushed). Worker commit `c33b212` on branch `worktree-agent-af4b2f012148b053f` (worktree `.claude/worktrees/agent-af4b2f012148b053f`, locked), NOT merged. qa worktree `.claude/worktrees/agent-a295a95b0487b2e48`.
 
 ## 2. Verified (command -> real output)
-- `py scripts/24_shift_check.py --full` -> `tong: 62 PASS, 3 WARN, 1 FAIL, 3 NOT_VERIFIED` (FAIL = known false `shap_importance_{s1,s2}_Mamba_0.csv`).
-- In worker worktree: `py scripts/27_loso_scaler.py --selftest` -> `selftest 27 T26 pools: dat`, `selftest 27: dat`; `py scripts/33_power.py --selftest` -> `selftest 33: dat`.
-- `folds()` print: loso = global + 8 LOSO (unchanged); loro `Inland BCDFGH->AE`, `Coastal ACDEGH->BF`, `Complex ABDEFH->CG`, `Offshore ABCEFG->DH`; match drops t and A->H B->D C->E D->B E->D F->A G->D H->F.
-- `MSYS_NO_PATHCONV=1 schtasks /Query /TN t23_loso` -> `ERROR: The system cannot find the file specified.` (task already deleted).
-- Drive search -> `runs.csv` fileSize 85118, modified 2026-11-26T18:31Z; `shap_*.npz` after 2026-12-06T18:57:00Z = only 8 `shap_Transformer_0_{A..H}` (18:57:12-14Z); `shap_Mamba_0_{A..D}` modified <= 2026-11-26T02:24:22Z.
-- qa subagent report: PASS phase A (AC1-3, AC5, smokes, AC6 checks 1,4-10); details in STATUS.
+- `git commit ... docs(T26): Director approve phase A ...` -> `8bb9948 docs(T26): Director approve phase A with phase B conditions D1-D5`
+- User `git push origin main` -> `6d1461c..8bb9948  main -> main`
+- No shift check, Drive or script runs in this chat (Director relied on STATUS evidence).
 
 ## 3. NOT verified, risks, open findings
-- `runs.csv` row count (600, 15 per model/site) not counted; `shap_Mamba_0_{E..H}` times not listed (Drive search filter not strict).
-- QA-T26-A-01 (low): `27 --pool loro --folds A` -> bare KeyError. QA-T26-A-02 (info): curve CSV not compared with upstream `performance_ccblade.dat`. QA-T26-A-03 (info): 33 R37 reproduction check first runs in phase B.
-- 09 CPU smoke ~30 min / 4 folds. Compute for 36 T4 units unknown (rule: > 15 T4-h -> C2 seed 0 only, R3).
-- Old open items: S-LOSO.L conditions for T34; T30 findings; ~18 old worktrees.
+- Not re-run this chat: `24_shift_check.py --full`, selftests, Drive checks.
+- Open: `runs.csv` row count (D4); `shap_Mamba_0_{E..H}` times not listed; QA-T26-A-01 (low, optional fix D3), QA-T26-A-02 (curve vs upstream, now D1, blocks power rows), QA-T26-A-03 (R37 reproduction, now D2).
+- Compute for 36 T4 units unknown (> 15 T4-h -> C2 seed 0 only, R3; record projection first, D5).
+- Old: S-LOSO.L conditions for T34; T30 findings; ~18 old worktrees.
 
 ## 4. Files and commits touched this chat
-- `a05bc58`: `tasks/STATUS.md` (T26 IN_PROGRESS, pre-check, QA_PASSED phase A).
+- `8bb9948`: `tasks/STATUS.md` (Director decision line T26 phase A + D1-D5), `NHATKY.md`.
 - This handoff commit: `NHATKY.md`, `tasks/HANDOFF.md`.
 
 ## 5. Environment traps
@@ -33,11 +30,11 @@ Overwritten by `/handoff`. The next chat gets this file at start (hook `session_
 
 ## 6. Waiting on the User
 - Push of this handoff commit (`! git push origin main`).
-- Open the Director chat: `/role director T26`.
+- Open the Leader chat: `/role leader T26`.
 
 ## 7. Next step
-- do: (1) Director: APPROVE/REVISE/REJECT T26 phase A in STATUS. (2) Leader: merge `worktree-agent-af4b2f012148b053f` (`c33b212`) into main, record merge commit, push, remove worker + qa worktrees. (3) Phase B on free T4: setup cell of `notebooks/colab_resume.py`, first C1 unit, project T4-h, then C1 + C2 + S0/S1 eval + `33_power.py` -> `results/t26_controls.csv`, `results/t26_power.csv`; RESULTS rows; qa recomputes tables.
-- done when: T26 phase A approved and merged; phase B outputs committed and QA_PASSED.
+- do: (1) Leader: merge `worktree-agent-af4b2f012148b053f` (`c33b212`) into main, record merge commit in STATUS, User pushes, remove worker + qa worktrees. (2) Phase B on free T4: setup cell of `notebooks/colab_resume.py`; D4 count `runs.csv` rows; first C1 unit, project T4-h and record in STATUS (D5); C1 + C2 + S0/S1 eval; D1 curve vs upstream IEA file before any power row; `33_power.py` with D2 R37 reproduction -> `results/t26_controls.csv`, `results/t26_power.csv`; RESULTS rows; qa recomputes tables; Director decision.
+- done when: phase A merged and pushed; phase B outputs committed, QA_PASSED, D1-D5 met.
 - mandatory checks (the next worker/qa must run each one and report its real output; not run -> `NOT_VERIFIED`):
   1. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL except the known false `{s1,s2}` csv_paths line; read every WARN / NOT_VERIFIED.
   2. Drive `results/runs.csv` -> expected: 85118 B, 600 rows, 15 per (model, site).
@@ -50,3 +47,4 @@ Overwritten by `/handoff`. The next chat gets this file at start (hook `session_
   9. `results/lgbm_loso8.csv` -> md5 32678d1de6419d8d468904410df0a3e4, 108 rows, 0 duplicate keys (key incl. num_leaves, learning_rate, lag_step); `results/references_stats.csv` md5 59e54d3d97431eecab609b925f70b1c9, 174 rows.
   10. `git show HEAD:results/tsfm_2016.csv | md5sum` -> 1f9c00871250c480060be8c92733ebf7 (48 rows); `results/loso8_2016.csv` md5 1baeadadd055ed34ad53f36d7472f8ff (144 rows).
   11. Phase B: the 24 `losoW8_*` checkpoints on Drive unchanged (name, size, modifiedTime) (R5).
+  12. Phase B: D1 `docs/t26_power_curve.csv` vs upstream IEA-3.4MW-130 file -> expected: max |dP| reported, match before any `t26_power.csv` row; D2 `33_power.py` R37 reproduction -> pass on first phase-B run.
