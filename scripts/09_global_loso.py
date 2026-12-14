@@ -18,6 +18,10 @@ Dung lai nguyen run_nn cua 07: lop Pooled gia lap giao dien SiteData.
 
     py scripts/09_global_loso.py --models Mamba,LSTM --seeds 3
     py scripts/09_global_loso.py --models Mamba --seeds 1 --epochs 1 --max-batches 3   # chay thu
+
+T26 (doi chung mo ta, 8 tram, --features wind): --pool loro = 4 fold bo ca che do (C1, loroW8_*),
+--pool match = 8 fold, 6 nguon: bo tram dich va q(t), giu ban cung che do (C2, matchW8_*).
+    py scripts/09_global_loso.py --pool loro --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --features wind --out <csv>
 """
 
 import argparse
@@ -109,10 +113,46 @@ class Pooled:
         return self.X[idx]
 
 
-def folds(site_list):
-    yield "global", "ALL", site_list, site_list
-    for s in site_list:
-        yield "loso", s, [x for x in site_list if x != s], [s]
+# T26: 4 che do (data_v2/PROVENANCE.md), 2 tram moi che do
+REGIMES = {"Inland": ["A", "E"], "Coastal": ["B", "F"], "Complex": ["C", "G"], "Offshore": ["D", "H"]}
+PARTNER = {s: [x for x in p if x != s][0] for p in REGIMES.values() for s in p}
+
+
+def match_drop(site_list):
+    """T26 C2: q(t) = tram nguon bi bo them (khac che do) -> nguon con 6 nhu C1. Mot lan rut duy nhat,
+    rng 26 dung chung theo thu tu A..H (hop dong T26 v2, R4: khong rut lai)."""
+    rng = np.random.default_rng(26)
+    return {t: str(rng.choice(sorted(x for x in site_list if x not in (t, PARTNER[t])))) for t in sorted(site_list)}
+
+
+def check_pools(pool, plan):
+    """T26: kiem tra tap nguon tung fold (assert). plan = list (st, fold, nguon, dich)."""
+    q = match_drop(list("ABCDEFGH"))
+    for _, fold, tr, te in plan:
+        assert len(tr) == 6 and len(set(tr)) == 6 and not set(tr) & set(te), (fold, tr, te)
+        for t in te:
+            if pool == "loro":                       # C1: ca cap che do nam ngoai nguon
+                assert PARTNER[t] in te and PARTNER[t] not in tr
+            else:                                    # C2: giu ban cung che do, bo q(t)
+                assert te == [t] == [fold] and PARTNER[t] in tr and q[t] not in tr and q[t] not in (t, PARTNER[t])
+    assert sorted(t for *_, te in plan for t in te) == list("ABCDEFGH")    # moi tram dich dung 1 lan
+
+
+def folds(site_list, pool="loso"):
+    if pool == "loso":                               # mac dinh: global + LOSO nhu truoc
+        yield "global", "ALL", site_list, site_list
+        for s in site_list:
+            yield "loso", s, [x for x in site_list if x != s], [s]
+        return
+    assert sorted(site_list) == list("ABCDEFGH"), "--pool loro/match can du 8 tram"
+    if pool == "loro":                               # C1: 4 fold, bo ca che do
+        plan = [("loro", r, [x for x in site_list if x not in p], list(p)) for r, p in REGIMES.items()]
+    else:                                            # C2: 8 fold, bo t va q(t)
+        q = match_drop(site_list)
+        assert q == dict(zip("ABCDEFGH", "HDEBDADF")), q   # ban do da chot trong hop dong T26
+        plan = [("match", t, [x for x in site_list if x not in (t, q[t])], [t]) for t in site_list]
+    check_pools(pool, plan)
+    yield from plan
 
 
 def main():
@@ -131,6 +171,8 @@ def main():
     ap.add_argument("--delta", action="store_true", help="hoc y(t+h) - v(t) (hop #3)")
     ap.add_argument("--sites", default="A,B,C,D", help="tram tham gia global/LOSO")
     ap.add_argument("--features", default="all", choices=["all", "wind", "relative"], help="E7")
+    ap.add_argument("--pool", default="loso", choices=["loso", "loro", "match"],
+                    help="T26: loso = global + LOSO (nhu truoc); loro = bo ca che do (C1); match = 6 nguon (C2)")
     args = ap.parse_args()
 
     tuned = json.load(open(args.tuned)) if os.path.exists(args.tuned) else {}
@@ -149,7 +191,7 @@ def main():
         prev = pd.read_csv(args.out)
         done = set(zip(prev.strategy, prev.fold, prev.model, prev.seed))
 
-    plan = [(st, fold, tr, te, m, seed) for st, fold, tr, te in folds(site_list)
+    plan = [(st, fold, tr, te, m, seed) for st, fold, tr, te in folds(site_list, args.pool)
             for m in models for seed in range(args.seeds)]
     pooled = {}
     for i, (st, fold, tr, te, name, seed) in enumerate(plan, 1):
