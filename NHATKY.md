@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-14 21:46 — leader — T26 pha A qa PASS
+- Làm được: shift check (62 PASS, 1 FAIL giả `{s1,s2}`); pre-check worker `c33b212` (selftest 27/33 `dat`, fold loro/match đúng contract); qa PASS AC1-3, AC5, AC6 1,4-10; Leader kiểm Drive check 2-3 (`runs.csv` 85118 B; không có `shap_*.npz` mới hơn T36); commit `a05bc58`, User đã push.
+- Quyết định: chưa mở Colab trước khi Director duyệt + merge + push.
+- Dở dang / bước tiếp: Director duyệt T26 pha A -> Leader merge `c33b212`, push, xoá worktree worker/qa -> pha B trên T4 free (1 unit C1 trước, ước T4-h). Findings QA-T26-A-01..03 còn mở.
+- Mở chat tiếp: /role director T26
+
 ## 2026-12-08 00:10 — director — handoff: T23, T30 APPROVE; T26 REVISE
 - Làm được: 3 dòng quyết định trong `tasks/STATUS.md`, commit `0dc4b93`; User push `bbae60e..0dc4b93`.
 - Quyết định: APPROVE T23 pha LOSO (R45, không họp), APPROVE T30 pha B (R44), REVISE contract T26 (R1-R6; sửa xong coi như duyệt).
