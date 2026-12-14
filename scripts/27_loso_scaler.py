@@ -16,6 +16,11 @@ Them (M20): S0/S1 tren val cua 7 tram nguon (S1 = scaler S1 cua fold) -> mean |d
     py scripts/27_loso_scaler.py --selftest
     py scripts/27_loso_scaler.py --folds A --seeds 1 --max-batches 2 --random-init --out <scratch>/s.csv   (chay thu CPU)
     py scripts/27_loso_scaler.py --models Mamba --seeds 3 --origins 2016        (T30, Colab T4 -> results/loso8_2016.csv)
+    py scripts/27_loso_scaler.py --pool loro --models Mamba --seeds 3 --out <csv> (T26: loroW8_*/matchW8_*, chi S0/S1)
+
+T26: --pool loro (4 fold theo che do) / match (8 fold, 6 nguon) dung ke hoach fold cua 09; S1 fit tren train cua
+6 nguon cua fold (khong tram dich, khong ban cung che do cua C1); S0 (phu) = scaler rieng cua tram dich.
+Khong co R21 cho loro/match -> khong kiem tai lap S0 o day; --stats chi cho loso.
 
 T30 (M22): --origins 2016 = cham tram dich tren ca nam 2016, cung goc voi 30_tsfm.py (tu chi so 511), chi S0/S1;
 scaler S0/S1 van fit tren train 2017-2021 (fit_rows), 2016 chi la dau vao/nhan. Mac dinh 2021 khong doi.
@@ -63,13 +68,24 @@ def load_all(data_dir):
     return sites, raw
 
 
-def fit_rows(variant, target, sites):
-    """Hang (theo tung tram) dung de fit scaler cua tram dich. QA kiem tra o day: S1 khong co tram dich."""
+def fold_sites(fold, pool="loso"):
+    """-> (tram dich, tram nguon) cua fold. loso: fold = tram dich; loro/match (T26): lay dung ke hoach fold cua 09."""
+    if pool == "loso":
+        return [fold], [s for s in SITES if s != fold]
+    plan = {f: (te, tr) for _, f, tr, te in g.folds(SITES, pool)}
+    return plan[fold]
+
+
+def fit_rows(variant, target, sites, held=None):
+    """Hang (theo tung tram) dung de fit scaler cua tram dich. QA kiem tra o day: S1 khong co tram dich.
+    held (T26) = moi tram bi giu lai cua fold (mac dinh [target]) -> S1 chi gom train cua tram nguon."""
     n_tr = {s: int(len(sites[s].X) * dp.SPLIT[0]) for s in sites}     # nhu 04: train = hang [:n_tr]
     if variant == "S0":
         return {target: np.arange(n_tr[target])}
     if variant == "S1":
-        return {s: np.arange(n_tr[s]) for s in sites if s != target}
+        held = [target] if held is None else held
+        assert target in held
+        return {s: np.arange(n_tr[s]) for s in sites if s not in held}
     # S2: cung cach cat cua so voi 18_fewshot.py (end_i theo thoi gian tren idx_train cua tram dich)
     tr = sites[target].idx_train
     end_i = int(np.searchsorted(sites[target].time[tr], pd.Timestamp(fs.WINDOWS[variant[3:]]), side="right"))
@@ -103,29 +119,33 @@ def load_2016(fold, sites, test_dir):
     return dp.SiteData(fold, b.X, None, b.y_raw, e, e, idx, b.features, b.scaler_y, b.time), raw16
 
 
-def build_fold(fold, sites, raw, nmax=0, t16=None):
+def build_fold(fold, sites, raw, nmax=0, t16=None, pool="loso"):
     """Mot Pooled cho ca fold: train = 7 nguon (S0, thu tu nhu 09 -> RF giong het R16),
     khoi cham: tram dich x 4 bien the (test) + 7 nguon x {S0, S1} (val).
-    t16 = load_2016(...) (T30): khoi cham chi tram dich 2016 x {S0, S1}; scaler van fit tren raw 2017-2021."""
-    sources = [s for s in SITES if s != fold]
-    wcol = sites[fold].features.index(dp.TARGET)
+    t16 = load_2016(...) (T30): khoi cham chi tram dich 2016 x {S0, S1}; scaler van fit tren raw 2017-2021.
+    pool loro/match (T26): train = 6 nguon cua fold, khoi cham = moi tram dich x {S0, S1} (test), khong val."""
+    targets, sources = fold_sites(fold, pool)
+    held = [s for s in SITES if s not in sources]    # loso: [fold]; loro: ca cap che do; match: t va q(t)
+    wcol = sites[targets[0]].features.index(dp.TARGET)
     blocks = {s: as_val(sites[s]) for s in sources}
     meta = {s: ("S0", "val", s, sites[s].scaler_y) for s in sources}     # khoa -> (bien the, tap, tram, sy)
-    variants = VARIANTS if t16 is None else ["S0", "S1"]
-    tgt, Xr = (sites[fold], raw[fold]) if t16 is None else t16
+    src_val = t16 is None and pool == "loso"
+    variants = VARIANTS if src_val else ["S0", "S1"]
     sc = {}
-    for v in variants:
-        sc[v] = fit_scalers(raw, fit_rows(v, fold, sites), wcol)
-        blocks[fold + "|" + v] = rescale(tgt, Xr, *sc[v])
-        meta[fold + "|" + v] = (v, "test", fold, sc[v][1])
-    for s in sources if t16 is None else []:
+    for t in targets:
+        tgt, Xr = (sites[t], raw[t]) if t16 is None else t16
+        for v in variants:
+            sc[v] = fit_scalers(raw, fit_rows(v, t, sites, held), wcol)
+            blocks[t + "|" + v] = rescale(tgt, Xr, *sc[v])
+            meta[t + "|" + v] = (v, "test", t, sc[v][1])
+    for s in sources if src_val else []:
         blocks[s + "|S1"] = as_val(rescale(sites[s], raw[s], *sc["S1"]))
         meta[s + "|S1"] = ("S1", "val", s, sc["S1"][1])
     if nmax:                                         # chay thu: cat ngan moi tap chi so
         for k, b in blocks.items():
             b = blocks[k] = copy.copy(b)
             b.idx_train, b.idx_val, b.idx_test = b.idx_train[:nmax], b.idx_val[:nmax], b.idx_test[:nmax]
-    keys = [fold + "|" + v for v in variants] + ([] if t16 else sources + [s + "|S1" for s in sources])
+    keys = [t + "|" + v for t in targets for v in variants] + (sources + [s + "|S1" for s in sources] if src_val else [])
     return g.Pooled(blocks, sources, keys, features="wind"), meta, keys
 
 
@@ -166,6 +186,8 @@ def run(args):
     if (args.max_batches or args.random_init) and \
             os.path.abspath(args.out).startswith(os.path.abspath(RESULTS) + os.sep):
         sys.exit("chay thu (--max-batches/--random-init) khong duoc ghi vao results/")
+    if args.pool != "loso" and args.origins != "2021":
+        sys.exit("--pool loro/match chi cham 2021 (T26)")
     import torch
     cfg = {"Mamba": json.load(open(os.path.join(RESULTS, "tuned.json")))["Mamba"],
            "RF": json.load(open(os.path.join(RESULTS, "tuned_rf_d16.json")))["RF"]}   # RF-W do sau 16 (R16)
@@ -173,25 +195,27 @@ def run(args):
     ref = reference().set_index(["fold", "model", "seed", "horizon"]).RMSE
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     done = set()
+    kcols = ["fold", "model", "seed"] if args.pool == "loso" else ["pool", "fold", "model", "seed"]
     if os.path.exists(args.out):
-        done = tsfm.resume_keys(pd.read_csv(args.out), ["fold", "model", "seed"])
+        done = tsfm.resume_keys(pd.read_csv(args.out), kcols)
     models = [m.strip() for m in args.models.split(",")]
-    for fold in [f.strip().upper() for f in args.folds.split(",")]:
+    for fold in [f.strip() for f in args.folds.split(",")]:
+        fold = fold.upper() if args.pool != "loro" else fold     # loro: ten che do (09.REGIMES)
         d = None
         for name in models:
             for seed in range(args.seeds):
                 tag = "fold={} {} seed={}".format(fold, name, seed)
-                if (args.origins, fold, name, seed) in done:
+                if (args.origins,) + ((args.pool,) if args.pool != "loso" else ()) + (fold, name, seed) in done:
                     print(tag, "-> da co, bo qua")
                     continue
                 if d is None:                        # ghep mot lan moi fold
                     t16 = load_2016(fold, sites, args.test_dir) if args.origins == "2016" else None
-                    d, meta, keys = build_fold(fold, sites, raw, args.max_batches * 256, t16)
+                    d, meta, keys = build_fold(fold, sites, raw, args.max_batches * 256, t16, args.pool)
                 t0 = time.time()
                 if name == "RF":
                     y_pred, _ = bm.run_rf(d, seed, **cfg["RF"])
                 else:
-                    f = os.path.join(args.models_dir, "losoW8_{}_{}_{}.pt".format(fold, name, seed))
+                    f = os.path.join(args.models_dir, "{}W8_{}_{}_{}.pt".format(args.pool, fold, name, seed))   # T26: loroW8_/matchW8_
                     if os.path.exists(f):
                         state = torch.load(f, map_location="cpu")
                     elif args.random_init:           # chi de chay thu khi khong co checkpoint
@@ -213,15 +237,22 @@ def run(args):
                 out = pd.DataFrame(rows)
                 if args.origins != "2021":           # 2021 giu dung dinh dang loso8_scaler.csv
                     out["origins"] = args.origins
+                if args.pool != "loso":              # T26: cot rieng -> append_csv tu choi ghi vao file loso
+                    out["pool"] = args.pool
                 tsfm.append_csv(out, args.out)
-                s0 = out[(out.variant == "S0") & (out.split == "test")].set_index("horizon").RMSE
-                diff = np.max([abs(s0[h] - ref.get((fold, name, seed, h), np.nan)) for h in HORIZONS])   # thieu ref -> nan -> dung
-                diff = diff if args.origins == "2021" else np.nan     # R21 la 2021, khong so voi 2016
-                t = out[out.split == "test"].pivot(index="variant", columns="horizon", values="RMSE")
+                if args.pool == "loso":
+                    s0 = out[(out.variant == "S0") & (out.split == "test")].set_index("horizon").RMSE
+                    diff = np.max([abs(s0[h] - ref.get((fold, name, seed, h), np.nan)) for h in HORIZONS])   # thieu ref -> nan -> dung
+                    diff = diff if args.origins == "2021" else np.nan     # R21 la 2021, khong so voi 2016
+                else:                                # T26: khong co R21 cho loro/match; S0 doi chieu voi CSV cua 09 o pha B
+                    diff = np.nan
+                t1 = out[(out.split == "test") & (out.horizon == "1h")]
                 print("{}  {:.0f}s  S0-R21 max|d|={:.2e}  1h RMSE {}".format(
-                    tag, time.time() - t0, diff, "  ".join("{}={:.4f}".format(v, t.loc[v, "1h"]) for v in VARIANTS if v in t.index)),
+                    tag, time.time() - t0, diff, "  ".join("{}={:.4f}".format(
+                        r.variant if args.pool == "loso" else r.site + "|" + r.variant, r.RMSE) for r in t1.itertuples())),
                     flush=True)
-                if args.origins == "2021" and not args.max_batches and not args.random_init and not diff <= TOL:
+                if args.pool == "loso" and args.origins == "2021" and not args.max_batches and not args.random_init \
+                        and not diff <= TOL:
                     sys.exit("DUNG: S0 khong tai lap R21/R16 ({} > {}), khong ket luan S1/S2".format(diff, TOL))
     print("\nGhi vao", args.out)
 
@@ -344,6 +375,9 @@ def _selftest(data_dir):
     assert tsfm.resume_keys(r.assign(origins=2016), ["fold", "model", "seed"]) == {("2016", "A", "Mamba", 0)}
     assert _args([]).out == os.path.join(RESULTS, "loso8_scaler.csv") and _args([]).origins == "2021"
     assert _args(["--origins", "2016"]).out == os.path.join(RESULTS, "loso8_2016.csv")
+    assert _args([]).folds == ",".join(SITES) and _args([]).pool == "loso"
+    assert _args(["--pool", "loro"]).folds == "Inland,Coastal,Complex,Offshore"
+    _selftest_pools(sites, raw, n_tr, wcol, w)
     rng = np.random.default_rng(0)
     rows = []
     for f in SITES:
@@ -378,12 +412,50 @@ def _selftest(data_dir):
     print("selftest 27: dat")
 
 
+def _selftest_pools(sites, raw, n_tr, wcol, w):
+    """T26: S1 / tap train cua fold loro/match khong chua tram nao bi giu lai; S0 = scaler rieng cua tram dich."""
+    for t in SITES:                                  # mac dinh khong doi: S1 chi bo tram dich
+        assert sorted(fit_rows("S1", t, sites)) == [s for s in SITES if s != t]
+        assert build_fold(t, sites, raw, nmax=8)[2] == build_fold(t, sites, raw, nmax=8, pool="loso")[2]
+    nf = {"loro": 4, "match": 8}
+    for pool in nf:
+        folds = [f for _, f, _, _ in g.folds(SITES, pool)]
+        assert len(folds) == nf[pool]
+        for fold in folds:
+            targets, sources = fold_sites(fold, pool)
+            held = [s for s in SITES if s not in sources]
+            assert len(sources) == 6 and len(held) == 2 and set(targets) <= set(held)
+            if pool == "loro":
+                assert sorted(held) == sorted(targets) == sorted(g.REGIMES[fold])
+            else:
+                assert targets == [fold] and g.PARTNER[fold] in sources and g.match_drop(SITES)[fold] in held
+            d, meta, keys = build_fold(fold, sites, raw, nmax=300, pool=pool)
+            assert keys == [t + "|" + v for t in targets for v in ("S0", "S1")]
+            assert len(d.idx_train) == len(d.idx_val) == 6 * 300     # chi train/val cua 6 nguon
+            assert np.array_equal(d.X[d.idx_train], np.vstack([sites[s].X[sites[s].idx_train[:300]][:, w] for s in sources]))
+            assert np.array_equal(d.y_raw[d.idx_val], np.vstack([sites[s].y_raw[sites[s].idx_val[:300]] for s in sources]))
+            lo1 = np.min([raw[s][:n_tr[s], wcol].min() for s in sources])
+            hi1 = np.max([raw[s][:n_tr[s], wcol].max() for s in sources])
+            for t in targets:
+                r1 = fit_rows("S1", t, sites, held)
+                assert sorted(r1) == sorted(sources) and not set(r1) & set(held)
+                assert all(r.min() == 0 and r.max() == n_tr[s] - 1 for s, r in r1.items())
+                assert meta[t + "|S1"][:3] == ("S1", "test", t)
+                assert meta[t + "|S1"][3].lo[0] == lo1 and meta[t + "|S1"][3].hi[0] == hi1
+                assert np.array_equal(meta[t + "|S0"][3].lo, sites[t].scaler_y.lo)    # S0 (phu) = scaler cua tram dich
+                assert np.array_equal(d.y_raw[d.idx_test[d.test_site == t + "|S1"]], sites[t].y_raw[sites[t].idx_test[:300]])
+                assert np.array_equal(d.X[d.idx_test[d.test_site == t + "|S0"]], sites[t].X[sites[t].idx_test[:300]][:, w])
+    # loro: S1 cua A bo ca E (ban cung che do), khong chi bo A
+    assert sorted(fit_rows("S1", "A", sites, ["A", "E"])) == list("BCDFGH")
+    print("selftest 27 T26 pools: dat")
+
+
 def _args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--stats", action="store_true", help="doc --out, ghi --stats-out")
     ap.add_argument("--models", default="Mamba", help="Mamba (suy luan, GPU) va/hoac RF (fit lai, CPU)")
-    ap.add_argument("--folds", default=",".join(SITES))
+    ap.add_argument("--folds", default=None, help="mac dinh: 8 tram (loso, match) | 4 che do 09.REGIMES (loro)")
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--data-dir", default=dp.DATA_DIR)
     ap.add_argument("--models-dir", default=os.path.join(RESULTS, "models_loso"))
@@ -394,7 +466,10 @@ def _args(argv=None):
     ap.add_argument("--device", default=None)
     ap.add_argument("--max-batches", type=int, default=0, help="chay thu: moi tap chi so cat con N*256")
     ap.add_argument("--random-init", action="store_true", help="chay thu: Mamba trong so ngau nhien neu thieu .pt")
+    ap.add_argument("--pool", default="loso", choices=["loso", "loro", "match"],
+                    help="T26: loso = nhu T21 (mac dinh); loro/match = cham loroW8_*/matchW8_* duoi S0/S1")
     args = ap.parse_args(argv)
+    args.folds = args.folds or ",".join(g.REGIMES if args.pool == "loro" else SITES)
     args.out = args.out or os.path.join(RESULTS, OUT[args.origins])
     return args
 
