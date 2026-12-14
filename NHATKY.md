@@ -1,5 +1,10 @@
 # NHATKY
 
+## 2026-12-14 22:20 — leader — T26 merge pha A
+- Làm được: merge `c33b212` vào main = `b259421`; xoá worktree worker `agent-af4b2f012148b053f` (+ nhánh) và qa `agent-a295a95b0487b2e48`. Shift check: 64 PASS, 1 FAIL giả `{s1,s2}`, 1 WARN (worktree cũ), 3 NOT_VERIFIED.
+- Dở dang / bước tiếp: User push; pha B trên T4 free (D4 đếm `runs.csv`, 1 unit C1, ghi dự tính T4-h D5).
+- Mở chat tiếp: /role leader T26
+
 ## 2026-12-14 22:05 — director — handoff: T26 pha A APPROVE
 - Làm được: quyết định T26 pha A trong `tasks/STATUS.md`, commit `8bb9948`; User push `6d1461c..8bb9948`.
 - Quyết định: APPROVE T26 pha A, kèm điều kiện pha B D1-D5 (so đường cong IEA với file gốc, tái lập R37, đếm dòng `runs.csv`, ghi dự tính T4-h trước C2; sửa KeyError không bắt buộc).
