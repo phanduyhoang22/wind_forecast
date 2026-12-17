@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-18 — director — quyết định tái thiết kế toàn bộ (3 tháng)
+- Làm được: rà trạm/giai đoạn/feature với User; ghi quyết định vào `tasks/STATUS.md` (Approved decisions + dòng T26).
+- Quyết định (User): làm lại toàn bộ trong ~3 tháng, nghiên cứu kỹ trước khi chạy; giữ mặc định SEA-WTK, cổng kiểm, feature, thống kê, code; T26 pha B ON_HOLD.
+- Dở dang / bước tiếp: Leader chuẩn bị hồ sơ trước họp (trạm ứng viên theo tiêu chí, tổng quan tài liệu, ước tính giờ T4), rồi `/meeting` tái thiết kế.
+- Mở chat tiếp: /role leader
+
 ## 2026-12-18 — director — rà soát dự án, biện luận dữ liệu mô hình hoá
 - Làm được: cùng User nhìn lại S1–S3b; tìm tài liệu Việt Nam (SCADA đóng 1 trang trại; ERA5/WRF cho tài nguyên gió); tạo `docs/data_justification_notes.md` (điều kiện viết bài, câu trả lời reviewer, danh sách bài, việc cần kiểm).
 - Quyết định: giữ SEA-WTK (khớp M08); chấp nhận có điều kiện (ghi "modelled data", claim đúng phạm vi, nêu hạn chế).
