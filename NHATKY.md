@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-18 — director — lưu pilot 8 trạm vào thư mục riêng
+- Làm được: ghi quyết định vào `tasks/STATUS.md` (Approved decisions).
+- Quyết định (User): tag `pilot-8site`; chuyển `results/`, `docs/paper/`, `docs/meetings/`, prereg M24 và các ghi chú t2x vào `pilot_8site/`; giữ nguyên `scripts/` và dữ liệu.
+- Dở dang / bước tiếp: Leader viết contract và chạy worker + qa (sửa đường dẫn script, shift-check, CLAUDE.md, README).
+- Mở chat tiếp: /role leader
+
 ## 2026-12-18 00:25 — director — handoff: tái thiết kế, sang giai đoạn nghiên cứu
 - Làm được: `docs/data_justification_notes.md` (`06df874`); quyết định tái thiết kế + T26 ON_HOLD trong STATUS (`57fe0f4`, đã push); `tasks/HANDOFF.md`.
 - Quyết định: làm lại toàn bộ ~3 tháng (User); giữ mặc định SEA-WTK, cổng kiểm, feature, thống kê, code.
