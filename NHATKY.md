@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-18 00:25 — director — handoff: tái thiết kế, sang giai đoạn nghiên cứu
+- Làm được: `docs/data_justification_notes.md` (`06df874`); quyết định tái thiết kế + T26 ON_HOLD trong STATUS (`57fe0f4`, đã push); `tasks/HANDOFF.md`.
+- Quyết định: làm lại toàn bộ ~3 tháng (User); giữ mặc định SEA-WTK, cổng kiểm, feature, thống kê, code.
+- Dở dang / bước tiếp: chat Leader khác đã chạy lại T26 pha B lúc 23:37 (`34fdaf9`) → kiểm Colab, dừng trước C2; tiếp tục trao đổi từng phần (mô hình, thí nghiệm, thống kê, khung bài); 4 hồ sơ nghiên cứu → `/meeting`.
+- Mở chat tiếp: /role director
+
 ## 2026-12-18 — director — quyết định tái thiết kế toàn bộ (3 tháng)
 - Làm được: rà trạm/giai đoạn/feature với User; ghi quyết định vào `tasks/STATUS.md` (Approved decisions + dòng T26).
 - Quyết định (User): làm lại toàn bộ trong ~3 tháng, nghiên cứu kỹ trước khi chạy; giữ mặc định SEA-WTK, cổng kiểm, feature, thống kê, code; T26 pha B ON_HOLD.
