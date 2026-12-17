@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-18 00:46 — director — handoff: lưu pilot, khảo sát tài liệu nguồn dữ liệu
+- Làm được: quyết định lưu pilot vào `pilot_8site/` (`efdec99`) và giữ lõi Mamba + SHAP (`b16aafb`), đã push; 3 agent tra cứu (dữ liệu đo VN, dữ liệu mô hình hoá VN, tiền lệ quốc tế), tóm tắt ở `tasks/HANDOFF.md` mục 2.
+- Kết quả chính: SEA-WTK chỉ được kiểm chứng ở Bangladesh; 15 phút do GAN sinh; dùng dữ liệu mô hình hoá là chuẩn chung ở VN và có tiền lệ (IEEE TSTE 2020) nếu claim tương đối + nêu hạn chế; có thể có cột đo công khai GIZ (10 điểm, 2012–14) và ESMAP trên energydata.info.
+- Dở dang / bước tiếp: User chọn nguồn dữ liệu A/B/C (Director khuyên B) và giai đoạn; Leader làm task chuyển pilot + kiểm Colab T26.
+- Mở chat tiếp: /role director
+
 ## 2026-12-18 — director — lưu pilot 8 trạm vào thư mục riêng
 - Làm được: ghi quyết định vào `tasks/STATUS.md` (Approved decisions).
 - Quyết định (User): tag `pilot-8site`; chuyển `results/`, `docs/paper/`, `docs/meetings/`, prereg M24 và các ghi chú t2x vào `pilot_8site/`; giữ nguyên `scripts/` và dữ liệu.
