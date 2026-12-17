@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-18 — director — rà soát dự án, biện luận dữ liệu mô hình hoá
+- Làm được: cùng User nhìn lại S1–S3b; tìm tài liệu Việt Nam (SCADA đóng 1 trang trại; ERA5/WRF cho tài nguyên gió); tạo `docs/data_justification_notes.md` (điều kiện viết bài, câu trả lời reviewer, danh sách bài, việc cần kiểm).
+- Quyết định: giữ SEA-WTK (khớp M08); chấp nhận có điều kiện (ghi "modelled data", claim đúng phạm vi, nêu hạn chế).
+- Dở dang / bước tiếp: task tra cứu (đọc toàn văn bài VN, license + kiểm chứng NREL) chờ User đồng ý; T26 pha B chờ GPU.
+- Mở chat tiếp: /role director
+
 ## 2026-12-15 02:25 — leader — T26 pha B dừng (hết GPU)
 - Làm được: merge pha A `b259421`; kiểm Drive (runs.csv 600 dòng, shap, CSV chỉ trên Drive: PASS); D1 đường cong khớp IEA (max |dP| 4.5e-13 kW); D5 dự tính 13.6 T4-h -> C2 đủ 3 seed; C1 xong 10/12 unit (checkpoint trên Drive).
 - Dở dang: Colab mất runtime ~18:50 UTC (hết quota GPU free). Còn 2 unit C1 (Offshore seed 1-2), toàn bộ C2 (24 unit), đánh giá 27 S0/S1, `33_power.py` (D2), RESULTS, qa.
