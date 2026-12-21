@@ -1,7 +1,7 @@
 """
 Dung tap dac trung tren luoi 15 phut THAT (khong noi suy).
 
-Doc data_raw/*.csv  ->  ghi data_v2/<Tram>_15min.csv
+Doc pilot_8site/data_raw/*.csv  ->  ghi pilot_8site/data_v2/<Tram>_15min.csv
 
 Nguyen tac chong ro ri: moi dac trung tai thoi diem t chi dung thong tin
 tai t hoac truoc t. Rolling khong can giua (khong center). Nhan y(t+h)
@@ -18,8 +18,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW_DIR = os.path.join(ROOT, "data_raw")
-OUT_DIR = os.path.join(ROOT, "data_v2")
+RAW_DIR = os.path.join(ROOT, "pilot_8site", "data_raw")
+OUT_DIR = os.path.join(ROOT, "pilot_8site", "data_v2")
 
 R_SPECIFIC = 287.05      # J/(kg.K) cho khong khi kho
 STEPS_PER_HOUR = 4       # luoi 15 phut
@@ -121,14 +121,14 @@ def main():
     ap.add_argument("--out-dir", default=OUT_DIR)
     args = ap.parse_args()
     if not os.path.isdir(args.raw_dir):
-        sys.exit("Chua co data_raw/. Chay scripts/01_download_seawtk.py truoc.")
+        sys.exit("Chua co pilot_8site/data_raw/. Chay scripts/01_download_seawtk.py truoc.")
     os.makedirs(args.out_dir, exist_ok=True)
 
     groups = {}
     for p in sorted(glob.glob(os.path.join(args.raw_dir, "*.csv"))):
         groups.setdefault(os.path.basename(p).rsplit("_", 2)[0], []).append(p)
     if not groups:
-        sys.exit("data_raw/ rong.")
+        sys.exit("pilot_8site/data_raw/ rong.")
 
     summary = []
     for station, paths in sorted(groups.items()):

@@ -113,7 +113,7 @@ class Pooled:
         return self.X[idx]
 
 
-# T26: 4 che do (data_v2/PROVENANCE.md), 2 tram moi che do
+# T26: 4 che do (pilot_8site/data_v2/PROVENANCE.md), 2 tram moi che do
 REGIMES = {"Inland": ["A", "E"], "Coastal": ["B", "F"], "Complex": ["C", "G"], "Offshore": ["D", "H"]}
 PARTNER = {s: [x for x in p if x != s][0] for p in REGIMES.values() for s in p}
 

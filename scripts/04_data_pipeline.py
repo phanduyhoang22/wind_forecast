@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(ROOT, "data_v2")
+DATA_DIR = os.path.join(ROOT, "pilot_8site", "data_v2")
 RESULTS_DIR = os.path.join(ROOT, "pilot_8site", "results")
 
 # --- Hop dong: moi con so duoi day ap dung cho CA BON model ---
@@ -43,7 +43,7 @@ SITES = {
     "B": "Tram_B_VenBien",
     "C": "Tram_C_DoiNui",
     "D": "Tram_D_NgoaiKhoi",
-    # Hop #5: 1 tram moi che do, qua cong kiem tra (xem data_v2/PROVENANCE.md)
+    # Hop #5: 1 tram moi che do, qua cong kiem tra (xem pilot_8site/data_v2/PROVENANCE.md)
     "E": "Tram_E_DatLien",
     "F": "Tram_F_VenBien",
     "G": "Tram_G_DoiNui",

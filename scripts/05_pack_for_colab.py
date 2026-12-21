@@ -1,12 +1,12 @@
 """
-Dong goi data_v2/ thanh .npz de tai len Google Drive.
+Dong goi pilot_8site/data_v2/ thanh .npz de tai len Google Drive.
 
 CSV 52.6 MB/tram -> npz nen 10.9 MB/tram (nho hon 4.8x, doc nhanh hon 4x).
 Ca 4 tram khoang 44 MB, thoai mai cho Drive va nhanh khi Colab doc.
 
     py scripts/05_pack_for_colab.py
 
-Sau do tai CA THU MUC data_v2/ (cac file .npz) len Drive tai:
+Sau do tai CA THU MUC pilot_8site/data_v2/ (cac file .npz) len Drive tai:
     MyDrive/WIND_FORECAST_DATA/data_v2/
 """
 
@@ -16,17 +16,17 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(ROOT, "data_v2")
+DATA_DIR = os.path.join(ROOT, "pilot_8site", "data_v2")
 
 
 def main():
     import sys
     global DATA_DIR
-    if len(sys.argv) > 1:                      # vd: py scripts/05_pack_for_colab.py data_2016
+    if len(sys.argv) > 1:                      # vd: py scripts/05_pack_for_colab.py pilot_8site/data_2016
         DATA_DIR = os.path.join(ROOT, sys.argv[1])
     csvs = sorted(f for f in os.listdir(DATA_DIR) if f.endswith("_15min.csv"))
     if not csvs:
-        raise SystemExit("Khong thay file *_15min.csv trong data_v2/")
+        raise SystemExit("Khong thay file *_15min.csv trong " + DATA_DIR)
 
     tot_csv = tot_npz = 0
     for name in csvs:

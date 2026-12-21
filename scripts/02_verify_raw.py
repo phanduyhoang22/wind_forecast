@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW_DIR = os.path.join(ROOT, "data_raw")
+RAW_DIR = os.path.join(ROOT, "pilot_8site", "data_raw")
 
 # 15 phut/buoc -> 1h = 4 buoc, 3h = 12 buoc, 6h = 24 buoc
 HORIZONS = [(4, "1h"), (12, "3h"), (24, "6h")]
@@ -102,14 +102,14 @@ def test_persistence(df, ws_col, frac=0.15):
 
 def main():
     if not os.path.isdir(RAW_DIR):
-        sys.exit("Chua co thu muc data_raw/. Chay scripts/01_download_seawtk.py truoc.")
+        sys.exit("Chua co thu muc pilot_8site/data_raw/. Chay scripts/01_download_seawtk.py truoc.")
 
     groups = {}
     for p in sorted(glob.glob(os.path.join(RAW_DIR, "*.csv"))):
         station = os.path.basename(p).rsplit("_", 2)[0]
         groups.setdefault(station, []).append(p)
     if not groups:
-        sys.exit("data_raw/ rong.")
+        sys.exit("pilot_8site/data_raw/ rong.")
 
     verdict_ok = True
     for station, paths in groups.items():
