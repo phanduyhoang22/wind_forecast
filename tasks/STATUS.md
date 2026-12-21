@@ -717,9 +717,19 @@ Common acceptance criteria for all: pre-registration (variants, metrics, Holm fa
 
 
 
-## T41 — Move pilot data folders into `pilot_8site/` (User 2026-12-21) — stub
-- owner: worker + Leader | priority: P1 | status: TODO (blocked by T40: same scripts `04`, `17`)
-- goal: `git mv` tracked `data_v2/`, `data_2016/` into `pilot_8site/`; Leader plain-moves git-ignored `data_raw/`, `data_raw_2016/`, `data_raw_gate/` and untracked CSVs; fix path strings in `scripts/01,02,03,04,05,09,17,30`, `notebooks/colab_resume.py` (local paths only), `.gitignore`, `README.md`, `CLAUDE.md`; file hashes identical before/after; pilot selftests + smoke run pass. Full contract written when T40 is merged.
+## T41 — Move pilot data folders into `pilot_8site/` (User 2026-12-21)
+- owner: worker + Leader | priority: P1 | status: IN_PROGRESS (2026-12-21, Leader; T40 merged `388c25a`) | flow: full loop
+- goal: pilot data folders live under `pilot_8site/`, repo root clean for the redesign; data content byte-identical; pilot checks still pass.
+- scope (worker, own worktree, tracked files only): `git mv data_v2 pilot_8site/data_v2`, `git mv data_2016 pilot_8site/data_2016` (tracked files only); fix every local path to `data_v2`, `data_2016`, `data_raw`, `data_raw_2016`, `data_raw_gate` in `scripts/*.py` (grep: 01, 02, 03, 04, 05, 09, 17, 30 + any other), `scripts/24_shift_check.py`, `notebooks/colab_resume.py` (repo-clone paths only; Drive `MyDrive/WIND_FORECAST_DATA/` paths unchanged), `.gitignore` (ignore rules follow the files: `pilot_8site/data_v2/*.csv` with the `_summary_table1.csv` exception, `pilot_8site/data_2016/*.csv`, `pilot_8site/data_raw*/`), `README.md`, `CLAUDE.md` (§3, §4, §5, §9 paths). New redesign downloads will use new root folders, so keep a root `data_raw*/` ignore rule too.
+- Leader (after merge, main checkout): plain-move git-ignored/untracked `data_v2/*.csv`, `data_2016/*.csv`, `data_raw/`, `data_raw_2016/`, `data_raw_gate/` into `pilot_8site/`; record file count + total bytes + md5 list before/after.
+- out of scope: data content, results, `docs/site_selection/` (T39), split logic, Drive.
+- acceptance_criteria:
+  1. `git diff -M100% --name-status 388c25a HEAD` -> only R100 renames `data_v2/* -> pilot_8site/data_v2/*`, `data_2016/* -> pilot_8site/data_2016/*` plus path-string edits in the allowed files; no moved file with content change.
+  2. `git grep -nE "(^|[^_/a-z])(data_v2|data_2016|data_raw)" -- scripts notebooks .gitignore README.md CLAUDE.md` -> every remaining hit is a Drive path, a Colab path that maps to Drive, a new-redesign folder name, or explained.
+  3. Pilot still runs from the new paths: `py scripts/04_data_pipeline.py --selftest` (8 sites, PILOT == old), `py scripts/02_verify_raw.py` or its dry path if it needs raw CSVs only present in the main checkout (then NOT_VERIFIED in the worktree, Leader runs it after the move), smoke run `py scripts/07_run_benchmark.py --sites A --models Mamba --seeds 1 --epochs 1 --max-batches 2 --out <scratch>/runs.csv`.
+  4. HANDOFF §7 checks: (1) shift check 0 FAIL except the known shap line, (2) pilot-8site check, (3),(4) Leader items (recorded above, NOT_VERIFIED for worker/qa), (6) `git status` shows no data files outside git-tracked `.npz`, `git grep -n -i "api_key="` no values; (5),(7) N/A; (8) T40 fraction grep still empty.
+  5. Leader post-move: md5 list of every moved ignored file equal before/after; root has no `data_v2/`, `data_2016/`, `data_raw/`, `data_raw_2016/`, `data_raw_gate/`; shift check rerun on main.
+- allowed_paths: `data_v2/**`, `data_2016/**`, `pilot_8site/data_v2/**`, `pilot_8site/data_2016/**`, `scripts/*.py`, `notebooks/colab_resume.py`, `.gitignore`, `README.md`, `CLAUDE.md`
 
 ## HANDOFF 2026-12-21 §7 mandatory checks (shared by T39, T40; each worker/qa runs every item and reports real output, else NOT_VERIFIED)
   (1) `py scripts/24_shift_check.py --full` -> 0 FAIL except the known false `shap_importance_{s1,s2}` csv_paths line (Leader 2026-12-21 22:xx: 64 PASS, 1 WARN = 16 worktrees, 1 FAIL = that line, 3 NOT_VERIFIED); read every WARN / NOT_VERIFIED.
@@ -747,7 +757,8 @@ Common acceptance criteria for all: pre-registration (variants, metrics, Holm fa
 - budget: web research only, free sources.
 
 ## T40 — Shared date-split helper replacing every fraction split (M27)
-- owner: worker | priority: P0 | status: IN_PROGRESS (2026-12-21, Leader) | flow: full loop
+- owner: worker | priority: P0 | status: DONE (2026-12-21, Leader: worker `288354e`; Leader pre-check pass; qa PASS on 288354e (AC1-AC3 PASS, own old-vs-new index/X/y/scaler equality on A,C,E,H; AC4 (1) 61 PASS/4 WARN worktree-only/1 FAIL known shap line, (2) empty, (8) PASS; (3),(4) Leader items recorded above); Director approval under User delegation 2026-11-25; merged `388c25a`; main selftest `selftest OK: REDESIGN moc 2018/2019/2020, PILOT == phan so cu tren 8 tram`) | flow: full loop
+- qa findings (open, low, for the REDESIGN run tasks): QA-T40-01 under REDESIGN every `idx_test` caller gets dev-test 2019; locked 2020-2021 only in `d.idx_locked`, read by nothing yet (09 does not carry it); QA-T40-02 no CLI/env switch for `SPLIT_CONFIG`; QA-T40-03 tz-aware index raises TypeError, `assert` skipped under -O, `17` assert 2016 < train fails under REDESIGN, `30_tsfm` `FIRST_2016 = 511` hard-coded; QA-T40-04 `02_verify_raw.py` `frac=0.15` is the raw gate, not the split.
 - goal: one shared helper splits by date boundaries (M27: train 2007-2017, val 2018, dev-test 2019, locked test 2020-2021), replacing every fraction copy, while the 8-site pilot stays exactly reproducible.
 - scope: add the helper in `scripts/04_data_pipeline.py` (timestamps -> train/val/test index boundaries, purge kept: no window crosses a boundary; MinMax fitted on train only); two named configs: `PILOT` = the date boundaries that `SPLIT=(0.70,0.15)` produced on `data_v2` (computed from timestamps, identical for all 8 sites since all have 175,200 rows) and `REDESIGN` = M27 years (dev-test 2019 separate from locked test 2020-2021); replace fraction uses in `04:171-172`, `17_backtest_2016.py:45`, `27_loso_scaler.py:82/324`, `32_shap_validate.py:373`, and check `28_references.py:113` and any other copy found by grep; default config stays `PILOT` so existing runs are unchanged.
 - out of scope: data files, results, new downloads, tuning, Colab.
