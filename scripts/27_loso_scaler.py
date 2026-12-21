@@ -79,7 +79,7 @@ def fold_sites(fold, pool="loso"):
 def fit_rows(variant, target, sites, held=None):
     """Hang (theo tung tram) dung de fit scaler cua tram dich. QA kiem tra o day: S1 khong co tram dich.
     held (T26) = moi tram bi giu lai cua fold (mac dinh [target]) -> S1 chi gom train cua tram nguon."""
-    n_tr = {s: int(len(sites[s].X) * dp.SPLIT[0]) for s in sites}     # nhu 04: train = hang [:n_tr]
+    n_tr = {s: dp.split_bounds(sites[s].time)[0] for s in sites}     # nhu 04: train = hang [:n_tr]
     if variant == "S0":
         return {target: np.arange(n_tr[target])}
     if variant == "S1":
@@ -321,7 +321,7 @@ def stats(args):
 def _selftest(data_dir):
     sites, raw = load_all(data_dir)
     t = "A"
-    n_tr = {s: int(len(sites[s].X) * dp.SPLIT[0]) for s in SITES}
+    n_tr = {s: dp.split_bounds(sites[s].time)[0] for s in SITES}
     wcol = sites[t].features.index(dp.TARGET)
     # S0 = dung scaler cua pipeline
     sx, sy = fit_scalers(raw, fit_rows("S0", t, sites), wcol)

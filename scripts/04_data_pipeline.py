@@ -14,6 +14,7 @@ Chay truc tiep de in tom tat split + baseline persistence:
 """
 
 import os
+import sys
 
 import numpy as np
 import pandas as pd
@@ -27,7 +28,15 @@ SEQ_LEN = 96                       # 96 buoc x 15 phut = 24 gio nhin lai
 HORIZONS = [(4, "1h"), (12, "3h"), (24, "6h")]
 MAX_H = max(k for k, _ in HORIZONS)
 TARGET = "wind_speed"
-SPLIT = (0.70, 0.15)               # train, val; phan con lai la test
+# Chia tap theo NGAY (M27): moc = thoi diem dau tien cua tap ke tiep, gio dia phuong UTC+7.
+# PILOT = dung ranh gioi ma phan so cu (0.70, 0.15) tao ra tren data_v2 (175,200 hang, 8 tram nhu nhau;
+# int(N*0.70) = 122639 do lam tron float) -> cac run cu tai lap y het.
+# REDESIGN = train 2007-2017, val 2018, dev-test 2019, test khoa 2020-2021.
+SPLIT_DATES = {
+    "PILOT": ("2020-07-02 11:45", "2021-04-02 06:00"),
+    "REDESIGN": ("2018-01-01", "2019-01-01", "2020-01-01"),
+}
+SPLIT_CONFIG = "PILOT"
 
 SITES = {
     "A": "Tram_A_DatLien",
@@ -123,6 +132,21 @@ def _valid_idx(start, stop):
     return np.arange(lo, hi, dtype=np.int64) if hi > lo else np.empty(0, np.int64)
 
 
+def split_bounds(time_index, config=None):
+    """Chi so hang bat dau moi tap sau train: [n_tr, n_va(, n_dev)]. config = ten trong
+    SPLIT_DATES (mac dinh SPLIT_CONFIG) hoac tuple moc ngay. Cung moc cho moi tram."""
+    dates = SPLIT_DATES[config or SPLIT_CONFIG] if not isinstance(config, tuple) else config
+    b = [int(np.searchsorted(time_index, pd.Timestamp(x), side="left")) for x in dates]
+    assert b == sorted(b) and 0 < b[0] and b[-1] < len(time_index), "moc chia tap nam ngoai du lieu"
+    return b
+
+
+def split_idx(time_index, config=None):
+    """Chi so purged cua tung tap: [train, val, test] (PILOT) hoac [train, val, dev-test, test khoa]."""
+    b = [0] + split_bounds(time_index, config) + [len(time_index)]
+    return [_valid_idx(lo, hi) for lo, hi in zip(b[:-1], b[1:])]
+
+
 def _read_site(site, data_dir):
     """Doc .npz truoc (nhe hon 5x, nhanh hon 4x -- dung tren Colab/Drive),
     khong co thi doc .csv. Ca hai cho ra ket qua y het nhau."""
@@ -168,8 +192,8 @@ def load_site(site, data_dir=DATA_DIR):
     ws = df[TARGET].to_numpy(np.float32)
 
     N = len(df)
-    n_tr = int(N * SPLIT[0])
-    n_va = int(N * (SPLIT[0] + SPLIT[1]))
+    n_tr = split_bounds(df.index)[0]
+    segs = split_idx(df.index)
 
     # Nhan: y_raw[t, j] = toc do gio tai t + horizon_j
     y_raw = np.full((N, len(HORIZONS)), np.nan, np.float32)
@@ -182,11 +206,10 @@ def load_site(site, data_dir=DATA_DIR):
     X = sx.transform(Xr).astype(np.float32)
     y = sy.transform(y_raw.reshape(-1, 1)).reshape(y_raw.shape).astype(np.float32)
 
-    return SiteData(
-        site, X, y, y_raw,
-        _valid_idx(0, n_tr), _valid_idx(n_tr, n_va), _valid_idx(n_va, N),
-        features, sy, df.index,
-    )
+    # REDESIGN: idx_test = dev-test 2019; test khoa 2020-2021 de rieng o idx_locked (cham mot lan)
+    d = SiteData(site, X, y, y_raw, segs[0], segs[1], segs[2], features, sy, df.index)
+    d.idx_locked = segs[3] if len(segs) > 3 else np.empty(0, np.int64)
+    return d
 
 
 def metrics(y_true, y_pred):
@@ -219,7 +242,7 @@ def climatology(d, idx_fit, idx):
 def main():
     os.makedirs(RESULTS_DIR, exist_ok=True)
     print("Hop dong chung: SEQ_LEN={} ({} gio nhin lai) | horizons={} | split={}"
-          .format(SEQ_LEN, SEQ_LEN / 4, [l for _, l in HORIZONS], SPLIT))
+          .format(SEQ_LEN, SEQ_LEN / 4, [l for _, l in HORIZONS], SPLIT_CONFIG))
     print()
 
     rows = []
@@ -252,5 +275,31 @@ def main():
           .to_string(float_format=lambda x: "%.4f" % x))
 
 
+def _selftest():
+    # REDESIGN tren chi so 15 phut tong hop 2007-2021: moc dung dau nam, purge = do dai cua so
+    t = pd.date_range("2007-01-01", "2021-12-31 23:45", freq="15min")
+    b = split_bounds(t, "REDESIGN")
+    assert [t[i] for i in b] == [pd.Timestamp(x) for x in ("2018-01-01", "2019-01-01", "2020-01-01")]
+    assert t[b[0] - 1] == pd.Timestamp("2017-12-31 23:45")
+    segs = split_idx(t, "REDESIGN")
+    for (lo, hi), s in zip(zip([0] + b, b + [len(t)]), segs):
+        assert s[0] - SEQ_LEN + 1 == lo and s[-1] + MAX_H == hi - 1          # khong cua so/nhan nao vuot moc
+    for a, c in zip(segs[:-1], segs[1:]):
+        assert (c[0] - SEQ_LEN + 1) - (a[-1] + MAX_H) == 1
+    # PILOT tren tung tram data_v2 == code phan so cu (n_tr, n_va, chi so 3 tap)
+    for site in SITES:
+        d = load_site(site)
+        N = len(d.time)
+        n_tr, n_va = int(N * 0.70), int(N * (0.70 + 0.15))
+        assert split_bounds(d.time) == [n_tr, n_va], site
+        for new, old in zip((d.idx_train, d.idx_val, d.idx_test),
+                            (_valid_idx(0, n_tr), _valid_idx(n_tr, n_va), _valid_idx(n_va, N))):
+            assert np.array_equal(new, old), site
+        ws = _read_site(site, DATA_DIR)[TARGET].to_numpy(np.float32)
+        assert d.scaler_y.lo[0] == ws[:n_tr].min() and d.scaler_y.hi[0] == ws[:n_tr].max(), site  # MinMax chi train
+        assert len(d.idx_locked) == 0
+    print("selftest OK: REDESIGN moc 2018/2019/2020, PILOT == phan so cu tren {} tram".format(len(SITES)))
+
+
 if __name__ == "__main__":
-    main()
+    _selftest() if "--selftest" in sys.argv else main()
