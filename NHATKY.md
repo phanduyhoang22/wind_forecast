@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-21 — director — M27: chốt cách chia dữ liệu
+- Quyết định (User, M27): train 2007–2017, val 2018, dev-test 2019, test khoá 2020–2021 (chấm 1 lần sau pre-registration) + B-lite (Mamba + persistence từng năm) làm kiểm tra phụ; 7 điều kiện trong STATUS.
+- Bằng chứng: qa (evidence SOLID cho pilot, cần chia theo ngày), worker (A ~65 T4-h E1, B ~400+ T4-h không khả thi).
+- Bước tiếp: Leader viết contract: refactor chia theo ngày, tải thử NREL 1 trạm-năm, tuning lại trên val 2018, ước tính giờ T4; cùng design_rationale, khảo sát cột đo, dossier.
+- Mở chat tiếp: /role leader
+
 ## 2026-12-21 — director — nội dung phương án B + file lý giải thiết kế
 - Quyết định (User): B = phần A (benchmark có kiểm soát, ablation chấm 1h, chẩn đoán phổ/ramp) + so cột đo VN (mô tả, 5 điều kiện) + quay về A nếu cột đo không dùng được; C để backlog cho `/meeting`.
 - Quyết định (User): tạo `docs/design_rationale.md`: mỗi hướng đi/câu hỏi nhỏ có câu trả lời + bằng chứng + trạng thái, dùng viết báo và bảo vệ; lý do chưa ghi thì đánh OPEN.
