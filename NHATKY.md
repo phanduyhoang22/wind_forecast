@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-21 23:30 — leader — T39/T40/T41: hồ sơ trạm, chia theo năm, dọn dữ liệu pilot
+- Làm được: T40 DONE (merge `388c25a`, hàm chia theo ngày PILOT/REDESIGN, qa PASS); T41 DONE (merge `6c89401`, dữ liệu pilot vào `pilot_8site/`, md5 khớp, 02_verify_raw đạt); kiểm Drive t26/runs.csv ghi trong STATUS.
+- T39: worker `056e757` (22 ứng viên, luật chọn chốt, chưa tải dữ liệu), qa vòng 1 NOT_VERIFIED vì hook qa chặn curl; chưa merge.
+- Cài thêm (worker T39): `tifffile`, `imagecodecs` (đọc GeoTIFF Global Wind Atlas).
+- Dở dang / bước tiếp: User chọn cách cho qa kiểm web T39 (A: web-fetch agent, đề xuất; B: sửa hook); sau đó qa vòng 2, merge T39, task tải gate 2016-2017 + script gate; design_rationale, cột đo, dossier tài liệu.
+- Mở chat tiếp: /role leader T39
+
 ## 2026-12-21 21:26 — director — handoff: giai đoạn, phương án B, chia dữ liệu (M27), khung bộ trạm (M28)
 - Làm được: chốt giai đoạn 2007–2021; phương án B + 5 điều kiện; quyết định tạo `docs/design_rationale.md`; họp M27 (chia dữ liệu) và M28 (bộ trạm); commit `c78271a`…`494e1f2`, đã push.
 - Quyết định (User): train 2007–2017 / val 2018 / dev-test 2019 / test khoá 2020–2021 + B-lite; bộ trạm 12 trạm, 4 vùng (bãi triều Mekong, ven biển miền Trung, cao nguyên, ngoài khơi), cổng chỉ dùng năm train; danh sách trạm chưa chốt.
