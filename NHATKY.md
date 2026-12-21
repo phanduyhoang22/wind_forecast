@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-21 14:27 — director — handoff: giữ SEA-WTK, kiểm năm sau 2021
+- Làm được: giải thích giai đoạn dữ liệu (nguồn có 2007–2021, máy có 2017–2021 + 2016; lý do chọn 2017–2021 chưa từng ghi); ghi quyết định giữ SEA-WTK (`75608eb`, đã push).
+- Quyết định (User): giữ NREL SEA-WTK v3; trước khi chốt giai đoạn, Leader kiểm API chỉ đọc xem có năm sau 2021.
+- Dở dang / bước tiếp: Leader kiểm API + kiểm Colab T26 + chuyển pilot; Director sau đó chốt giai đoạn (khuyên 2007–2021, test năm tròn 2020–2021) và phương án A/B/C.
+- Mở chat tiếp: /role leader
+
 ## 2026-12-21 — director — giữ nguồn SEA-WTK, kiểm năm sau 2021
 - Quyết định (User): giữ NREL SEA-WTK v3; tuổi dữ liệu (hết 2021) nêu là hạn chế, claim về skill tương đối giữa mô hình.
 - Bước tiếp: Leader kiểm API NREL chỉ đọc (không tải) xem có năm sau 2021; sau đó Director chốt giai đoạn (Director khuyên 2007–2021, test năm tròn 2020–2021) và phương án kiểm cột đo A/B/C.
