@@ -18,8 +18,8 @@ The study covers accuracy per site, CPU inference cost, cross-site transfer (lea
 
 - 31 input features (`--features all`), or a 19-feature wind-only subset (`--features wind`). Input window: 96 steps (24 h).
 - Split per site: chronological 70/15/15; no window crosses a boundary; MinMax scaling is fitted on train only. The test set is Apr–Dec 2021.
-- `data_v2/`: processed dataset (`.npz`). Provenance: `data_v2/PROVENANCE.md`.
-- `data_2016/`: out-of-period 2016 back-test set.
+- `pilot_8site/data_v2/`: processed dataset (`.npz`). Provenance: `pilot_8site/data_v2/PROVENANCE.md`.
+- `pilot_8site/data_2016/`: out-of-period 2016 back-test set. Raw NREL downloads go to `pilot_8site/data_raw*/` (git-ignored).
 - `pilot_8site/data/` (and the notebooks in `pilot_8site/model/`) belong to an earlier, rejected version. Do not use them.
 
 ## Install
@@ -49,7 +49,7 @@ Scripts with options accept `-h`. Scripts `07`, `09`, `16` and `18` resume: runs
 
 ### 1. Data (optional)
 
-The processed datasets are committed, so this step is only needed to rebuild them (it overwrites `data_v2/` and `data_2016/`). Set the environment variables `NREL_API_KEY` and `NREL_EMAIL` first.
+The processed datasets are committed, so this step is only needed to rebuild them (it overwrites `pilot_8site/data_v2/` and `pilot_8site/data_2016/`). Set the environment variables `NREL_API_KEY` and `NREL_EMAIL` first.
 
 ```
 py scripts/01_download_seawtk.py --sites A,B,C,D,E,F,G,H --years 2017-2021
@@ -57,9 +57,9 @@ py scripts/02_verify_raw.py          # gate: stop if it fails
 py scripts/03_build_dataset.py
 py scripts/05_pack_for_colab.py      # .csv -> .npz
 
-py scripts/01_download_seawtk.py --sites A,B,C,D,E,F,G,H --years 2016 --raw-dir data_raw_2016
-py scripts/03_build_dataset.py --raw-dir data_raw_2016 --out-dir data_2016
-py scripts/05_pack_for_colab.py data_2016
+py scripts/01_download_seawtk.py --sites A,B,C,D,E,F,G,H --years 2016 --raw-dir pilot_8site/data_raw_2016
+py scripts/03_build_dataset.py --raw-dir pilot_8site/data_raw_2016 --out-dir pilot_8site/data_2016
+py scripts/05_pack_for_colab.py pilot_8site/data_2016
 ```
 
 `04_data_pipeline.py` is the shared data contract (windows, split, scaling). Run it to print the splits and write the baselines:

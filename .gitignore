@@ -1,9 +1,10 @@
-data_raw/
+# du lieu tho NREL tai moi (thiet ke lai) o goc repo
+data_raw*/
 *.pt
 __pycache__/
 # data_v2: CSV 52 MB/tram -> chi commit ban .npz (cung noi dung, nho hon 5x)
-data_v2/*.csv
-!data_v2/_summary_table1.csv
+pilot_8site/data_v2/*.csv
+!pilot_8site/data_v2/_summary_table1.csv
 # ket qua dang chay / log cuc bo
 pilot_8site/results/*.log
 pilot_8site/results/runs_rf.csv
@@ -12,9 +13,10 @@ pilot_8site/results/runs_rf.csv
 
 # PDF bai bao co ban quyen -- chi doc tai may, khong day len repo public
 tailieu_rieng/
-data_2016/*.csv
-data_raw_2016/
-data_raw_gate/
+# du lieu pilot 8 tram (T41: chuyen vao pilot_8site/)
+pilot_8site/data_2016/*.csv
+!pilot_8site/data_2016/_summary_table1.csv
+pilot_8site/data_raw*/
 
 # kit Claude
 .claude/worktrees/

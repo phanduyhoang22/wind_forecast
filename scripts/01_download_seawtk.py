@@ -58,7 +58,7 @@ ATTRIBUTES = [
     "pressure_0m", "pressure_100m", "pressure_200m",
 ]
 
-RAW_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data_raw")
+RAW_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pilot_8site", "data_raw")
 
 
 def parse_years(spec):
@@ -131,7 +131,7 @@ def main():
     ap.add_argument("--email", default=os.environ.get("NREL_EMAIL", ""))
     ap.add_argument("--full-name", default=os.environ.get("NREL_NAME", ""))
     ap.add_argument("--affiliation", default=os.environ.get("NREL_AFFILIATION", ""))
-    ap.add_argument("--raw-dir", default=RAW_DIR, help="vd data_raw_2016 cho tap test lui thoi gian")
+    ap.add_argument("--raw-dir", default=RAW_DIR, help="vd pilot_8site/data_raw_2016 cho tap test lui thoi gian")
     ap.add_argument("--sleep", type=float, default=2.0, help="gian cach request (API cho 1/giay)")
     args = ap.parse_args()
 

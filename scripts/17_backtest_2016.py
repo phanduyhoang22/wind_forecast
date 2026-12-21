@@ -7,8 +7,8 @@ KHONG huan luyen lai: dung trong so E1 (pilot_8site/results/models/), scaler fit
 cung cau hinh tuned roi cham 2016.
 
 Chuan bi du lieu:
-    py scripts/01_download_seawtk.py --years 2016 --raw-dir data_raw_2016
-    py scripts/03_build_dataset.py --raw-dir data_raw_2016 --out-dir data_2016
+    py scripts/01_download_seawtk.py --years 2016 --raw-dir pilot_8site/data_raw_2016
+    py scripts/03_build_dataset.py --raw-dir pilot_8site/data_raw_2016 --out-dir pilot_8site/data_2016
 
 Chay:
     py scripts/17_backtest_2016.py --sites A,B,C,D --models Mamba,Transformer,LSTM,DLinear,RF --seeds 5
@@ -72,7 +72,7 @@ def main():
     ap.add_argument("--sites", default="A,B,C,D")
     ap.add_argument("--models", default="Mamba,Transformer,LSTM,DLinear,RF")
     ap.add_argument("--seeds", type=int, default=5)
-    ap.add_argument("--test-dir", default=os.path.join(ROOT, "data_2016"))
+    ap.add_argument("--test-dir", default=os.path.join(ROOT, "pilot_8site", "data_2016"))
     ap.add_argument("--out", default=os.path.join(RESULTS, "backtest_2016.csv"))
     ap.add_argument("--device", default=None)
     args = ap.parse_args()

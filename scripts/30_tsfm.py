@@ -57,7 +57,7 @@ bt = _load("bt", "17_backtest_2016.py")
 KS = [k for k, _ in dp.HORIZONS]
 OUT = {"2021": "tsfm_loso8.csv", "2016": "tsfm_2016.csv"}     # QA-T24-03: file mac dinh theo tap goc
 FIRST_2016 = 511                                              # = 512 - 1: goc dau tien co du context 512 trong 2016
-TEST_DIR = os.path.join(os.path.dirname(HERE), "data_2016")
+TEST_DIR = os.path.join(os.path.dirname(HERE), "pilot_8site", "data_2016")
 
 
 def ws_series(site, data_dir):
