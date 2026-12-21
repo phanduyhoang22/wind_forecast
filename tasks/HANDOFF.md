@@ -1,48 +1,54 @@
-# HANDOFF — 2026-12-21 14:27 — director — keep SEA-WTK, NREL year check before period decision
+# HANDOFF — 2026-12-21 15:08 — leader — T38 pilot archive done, NREL year check
 
 Overwritten by `/handoff`. The next chat gets this file at start (hook `session_start.py`). Facts only; write "none" instead of deleting a section.
 
 ## 1. Current task
-- task_id / state / path: no task id yet. (a) NREL API year check: decided 2026-12-21, not started (read-only, no download; Leader to decide light vs full loop). (b) Pilot archive move to `pilot_8site/`: decided 2026-12-18, not started (full loop). (c) Period choice and external mast check (A/B/C): open. T26 phase B: ON_HOLD (unchanged).
-- contract: `tasks/STATUS.md` "Approved decisions" lines 2026-12-18 (x3) and 2026-12-21 (SEA-WTK kept, API check).
-- branch / worktree / last commit: main, `75608eb` (pushed) + this handoff commit. No worktree open.
+- task_id / state / path (light | full): T38 DONE (full loop). No task open. T26 phase B: ON_HOLD (unchanged).
+- contract: `tasks/STATUS.md` section T38; decisions 2026-12-21 (User, Leader chat) scope widened; NREL year check line under the 2026-12-21 data-source decision.
+- branch / worktree / last commit: main, `7abf802` (pushed; before this handoff commit). Tag `pilot-8site` = `683e7e6` (pushed) = repo state before the move.
 
 ## 2. Verified (command -> real output)
-- `grep data_v2/PROVENANCE.md` -> line 18 `3 km / 15 phút, 2007–2021`; source endpoint `wtk-seasiawind-v3-download`, downloaded 2026-09-11.
-- `ls data_raw` -> per-site yearly files `Tram_*_2017_15min.csv` .. `_2021_15min.csv` (2017–2021 only); `data_2016/` holds 2016. 2007–2015 not downloaded.
-- `git commit` + `git push -q origin main` -> `75608eb docs: keep SEA-WTK source, API year check before period decision` (2 files, 6 insertions, push printed no error).
+- `py scripts/24_shift_check.py --full` (start of shift, before move) -> `tong: 64 PASS, 1 WARN, 1 FAIL, 3 NOT_VERIFIED` (WARN = 16 worktrees; FAIL = known false `shap_importance_{s1,s2}_Mamba_0.csv`).
+- same command on main after merge, uncommitted fixes present -> `tong: 62 PASS, 3 WARN, 1 FAIL, 3 NOT_VERIFIED` (WARN = git origin ahead 2, git dirty 3 files, 18 worktrees; same FAIL; same 3 NOT_VERIFIED). Not re-run after commit + push.
+- `grep -c "2026-12-18 (User, Director chat)" tasks/STATUS.md` -> `3` at start of shift (now 4: the T38 contract quotes it; qa confirmed decision lines 47-49 = 3).
+- NREL docs page https://developer.nlr.gov/docs/wind/wind-toolkit/wtk-seasiawind-v3-download/ (web-fetch, no API call) -> `names` options "2007, 2008, ... 2020, 2021", "for the years 2007 to 2021"; intervals 15, 30, 60.
+- Drive search `t26*.log` -> `t26.log` and `t26_q.log` modifiedTime `2026-12-17T17:27:13Z`; `t26_q.log` shows a unit started (ep 01-02) with no unit name.
+- `git diff -M100% --name-status pilot-8site 85d34ac` -> 345 R100 into `pilot_8site/`, 32 M (scripts, colab_resume.py, .gitignore, README, CLAUDE.md, HANDOFF). qa PASS (blob lists identical; runs.csv blob `838bc74a` equal).
+- `git merge --no-ff 85d34ac` -> `c8fbd56`; Leader move of leftover `results/` files -> `moved 32` (31 ignored/untracked results files + `paper_wind_prediction_ver2.md`).
+- `git push origin main` -> origin/main = `7abf802`.
 
 ## 3. NOT verified, risks, open findings
-- Whether NREL now offers SEA-WTK years after 2021: unknown (PROVENANCE reflects 2026-09-11).
-- NREL download cap and T4-hour estimate for 2007–2021 (~3x data): not checked.
-- Using 2007–2015 for training would supersede M20/T25 (2007–2015 as unseen test years) and the 2016 back-test role; must be stated in the period decision.
-- Current pilot test (Apr–Dec 2021) is a partial year (misses Jan–Mar NE monsoon); redesign should test on full years.
-- Carried over, unchanged: Colab T26 queue (commit `34fdaf9`) may still run C2 on the old set; reason for 2017–2021 never recorded; literature reports from 2026-12-18 exist only in that chat (dossier not rebuilt); energydata.info GIZ/ESMAP datasets unchecked (403); Mai/Tran 2026 retraction unconfirmed; coastal threshold vs Bac Lieu/Soc Trang; Section 2.2 "typical" wording false for A.
+- HANDOFF check 3: unit started in `t26_q.log` after 2026-12-18 00:00 local (00:27) is unnamed; could be C2 (`matchW8`). No writes since; runtime likely gone. Not confirmed.
+- HANDOFF check 6: Drive `results/runs.csv` size/md5 not re-read this shift.
+- Colab runner `notebooks/colab_resume.py` now writes locally to `/content/wind_forecast/pilot_8site/results` (Drive `results/` unchanged); not run on real Colab.
+- qa smoke run of `07_run_benchmark.py` never finished (NOT_VERIFIED); path resolution covered by shift check + selftests.
+- Carried over: reason for 2017-2021 not recorded; coastal threshold vs Bac Lieu/Soc Trang; Section 2.2 "typical" wording false for A; no T4-hour estimate; Mai/Tran 2026 retraction unconfirmed; energydata.info masts unchecked; literature dossier not saved.
 
 ## 4. Files and commits touched this chat
-- `75608eb`: `tasks/STATUS.md` (decision 2026-12-21), `NHATKY.md`.
-- this handoff commit: `NHATKY.md`, `tasks/HANDOFF.md`.
+- `683e7e6` STATUS: NREL year check, scope decision, T38 contract (tag `pilot-8site`).
+- `85d34ac` (worker) move into `pilot_8site/` + path fixes; `c8fbd56` merge.
+- `7abf802` CLAUDE.md §5/6/8/9 paths, `docs/data_justification_notes.md` §6, HANDOFF §5, STATUS T38 DONE, NHATKY.
+- this handoff commit: NHATKY.md, tasks/HANDOFF.md.
 
 ## 5. Environment traps
-- Open chats from a terminal at `D:\Project\wind_forecast`; python = `py` 3.12 (project override). In Git Bash, inline `python` hits the Windows Store stub: write scripts to the scratchpad and run `py <file>`.
-- NREL docs at `docs.nlr.gov`, API at `developer.nlr.gov` (`nrel.gov` hosts fail DNS for agents). Never write `NREL_API_KEY` / `NREL_EMAIL` values anywhere.
-- Pilot move breaks 19 scripts' default `results/` paths and `24_shift_check.py` unless fixed in the same task; Drive `results/` stays as is. No new notes under `docs/paper/` before the move.
-- Untracked, leave alone: `pilot_8site/paper_wind_prediction_ver2.md`, `pilot_8site/results/*.err` (moved 2026-12-21, T38).
+- Open chats from a terminal at `D:\Project\wind_forecast`; python = `py` 3.12.
+- All pilot outputs now under `pilot_8site/` (results, docs, model, data, old notebook); scripts default to `pilot_8site/results`. Historical paths in STATUS/RESULTS/MEETINGS/NHATKY stay as written (old `results/...` = now `pilot_8site/results/...`).
+- `git diff --stat` with a `-- pilot_8site` pathspec breaks rename pairing (shows additions); use full `-M100% --name-status`.
+- Untracked, leave alone: `pilot_8site/paper_wind_prediction_ver2.md`, `pilot_8site/results/*.err`.
+- Empty folder `.claude/worktrees/agent-a19304611400d0ae5` held by the old chat process; delete after it closes. ~16 old agent worktrees still registered (shift check WARN).
+- `nrel.gov` fails DNS for agents; NREL docs at `developer.nlr.gov` / `docs.nlr.gov`.
 
 ## 6. Waiting on the User
-- Period: 2007–2021 (Director: train 2007–2018, val 2019, test 2020–2021 full years) vs 2017–2021; decide after the API result.
-- External mast check: A (SEA-WTK only) / B (Director recommends: + GIZ/ESMAP feasibility, read-only) / C (B + Kelmarsh/Penmanshiel fallback).
+- Period: 2007-2021 (Director proposal: train 2007-2018, val 2019, test 2020-2021) or 2017-2021. No year after 2021 exists.
+- External mast check: option A / B (Director recommends) / C.
 
 ## 7. Next step
-- do: (a) Leader: read-only NREL API check of years offered by `wtk-seasiawind-v3-download` (one tiny metadata/attribute query or API docs, no bulk download), plus download-cap facts; report years and source. (b) Leader: check Colab T26 queue, stop before C2. (c) Leader: pilot archive move (full loop). (d) Director: with API result, get User decision on period and A/B/C; record in STATUS.
-- done when: available years recorded with evidence; period + A/B/C decided in STATUS; pilot moved with checks passing; dossiers QA PASS; redesign `/meeting`; pre-registration committed before any run.
+- do: Director: get the User's answer on period and A/B/C, record as STATUS decision lines; continue data review (split, sites, features). If B/C: Leader writes a read-only feasibility task for GIZ/ESMAP masts and the literature dossier task.
+- done when: period + data-source check decided in STATUS; dossiers QA PASS; redesign `/meeting`; pre-registration committed before any run.
 - mandatory checks (the next worker/qa must run each one and report its real output; not run -> `NOT_VERIFIED`):
-  1. NREL API check: the exact request (key redacted) and the response lines naming available years -> expected: list of years; no data file saved under `data_raw*/`; `git status` shows no new data files; no key/email in any file or log (`git grep -n -i "api_key=" ` empty of values).
-  2. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL except the known false `{s1,s2}` csv_paths line; read every WARN / NOT_VERIFIED (after the move: same result with new paths).
-  3. `grep -c "2026-12-18 (User, Director chat)" tasks/STATUS.md` -> expected: 3; `grep -c "2026-12-21 (User, Director chat)" tasks/STATUS.md` -> expected: 1.
-  4. Colab / Drive `results/t26.log`, `results/t26_q.log` modifiedTime and last line -> expected: no C2 (`matchW8`) unit started after 2026-12-18 00:00 local; if one runs, stop the queue and record it.
-  5. `git diff --stat 5187895 HEAD -- docs/preregistration_m24.md` -> expected: empty before the move; after the move `git diff -M --stat 5187895 HEAD -- docs/preregistration_m24.md pilot_8site/docs/preregistration_m24.md` shows only a rename to `pilot_8site/`.
-  6. `git tag -l pilot-8site` -> expected after the move: 1 tag on the commit before the move; `git diff -M100% --stat pilot-8site HEAD -- pilot_8site/results/` shows no content modification of any result CSV.
-  7. Drive `results/runs.csv` -> expected: 85118 B, md5 6dfb3cbf6fa728732c026c8bedb2b2a9, 600 rows.
-  8. Any new-data work: no model training or scoring before the pre-registration commit (check `git log` and Colab logs).
-  9. Any literature dossier: every DOI resolved by qa; retracted papers (check Mai/Tran 2026) excluded; evidence level per entry.
+  1. `py scripts/24_shift_check.py --full` -> expected: 64 PASS level on clean pushed main; 0 FAIL except the known false `shap_importance_{s1,s2}` csv_paths line; read every WARN / NOT_VERIFIED.
+  2. `git rev-parse pilot-8site` -> `683e7e6...`; `git diff -M100% --name-status pilot-8site HEAD | grep pilot_8site/ | grep -v "^R100"` -> empty (pilot content unchanged).
+  3. Drive `results/t26.log`, `results/t26_q.log` -> modifiedTime still `2026-12-17T17:27Z` (no new GPU work on the old site set); name the unit in `t26_q.log` if needed and record it in STATUS.
+  4. Drive `results/runs.csv` -> 85118 B, md5 6dfb3cbf6fa728732c026c8bedb2b2a9, 600 rows.
+  5. Any candidate-site or new-data work: no model training or scoring before the pre-registration commit (check `git log` and Colab logs).
+  6. Any literature dossier: every DOI resolved by qa; retracted papers (check Mai/Tran 2026) excluded; evidence level per entry.

@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-21 15:08 — leader — handoff: pilot đã gom vào `pilot_8site/`
+- Làm được: T38 DONE (tag `pilot-8site` `683e7e6`, merge `c8fbd56`, push `7abf802`; qa PASS, shift check sau merge 62 PASS / 1 FAIL cũ đã biết); kiểm năm NREL: chỉ 2007–2021.
+- Quyết định (User): gom rộng hơn; xoá worktree qa (đã gỡ khỏi git, còn thư mục rỗng bị chat này giữ).
+- Dở dang / bước tiếp: Director chốt giai đoạn + A/B/C; Drive check t26_q.log và runs.csv chưa làm.
+- Mở chat tiếp: /role director
+
 ## 2026-12-21 — leader — T38: gom pilot 8 trạm vào `pilot_8site/`
 - Làm được: kiểm năm NREL (trang tài liệu API, không gọi API): chỉ 2007–2021. T38 xong: tag `pilot-8site` (`683e7e6`), worker `85d34ac`, qa PASS, merge `c8fbd56`; chuyển thêm 31 file log/.err + `paper_wind_prediction_ver2.md`; sửa đường dẫn cũ trong CLAUDE.md, `docs/data_justification_notes.md`, HANDOFF §5.
 - Quyết định (User): gom rộng hơn (thêm `model/`, `data/`, notebook cũ, nhật ký/kế hoạch/tổng quan cũ).
