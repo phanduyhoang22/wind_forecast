@@ -10,11 +10,11 @@ Goc du bao = dung idx_test cua 04 -> cung nhan voi persistence / LOSO. Context d
 dau tap test (chi qua khu, khong bao gio tuong lai). Du bao diem = trung vi (quantile 0.5);
 horizon 4/12/24 buoc lay tu MOT lan goi nhieu buoc. Khong tinh chinh, khong fine-tune, khong dung nhan val/test.
 
-    py scripts/30_tsfm.py                                       (Colab T4, 8 tram -> results/tsfm_loso8.csv)
+    py scripts/30_tsfm.py                                       (Colab T4, 8 tram -> pilot_8site/results/tsfm_loso8.csv)
     py scripts/30_tsfm.py --models chronos-t5-base              (T32, Colab T4, cung goc/context)
     py scripts/30_tsfm.py --selftest
     py scripts/30_tsfm.py --sites A --max-origins 300 --out <scratch>/t.csv   (chay thu CPU)
-    py scripts/30_tsfm.py --origins 2016                        (T30, Colab T4 -> results/tsfm_2016.csv)
+    py scripts/30_tsfm.py --origins 2016                        (T30, Colab T4 -> pilot_8site/results/tsfm_2016.csv)
 
 T30 (M22, QA-T24-03/04): --origins 2021 (mac dinh, nhu T24) | 2016 = ca nam 2016 cua 17_backtest_2016.py,
 goc tu chi so 511 (context 512 nam gon trong 2016), cung goc cho c512, c96 va Mamba-W (27_loso_scaler.py).
@@ -31,7 +31,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 MODELS = {"chronos-bolt-base": "amazon/chronos-bolt-base",
           "chronos-t5-base": "amazon/chronos-t5-base"}
 # T32 (M23): T5 ghim revision HF (api/models/amazon/chronos-t5-base, sha tra cuu 2026-11-30);
@@ -130,7 +130,7 @@ def chronos_predictor(name, device):
 
 def run(args):
     if args.max_origins and os.path.abspath(args.out).startswith(os.path.abspath(RESULTS) + os.sep):
-        sys.exit("chay thu (--max-origins) khong duoc ghi vao results/")
+        sys.exit("chay thu (--max-origins) khong duoc ghi vao pilot_8site/results/")
     import torch
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     print("device:", device, flush=True)
@@ -251,7 +251,7 @@ def _args(argv=None):
     ap.add_argument("--data-dir", default=dp.DATA_DIR)
     ap.add_argument("--origins", default="2021", choices=sorted(OUT), help="T30: tap goc (mac dinh 2021 nhu T24)")
     ap.add_argument("--test-dir", default=TEST_DIR, help="du lieu 2016 (chi dung voi --origins 2016)")
-    ap.add_argument("--out", default=None, help="mac dinh results/" + " | ".join(OUT.values()))
+    ap.add_argument("--out", default=None, help="mac dinh pilot_8site/results/" + " | ".join(OUT.values()))
     ap.add_argument("--max-origins", type=int, default=0, help="chay thu: chi N goc test dau tien")
     args = ap.parse_args(argv)
     args.out = args.out or os.path.join(RESULTS, OUT[args.origins])

@@ -2,7 +2,7 @@
 Tap test lui thoi gian 2016 (hop #5): bu cho tap test chinh thieu thang 1-3.
 
 2016 nam ngoai hoan toan train/val (2017-2021) va khong dung cho tuning. Mo hinh
-KHONG huan luyen lai: dung trong so E1 (results/models/), scaler fit tren train
+KHONG huan luyen lai: dung trong so E1 (pilot_8site/results/models/), scaler fit tren train
 2017-2020 cua chinh tram (giong 04). RF khong luu -> huan luyen lai tren train
 cung cau hinh tuned roi cham 2016.
 
@@ -24,7 +24,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RESULTS = os.path.join(ROOT, "results")
+RESULTS = os.path.join(ROOT, "pilot_8site", "results")
 SEASON = {1: "DB", 2: "DB", 3: "DB", 4: "chuyen mua", 5: "TN", 6: "TN", 7: "TN", 8: "TN", 9: "TN",
           10: "chuyen mua", 11: "dau DB", 12: "dau DB"}
 

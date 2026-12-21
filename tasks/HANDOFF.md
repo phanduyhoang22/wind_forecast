@@ -41,7 +41,7 @@ Overwritten by `/handoff`. The next chat gets this file at start (hook `session_
   2. `py scripts/24_shift_check.py --full` -> expected: 0 FAIL except the known false `{s1,s2}` csv_paths line; read every WARN / NOT_VERIFIED (after the move: same result with new paths).
   3. `grep -c "2026-12-18 (User, Director chat)" tasks/STATUS.md` -> expected: 3; `grep -c "2026-12-21 (User, Director chat)" tasks/STATUS.md` -> expected: 1.
   4. Colab / Drive `results/t26.log`, `results/t26_q.log` modifiedTime and last line -> expected: no C2 (`matchW8`) unit started after 2026-12-18 00:00 local; if one runs, stop the queue and record it.
-  5. `git diff --stat 5187895 HEAD -- docs/preregistration_m24.md` -> expected: empty before the move; after the move `git diff -M --stat 5187895 HEAD` shows only a rename to `pilot_8site/`.
+  5. `git diff --stat 5187895 HEAD -- docs/preregistration_m24.md` -> expected: empty before the move; after the move `git diff -M --stat 5187895 HEAD -- docs/preregistration_m24.md pilot_8site/docs/preregistration_m24.md` shows only a rename to `pilot_8site/`.
   6. `git tag -l pilot-8site` -> expected after the move: 1 tag on the commit before the move; `git diff -M100% --stat pilot-8site HEAD -- pilot_8site/results/` shows no content modification of any result CSV.
   7. Drive `results/runs.csv` -> expected: 85118 B, md5 6dfb3cbf6fa728732c026c8bedb2b2a9, 600 rows.
   8. Any new-data work: no model training or scoring before the pre-registration commit (check `git log` and Colab logs).

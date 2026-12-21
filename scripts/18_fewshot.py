@@ -3,7 +3,7 @@ E9 few-shot (hop #3, #5): tram moi can bao nhieu du lieu tai cho de vuot persist
 
 Voi moi tram dich t:
   - "finetune": khoi tao tu mo hinh LOSO chi-toc-do-gio (hoc o 3 tram kia,
-    results/models_loso/losoW_<t>_<model>_<seed>.pt), fine-tune lr 1e-4
+    pilot_8site/results/models_loso/losoW_<t>_<model>_<seed>.pt), fine-tune lr 1e-4
   - "scratch" : hoc tu dau, cung kien truc + cung du lieu (baseline bat buoc)
 Du lieu dich: k tuan (k = 1, 2, 4) lay tu PHAN TRAIN cua t, o 2 cua so mua:
   "DB" ket thuc 2020-03-31 (gio mua Dong Bac), "TN" ket thuc 2020-07-01 (Tay Nam).
@@ -15,8 +15,8 @@ Scaler cua t fit tren toan bo train cua t -> gia dinh co thong ke khi hau lich s
 
 Hop #7: scratch cu (30 epoch, patience 5) chua hoi tu (RMSE 1h ~2.7). Chay lai voi ngan sach
 buoc co dinh + baseline RF hoc tren dung k tuan:
-    py scripts/18_fewshot.py --modes scratch --scratch-steps 2000 --out results/fewshot_scratch2.csv
-    py scripts/18_fewshot.py --modes rf --out results/fewshot_rf.csv          (CPU)
+    py scripts/18_fewshot.py --modes scratch --scratch-steps 2000 --out pilot_8site/results/fewshot_scratch2.csv
+    py scripts/18_fewshot.py --modes rf --out pilot_8site/results/fewshot_rf.csv          (CPU)
 """
 
 import argparse
@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 WINDOWS = {"DB": "2020-03-31 23:45", "TN": "2020-06-30 23:45"}
 STEPS_PER_WEEK = 7 * 96
 

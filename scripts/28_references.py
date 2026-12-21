@@ -8,7 +8,7 @@ E1   : theo tram; N chon tren val cua chinh tram, mu / a_h tu train cua tram.
 LOSO : 8 fold; N chon tren val GOP cua 7 tram nguon, mu / a_h tu train gop cua tram nguon.
        Tram dich chi dung tap test de cham (khong mot so nao cua tram dich vao viec chon).
 
-Rat nhanh (vai giay/tram) nen moi lan chay tinh lai toan bo va ghi de results/references.csv.
+Rat nhanh (vai giay/tram) nen moi lan chay tinh lai toan bo va ghi de pilot_8site/results/references.csv.
 
     py scripts/28_references.py
     py scripts/28_references.py --selftest
@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 NS = [1, 2, 4, 8, 16, 32, 48, 96]            # tang dan: hoa -> giu N nho hon
 
 
@@ -142,7 +142,7 @@ def _selftest():
         y2 = y_raw.copy()
         y2[fake.idx_val] += 50
         assert blend_params([(SimpleNamespace(**{**vars(fake), "y_raw": y2}), x)], j) == (a, mu)
-    # 3) du lieu that: split purged; P1 N=1 tai lai persistence cua results/baselines.csv (< 1e-6 m/s)
+    # 3) du lieu that: split purged; P1 N=1 tai lai persistence cua pilot_8site/results/baselines.csv (< 1e-6 m/s)
     base = pd.read_csv(os.path.join(RESULTS, "baselines.csv"))
     pers = base[base.model == "persistence"].set_index(["site", "horizon"]).RMSE
     worst = 0.0

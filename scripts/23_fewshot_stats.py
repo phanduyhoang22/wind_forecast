@@ -2,11 +2,11 @@
 Thong ke few-shot T12 (hop M14, dieu kien 1-4; chot truoc khi doc diem test).
 
 Doc fewshot8_cc.csv, fewshot8_ft_free.csv, fewshot8_cpu_cc.csv, fewshot8_cpu_free.csv,
-loso8_wind.csv, baselines.csv trong results/ va ghi:
-    results/fewshot8_stats.csv      Wilcoxon chinh xac hai phia, n = 8 tram, Holm tren 3 horizon cho tung phep so
-    results/fewshot8_per_site.csv   skill tung tram so voi persistence: seed trung vi (median) va tung seed;
+loso8_wind.csv, baselines.csv trong pilot_8site/results/ va ghi:
+    pilot_8site/results/fewshot8_stats.csv      Wilcoxon chinh xac hai phia, n = 8 tram, Holm tren 3 horizon cho tung phep so
+    pilot_8site/results/fewshot8_per_site.csv   skill tung tram so voi persistence: seed trung vi (median) va tung seed;
                                     weeks = all la trung binh 6 o, weeks = 1/2/4 chi de mo ta
-    results/fewshot8_cells.csv      tung o cua so x tuan (chi mo ta, khong kiem dinh)
+    pilot_8site/results/fewshot8_cells.csv      tung o cua so x tuan (chi mo ta, khong kiem dinh)
 
 skill o = 1 - RMSE_model / RMSE_ref (RMSE trung vi qua seed), roi trung binh 6 o moi tram.
 d_rmse (phu) = RMSE_ref - RMSE_model (m/s), cung trung binh 6 o. > 0 nghia la model tot hon.
@@ -14,7 +14,7 @@ best_test: doi chung co RMSE test thap nhat moi tram/o/horizon (oracle, bat loi 
 best_val:  doi chung co val_best (trung vi seed) thap nhat moi tram/o, chung cho 3 horizon.
 
 --inner-val (hop M15): finetune free va scratch const lay tu fewshot8_iv_*.csv, bo best_val va
-finetune_cc; ghi results/fewshot8_iv_{stats,per_site,cells}.csv.
+finetune_cc; ghi pilot_8site/results/fewshot8_iv_{stats,per_site,cells}.csv.
 
     py scripts/23_fewshot_stats.py [--inner-val]
     py scripts/23_fewshot_stats.py --selftest

@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 SEASON = {4: "chuyen mua", 5: "TN", 6: "TN", 7: "TN", 8: "TN", 9: "TN", 10: "chuyen mua",
           11: "dau DB", 12: "dau DB", 1: "DB", 2: "DB", 3: "DB"}
 

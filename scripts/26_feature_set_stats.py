@@ -1,9 +1,9 @@
 """
 Thong ke bo dac trung W (19 dac trung gio) vs 31 dac trung cho Mamba (RESULTS R22, R23; bai bao muc 2.6).
 
-Doc results/runs.csv (Mamba 31, bo qua model khac), runs_wind.csv (Mamba W),
+Doc pilot_8site/results/runs.csv (Mamba 31, bo qua model khac), runs_wind.csv (Mamba W),
 cross_eval_nn.csv (Mamba 31), cross_eval_wind.csv (Mamba W), baselines.csv (persistence)
-va ghi results/feature_set_stats.csv.
+va ghi pilot_8site/results/feature_set_stats.csv.
 
 Bien the dung (co dinh truoc, khong chinh de khop so):
 - skill = 1 - RMSE_model / RMSE_persistence cua tram dich; persistence lay tu baselines.csv.
@@ -32,7 +32,7 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 SITES = list("ABCDEFGH")
 HORIZONS = ["1h", "3h", "6h"]
 

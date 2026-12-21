@@ -20,7 +20,7 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data_v2")
-RESULTS_DIR = os.path.join(ROOT, "results")
+RESULTS_DIR = os.path.join(ROOT, "pilot_8site", "results")
 
 # --- Hop dong: moi con so duoi day ap dung cho CA BON model ---
 SEQ_LEN = 96                       # 96 buoc x 15 phut = 24 gio nhin lai

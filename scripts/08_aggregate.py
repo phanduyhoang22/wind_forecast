@@ -1,16 +1,16 @@
 """
 Tong hop ket qua benchmark -> bang cho bai bao.
 
-Doc results/runs*.csv (+ baselines.csv, preds/) va ghi:
-    results/summary_by_site.csv   mean +- std theo model x tram x horizon, kem skill score
-    results/summary_overall.csv   trung binh 4 tram (Table 4)
-    results/summary_cost.csv      tham so, thoi gian train, latency (Table 6)
-    results/dm_tests.csv          Diebold-Mariano: Mamba vs tung model, theo tram x horizon
+Doc pilot_8site/results/runs*.csv (+ baselines.csv, preds/) va ghi:
+    pilot_8site/results/summary_by_site.csv   mean +- std theo model x tram x horizon, kem skill score
+    pilot_8site/results/summary_overall.csv   trung binh 4 tram (Table 4)
+    pilot_8site/results/summary_cost.csv      tham so, thoi gian train, latency (Table 6)
+    pilot_8site/results/dm_tests.csv          Diebold-Mariano: Mamba vs tung model, theo tram x horizon
 
 Skill score = 1 - RMSE_model / RMSE_persistence. SS > 0 nghia la vuot persistence.
 
     py scripts/08_aggregate.py                      # runs.csv + runs_rf.csv
-    py scripts/08_aggregate.py --runs results/pilot.csv results/runs_rf.csv
+    py scripts/08_aggregate.py --runs pilot_8site/results/pilot.csv pilot_8site/results/runs_rf.csv
     py scripts/08_aggregate.py --selftest
 """
 
@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 REF = "Mamba"
 
 
@@ -233,7 +233,7 @@ def main():
         print(dm.pivot_table(index=["site", "horizon"], columns="vs", values="dm_stat")
               .to_string(float_format=lambda x: "%.2f" % x))
     else:
-        print("\n(Chua co du doan trong results/preds -> bo qua DM)")
+        print("\n(Chua co du doan trong pilot_8site/results/preds -> bo qua DM)")
 
 
 if __name__ == "__main__":

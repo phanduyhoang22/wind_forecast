@@ -8,7 +8,7 @@ Luoi CO DINH TRUOC, 1 seed, chi cham tren VAL (khong nhin test):
 Tram tune: A (dat lien) va D (ngoai khoi) -- hai dau cua dai che do gio.
 Chon cau hinh co val MSE (thang da chuan hoa) trung binh 2 tram nho nhat, ap chung cho ca 4 tram.
 
-Ghi: results/tune.csv (moi lan thu), results/tuned.json (cau hinh chot, 07 doc file nay).
+Ghi: pilot_8site/results/tune.csv (moi lan thu), pilot_8site/results/tuned.json (cau hinh chot, 07 doc file nay).
 
     py scripts/12_tune.py --models RF                                   # CPU
     py scripts/12_tune.py --models LSTM,Transformer,Mamba,PatchTST,DLinear   # GPU
@@ -24,7 +24,7 @@ import time
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 
 
 def _load(mod, path):

@@ -25,7 +25,7 @@ import torch
 import torch.nn.functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 NN = ("Mamba", "Transformer", "LSTM", "PatchTST", "DLinear")
 
 

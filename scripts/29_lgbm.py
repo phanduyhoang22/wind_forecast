@@ -15,10 +15,10 @@ Quy trinh (thiet ke dang ky truoc, STATUS.md T23):
 
     py scripts/29_lgbm.py --selftest
     py scripts/29_lgbm.py --time-pilot                                  # 1 lan fit, tram A, 1h
-    py scripts/29_lgbm.py --setting e1 --lag-step 4                     # -> results/lgbm_e1.csv
-    py scripts/29_lgbm.py --setting loso --lag-step 4                   # -> results/lgbm_loso8.csv
-    py scripts/29_lgbm.py --stats                                       # -> results/references_stats.csv
-    py scripts/29_lgbm.py --f1                                          # -> results/f1_stats.csv (prereg M24 F1)
+    py scripts/29_lgbm.py --setting e1 --lag-step 4                     # -> pilot_8site/results/lgbm_e1.csv
+    py scripts/29_lgbm.py --setting loso --lag-step 4                   # -> pilot_8site/results/lgbm_loso8.csv
+    py scripts/29_lgbm.py --stats                                       # -> pilot_8site/results/references_stats.csv
+    py scripts/29_lgbm.py --f1                                          # -> pilot_8site/results/f1_stats.csv (prereg M24 F1)
     # CPU mode (chay thu, chi ra thu muc nhap):
     py scripts/29_lgbm.py --setting e1 --sites A --seeds 1 --lag-step 4 --max-rows 500 --n-estimators 50 --out <scratch>/e1.csv
 """
@@ -33,7 +33,7 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 
 
 def _load(mod, path):
@@ -159,7 +159,7 @@ class Units:
 def run(args):
     out = args.out or os.path.join(RESULTS, "lgbm_e1.csv" if args.setting == "e1" else "lgbm_loso8.csv")
     if args.max_rows and os.path.abspath(os.path.dirname(out)) == os.path.abspath(RESULTS):
-        raise SystemExit("--max-rows chi de chay thu: dung --out ngoai results/")
+        raise SystemExit("--max-rows chi de chay thu: dung --out ngoai pilot_8site/results/")
     sites = [s.strip().upper() for s in args.sites.split(",")]
     units = [s.strip().upper() for s in args.folds.split(",")] if args.folds else sites
     seeds = args.seeds or SEEDS[args.setting]
@@ -491,7 +491,7 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--time-pilot", action="store_true")
     ap.add_argument("--stats", action="store_true")
-    ap.add_argument("--f1", action="store_true", help="F1 prereg M24 -> results/f1_stats.csv")
+    ap.add_argument("--f1", action="store_true", help="F1 prereg M24 -> pilot_8site/results/f1_stats.csv")
     ap.add_argument("--setting", choices=["e1", "loso"])
     ap.add_argument("--lag-step", type=int, choices=[1, 4], help="bat buoc khi chay: 1 day du, 4 du phong")
     ap.add_argument("--sites", default=",".join(dp.SITES))

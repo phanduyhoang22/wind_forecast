@@ -31,4 +31,4 @@ if __name__ == "__main__":
     rows = [dict(site=s, on_land=bool(coast_km(*c)[0]), coast_km=coast_km(*c)[1]) for s, c in CELLS.items()]
     df = pd.DataFrame(rows)
     print(df.round(1).to_string(index=False))
-    df.to_csv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "coast_distance.csv"), index=False)
+    df.to_csv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pilot_8site", "results", "coast_distance.csv"), index=False)

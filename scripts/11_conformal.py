@@ -11,7 +11,7 @@ va PICP theo 3 khoang toc do gio (thap/trung/cao) de thay do phu co deu khong.
 Luu y phuong phap: chuoi thoi gian khong trao doi duoc (exchangeable), nen do phu
 danh nghia khong duoc dam bao -- day chinh la dieu bang PICP kiem tra.
 
-Can results/preds/<tram>_<model>_<seed>.npz va results/models/<...>_val.npz tu 07.
+Can pilot_8site/results/preds/<tram>_<model>_<seed>.npz va pilot_8site/results/models/<...>_val.npz tu 07.
 
     py scripts/11_conformal.py --models Mamba,LSTM,Transformer,PatchTST,DLinear
     py scripts/11_conformal.py --selftest
@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 
 
 def _load(mod, path):

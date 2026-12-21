@@ -1,7 +1,7 @@
 """
 Ma tran cham cheo giua cac tram (hop #5): tach "cung che do" voi "khac che do".
 
-Mo hinh hoc tai tram nguon s (trong so E1 o results/models/<s>_<model>_<seed>.pt)
+Mo hinh hoc tai tram nguon s (trong so E1 o pilot_8site/results/models/<s>_<model>_<seed>.pt)
 du bao tren tap test cua tram dich t. Dau vao cua t chuan hoa bang scaler train
 cua chinh t (thong ke khi hau khong nhan -- giong LOSO), du doan doi ve m/s bang
 scaler_y cua t. Duong cheo (s == t) = ket qua E1.
@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 
 
 def _load(mod, path):
@@ -54,7 +54,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(RESULTS, "cross_eval.csv"))
     ap.add_argument("--device", default=None)
     ap.add_argument("--features", default="all", choices=["all", "wind", "relative"],
-                    help="doc trong so tu results/models_<features>/ (07 --features)")
+                    help="doc trong so tu pilot_8site/results/models_<features>/ (07 --features)")
     args = ap.parse_args()
 
     import torch
