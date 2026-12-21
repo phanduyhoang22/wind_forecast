@@ -1,5 +1,10 @@
 # NHATKY
 
+## 2026-12-21 23:45 — director — T39: cách qa kiểm nguồn web
+- Quyết định (User): phương án A — qa dùng agent `web-fetch` (chỉ đọc) để kiểm nguồn web của T39; không sửa hook `qa_readonly.py`.
+- Bước tiếp: Leader gửi worker T39 vòng 2 (QA-T39-02..04), qa vòng 2 kèm kiểm web, merge khi PASS.
+- Mở chat tiếp: /role leader T39
+
 ## 2026-12-21 23:31 — leader — handoff: T39 hồ sơ trạm, T40 chia theo năm, T41 dọn dữ liệu pilot
 - Làm được: T40 DONE (merge `388c25a`, hàm chia theo ngày PILOT/REDESIGN, qa PASS); T41 DONE (merge `6c89401`, dữ liệu pilot vào `pilot_8site/`, md5 khớp, `02_verify_raw` đạt); kiểm Drive t26/runs.csv ghi trong STATUS.
 - T39: worker `056e757` (22 ứng viên, 20 dùng, 2 loại; luật chọn chốt; chưa tải dữ liệu); qa vòng 1 NOT_VERIFIED vì hook qa chặn curl; chưa merge.
