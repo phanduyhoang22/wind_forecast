@@ -42,7 +42,7 @@ class Backtest:
     def __init__(self, dp, site, test_dir):
         ref = dp.load_site(site)                                 # scaler_y + danh sach dac trung
         df_tr = dp._read_site(site, dp.DATA_DIR)
-        n_tr = int(len(df_tr) * dp.SPLIT[0])
+        n_tr = dp.split_bounds(df_tr.index)[0]
         sx = dp.MinMax().fit(df_tr[ref.features].to_numpy(np.float32)[:n_tr])
         df = dp._read_site(site, test_dir)[ref.features]
         assert df.index.max() < df_tr.index.min(), "tap 2016 chong len giai doan train"

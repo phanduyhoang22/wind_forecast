@@ -370,7 +370,8 @@ def _selftest():
     n, F = 3000, 12
     rng = np.random.default_rng(1)
     X = rng.random((n, F)).astype(np.float32)
-    n_tr, n_va = int(n * 0.7), int(n * 0.85)
+    tz = pd.date_range("2021-01-01", periods=n, freq="15min")
+    n_tr, n_va = dp.split_bounds(tz, (tz[2100], tz[2550]))             # = 70% / 85% cua 3000 hang nhu truoc
     ys = 0.6 * X[:, 0] + 0.4 * X[:, 1]
     sy = dp.MinMax().fit(np.array([[2.0], [12.0]]))                    # 0..1 -> 2..12 m/s
     y_raw = np.repeat(sy.inverse(ys.reshape(-1, 1)), len(labs), axis=1).astype(np.float32)
