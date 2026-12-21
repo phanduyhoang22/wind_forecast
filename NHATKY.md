@@ -1,5 +1,10 @@
 # NHATKY
 
+## 2026-12-21 — director — giữ nguồn SEA-WTK, kiểm năm sau 2021
+- Quyết định (User): giữ NREL SEA-WTK v3; tuổi dữ liệu (hết 2021) nêu là hạn chế, claim về skill tương đối giữa mô hình.
+- Bước tiếp: Leader kiểm API NREL chỉ đọc (không tải) xem có năm sau 2021; sau đó Director chốt giai đoạn (Director khuyên 2007–2021, test năm tròn 2020–2021) và phương án kiểm cột đo A/B/C.
+- Mở chat tiếp: /role leader
+
 ## 2026-12-18 00:46 — director — handoff: lưu pilot, khảo sát tài liệu nguồn dữ liệu
 - Làm được: quyết định lưu pilot vào `pilot_8site/` (`efdec99`) và giữ lõi Mamba + SHAP (`b16aafb`), đã push; 3 agent tra cứu (dữ liệu đo VN, dữ liệu mô hình hoá VN, tiền lệ quốc tế), tóm tắt ở `tasks/HANDOFF.md` mục 2.
 - Kết quả chính: SEA-WTK chỉ được kiểm chứng ở Bangladesh; 15 phút do GAN sinh; dùng dữ liệu mô hình hoá là chuẩn chung ở VN và có tiền lệ (IEEE TSTE 2020) nếu claim tương đối + nêu hạn chế; có thể có cột đo công khai GIZ (10 điểm, 2012–14) và ESMAP trên energydata.info.
