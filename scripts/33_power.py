@@ -1,13 +1,13 @@
 """
 T26 (P, mo ta): doi sai so du bao toc do gio sang cong suat tuabin tham chieu IEA-3.4MW-130 (IEA Wind Task 37).
 
-Duong cong: docs/t26_power_curve.csv (nguon, ngay doc: docs/t26_power_curve.md). Ap thang len toc do 100 m
+Duong cong: pilot_8site/docs/t26_power_curve.csv (nguon, ngay doc: pilot_8site/docs/t26_power_curve.md). Ap thang len toc do 100 m
 (hub tuabin 110 m, KHONG hieu chinh do cao / mat do khong khi -- cong bo), noi suy tuyen tinh,
 0 duoi cut-in va tren cut-out, cat tai cong suat dinh muc (nhieu so cua bang CCBlade > 3370 kW).
 Chi dung du doan da luu, khong fit lai:
   persistence           y_hat(t+h) = v(t) (nhu 04.persistence)
-  E1 Mamba, Transformer  results/preds/<site>_<model>_<seed>.npz (31 dac trung, seed 0-4)
-  LOSO Mamba-W           suy luan tu results/models_loso/losoW8_<site>_Mamba_<seed>.pt qua 27_loso_scaler.py,
+  E1 Mamba, Transformer  pilot_8site/results/preds/<site>_<model>_<seed>.npz (31 dac trung, seed 0-4)
+  LOSO Mamba-W           suy luan tu pilot_8site/results/models_loso/losoW8_<site>_Mamba_<seed>.pt qua 27_loso_scaler.py,
                          S1 (chinh) va S0 (phu); khong train
   LightGBM               khong co du doan luu (D7) -> khong co dong
 Chi so: RMSE / MAE cong suat (% cong suat dinh muc) theo (site, horizon, model, seed); skill so voi persistence
@@ -15,7 +15,7 @@ Chi so: RMSE / MAE cong suat (% cong suat dinh muc) theo (site, horizon, model, 
 
     py scripts/33_power.py --selftest
     py scripts/33_power.py --sites A --max-batches 2 --random-init --out <scratch>/p.csv   (CPU 1 tram, chay thu)
-    py scripts/33_power.py                                                                 (Colab T4 -> results/t26_power.csv)
+    py scripts/33_power.py                                                                 (Colab T4 -> pilot_8site/results/t26_power.csv)
 """
 
 import argparse
@@ -29,11 +29,11 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RESULTS = os.path.join(ROOT, "results")
-CURVE = os.path.join(ROOT, "docs", "t26_power_curve.csv")
+RESULTS = os.path.join(ROOT, "pilot_8site", "results")
+CURVE = os.path.join(ROOT, "pilot_8site", "docs", "t26_power_curve.csv")
 RATED_KW, CUT_IN, CUT_OUT = 3370.0, 3.0, 25.0   # IEA-3.4-130-RWT.yaml: rated_power, cut_in/out_wind_speed
 E1_SEEDS, LOSO_SEEDS = 5, 3
-TOL = 1e-4                                      # LOSO S0/S1 phai tai lap R37 (results/loso8_scaler.csv)
+TOL = 1e-4                                      # LOSO S0/S1 phai tai lap R37 (pilot_8site/results/loso8_scaler.csv)
 
 
 def _load(mod, path):
@@ -101,7 +101,7 @@ def add_skill(tab):
 def run(args):
     if (args.max_batches or args.random_init) and \
             os.path.abspath(args.out).startswith(os.path.abspath(RESULTS) + os.sep):
-        sys.exit("chay thu (--max-batches/--random-init) khong duoc ghi vao results/")
+        sys.exit("chay thu (--max-batches/--random-init) khong duoc ghi vao pilot_8site/results/")
     if os.path.exists(args.out):
         sys.exit("DUNG: {} da co, khong ghi de".format(args.out))
     import torch
@@ -167,7 +167,7 @@ def _selftest():
     np.seterr(divide="ignore", invalid="ignore")    # R2 cua y_true hang so (dp.metrics) chia 0; R2 khong dung o day
     curve = load_curve()
     assert len(curve[0]) == 50
-    # gia tri tinh tay tu docs/t26_power_curve.csv
+    # gia tri tinh tay tu pilot_8site/docs/t26_power_curve.csv
     mid = 1193.6826991650053 + (7.0 - 6.9269042592927175) / (7.125222773587183 - 6.9269042592927175) \
         * (1299.1721023790926 - 1193.6826991650053)
     hand = {0.0: 0.0, 2.0: 0.0, 2.999: 0.0,                      # duoi cut-in

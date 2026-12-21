@@ -320,7 +320,7 @@ def guard(fn, *args):
 
 
 def run_checks(root, full):
-    results = os.path.join(root, "results")
+    results = os.path.join(root, "pilot_8site", "results")
     jobs = [("git", n, f, root) for n, f in (("branch", check_branch), ("origin", check_origin), ("dirty", check_dirty),
                                              ("worktrees", check_worktrees), ("handoff", check_handoff))]
     jobs += [("results", n, check_table, os.path.join(results, n), *t) for n, t in TABLES.items()]

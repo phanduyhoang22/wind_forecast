@@ -18,40 +18,40 @@ if not alive and torch.cuda.is_available():
     subprocess.run(['git', 'clone', '-q', '--depth', '1', 'https://github.com/phanduyhoang22/wind_forecast.git', W], check=True)
     for f in glob.glob(f'{R}/*.csv'):   # CPU-side CSVs are authoritative in git, do not overwrite them
         if not os.path.basename(f).startswith(('baselines', 'tune', 'runs_rf', 'loso_rf', 'loso8_rf', 'cross_eval_rf', 'backtest_2016_rf', 'fewshot_rf', 'coast', 'diurnal', 'site_id')):
-            shutil.copy(f, f'{W}/results/')
+            shutil.copy(f, f'{W}/pilot_8site/results/')
     for sub in SUBS:
-        if os.path.isdir(f'{R}/{sub}'): shutil.copytree(f'{R}/{sub}', f'{W}/results/{sub}', dirs_exist_ok=True)
+        if os.path.isdir(f'{R}/{sub}'): shutil.copytree(f'{R}/{sub}', f'{W}/pilot_8site/results/{sub}', dirs_exist_ok=True)
     os.makedirs(K, exist_ok=True)
     shutil.copy(f'{DRIVE}/kernels/selective_scan_cuda_sm75_torch{torch.__version__.split("+")[0]}.so', f'{K}/selective_scan_cuda.so')
     subprocess.run('pip install -q shap', shell=True)
     os.chdir(W)
     print(subprocess.run('git log --oneline -1', shell=True, capture_output=True, text=True).stdout)
     for f in ('loso8_wind.csv', 'fewshot_scratch2.csv', 'runs_wind.csv', 'cross_eval_wind.csv'):
-        p = f'results/{f}'; print(f, len(pd.read_csv(p)) if os.path.exists(p) else 0, 'dong')
+        p = f'pilot_8site/results/{f}'; print(f, len(pd.read_csv(p)) if os.path.exists(p) else 0, 'dong')
     PY = f'cd {W} && PYTHONPATH={K} python -u'
     S8 = 'A,B,C,D,E,F,G,H'
     CHAIN = '; '.join([
-        f'{PY} scripts/09_global_loso.py --sites {S8} --models Mamba --seeds 3 --features wind --out results/loso8_wind.csv',          # T01
-        f'{PY} scripts/18_fewshot.py --sites A,B,C,D --models Mamba --seeds 3 --modes scratch --scratch-steps 2000 --out results/fewshot_scratch2.csv',  # T02
-        f'{PY} scripts/07_run_benchmark.py --sites {S8} --models Mamba --seeds 5 --features wind --out results/runs_wind.csv',          # T03a
-        f'{PY} scripts/16_cross_eval.py --sites {S8} --models Mamba --seeds 3 --features wind --out results/cross_eval_wind.csv',       # T03b
+        f'{PY} scripts/09_global_loso.py --sites {S8} --models Mamba --seeds 3 --features wind --out pilot_8site/results/loso8_wind.csv',          # T01
+        f'{PY} scripts/18_fewshot.py --sites A,B,C,D --models Mamba --seeds 3 --modes scratch --scratch-steps 2000 --out pilot_8site/results/fewshot_scratch2.csv',  # T02
+        f'{PY} scripts/07_run_benchmark.py --sites {S8} --models Mamba --seeds 5 --features wind --out pilot_8site/results/runs_wind.csv',          # T03a
+        f'{PY} scripts/16_cross_eval.py --sites {S8} --models Mamba --seeds 3 --features wind --out pilot_8site/results/cross_eval_wind.csv',       # T03b
         # T04a/T04b (10_shap.py) removed 2026-11-26: done, and 10_shap.py has no skip, a restart would recompute and overwrite the npz
-        f'{PY} scripts/07_run_benchmark.py --sites {S8} --models PatchTST --seeds 5 --out results/runs.csv',                         # T05 (M10: A-H)
-    ]) + f'; touch {W}/results/all.done'
-    SYNC = (f'while true; do D={R}; cp {W}/results/*.csv {W}/results/*.log {W}/results/*.npz $D/ 2>/dev/null; '
-            f'for s in {" ".join(SUBS)}; do mkdir -p $D/$s; cp -u {W}/results/$s/* $D/$s/ 2>/dev/null; done; sleep 300; done')
+        f'{PY} scripts/07_run_benchmark.py --sites {S8} --models PatchTST --seeds 5 --out pilot_8site/results/runs.csv',                         # T05 (M10: A-H)
+    ]) + f'; touch {W}/pilot_8site/results/all.done'
+    SYNC = (f'while true; do D={R}; cp {W}/pilot_8site/results/*.csv {W}/pilot_8site/results/*.log {W}/pilot_8site/results/*.npz $D/ 2>/dev/null; '
+            f'for s in {" ".join(SUBS)}; do mkdir -p $D/$s; cp -u {W}/pilot_8site/results/$s/* $D/$s/ 2>/dev/null; done; sleep 300; done')
     PB = f'{PY} scripts/18_fewshot.py --sites A,B,C,D --models Mamba --seeds 1 --modes scratch --scratch-steps 2000'
-    PILOT = f'{PB} --out results/pilot2_free.csv; {PB} --const-calendar --out results/pilot2_const.csv; touch {W}/results/pilot2.done {R}/pilot2.done'   # M12 pilot v2 (has val_best, T13), parallel, synced
-    subprocess.Popen(['bash', '-c', f'({CHAIN}) >> {W}/results/run.log 2>&1'])
+    PILOT = f'{PB} --out pilot_8site/results/pilot2_free.csv; {PB} --const-calendar --out pilot_8site/results/pilot2_const.csv; touch {W}/pilot_8site/results/pilot2.done {R}/pilot2.done'   # M12 pilot v2 (has val_best, T13), parallel, synced
+    subprocess.Popen(['bash', '-c', f'({CHAIN}) >> {W}/pilot_8site/results/run.log 2>&1'])
     if not os.path.exists(f'{R}/pilot2.done'):
-        subprocess.Popen(['bash', '-c', f'({PILOT}) >> {W}/results/pilot.log 2>&1'])
+        subprocess.Popen(['bash', '-c', f'({PILOT}) >> {W}/pilot_8site/results/pilot.log 2>&1'])
     subprocess.Popen(['bash', '-c', SYNC])
     print('da khoi dong: T01 LOSO 8 fold -> T03 E1-W + cheo W -> T04 SHAP x2 -> T05 PatchTST A-H (+ pilot M12)')
 
 # ---- STATUS / KEEP-ALIVE CELL (second cell; run every ~15 min) ----
 # import time, os, subprocess
-# print(time.strftime('%H:%M:%S'), '| XONG HET' if os.path.exists('/content/wind_forecast/results/all.done') else '| dang chay')
-# print(subprocess.run('nvidia-smi --query-gpu=memory.used --format=csv,noheader; grep -E "^\\[[0-9]+/[0-9]+\\]|^[A-H] Mamba|Error|Traceback" /content/wind_forecast/results/run.log | grep -v "bo qua" | tail -4; tail -n 1 /content/wind_forecast/results/run.log', shell=True, capture_output=True, text=True).stdout)
+# print(time.strftime('%H:%M:%S'), '| XONG HET' if os.path.exists('/content/wind_forecast/pilot_8site/results/all.done') else '| dang chay')
+# print(subprocess.run('nvidia-smi --query-gpu=memory.used --format=csv,noheader; grep -E "^\\[[0-9]+/[0-9]+\\]|^[A-H] Mamba|Error|Traceback" /content/wind_forecast/pilot_8site/results/run.log | grep -v "bo qua" | tail -4; tail -n 1 /content/wind_forecast/pilot_8site/results/run.log', shell=True, capture_output=True, text=True).stdout)
 #
 # Stale-output check: if the printed time does not change between runs, the cell did not execute.
 # Then check Drive modifiedTime of results/run.log (Drive connector); > 15 min old = runtime lost.

@@ -1,5 +1,5 @@
 """
-Vong lap benchmark: model x tram x seed -> results/runs.csv
+Vong lap benchmark: model x tram x seed -> pilot_8site/results/runs.csv
 
 Moi ket qua trong bai phai di thang tu file nay ra bang, khong qua buoc chep
 tay. Code cu chi `print` roi nguoi chep lai -- va do chinh la cho so lieu
@@ -23,7 +23,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RESULTS = os.path.join(ROOT, "results")
+RESULTS = os.path.join(ROOT, "pilot_8site", "results")
 
 
 def _load(mod, path):

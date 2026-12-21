@@ -1,5 +1,5 @@
 """
-T33 (M23 dieu kien 3, M24 F3): do chi phi CPU khop nhau -> quyet dinh F3 trong docs/preregistration_m24.md.
+T33 (M23 dieu kien 3, M24 F3): do chi phi CPU khop nhau -> quyet dinh F3 trong pilot_8site/docs/preregistration_m24.md.
 
 Dem (Q2, D8): Mamba / Transformer = 1 lan chay nhieu dau ra cho ca 3 horizon (nhu 07_run_benchmark);
 LightGBM = TONG 3 regressor theo horizon (--lag-step 4, cau hinh chot R39); Chronos = 1 lan chay
@@ -13,7 +13,7 @@ Trong so NN ngau nhien (latency khong phu thuoc gia tri, cong bo); dau vao = cua
 LightGBM: fit lai tram A seed 0 (train + val, early stopping tren val) -> so cay that; khong tinh diem test.
 
     py scripts/31_cost_benchmark.py --selftest
-    py scripts/31_cost_benchmark.py                                  # pha B (Leader) -> results/latency_tsfm.csv
+    py scripts/31_cost_benchmark.py                                  # pha B (Leader) -> pilot_8site/results/latency_tsfm.csv
     py scripts/31_cost_benchmark.py --repeats 1 --batches 1,8 --threads 1 --out <scratch>/l.csv   (chay thu)
 """
 
@@ -33,7 +33,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RESULTS = os.path.join(ROOT, "results")
+RESULTS = os.path.join(ROOT, "pilot_8site", "results")
 OUT = os.path.join(RESULTS, "latency_tsfm.csv")
 BATCHES, THREADS = (1, 256), (1, 4)              # 4 cai dat cua luat F3
 MIN_REPEATS = 5
@@ -247,7 +247,7 @@ def finish(df):
 def run(args):
     out = os.path.abspath(args.out)
     if args.repeats < MIN_REPEATS and out.startswith(os.path.abspath(RESULTS) + os.sep):
-        sys.exit("< {} lan do: khong duoc ghi vao results/ (chay thu -> --out ngoai repo)".format(MIN_REPEATS))
+        sys.exit("< {} lan do: khong duoc ghi vao pilot_8site/results/ (chay thu -> --out ngoai repo)".format(MIN_REPEATS))
     models = [m.strip() for m in args.models.split(",")]
     bad = set(models) - set(MODELS)
     if bad:
@@ -355,14 +355,14 @@ def _selftest():
         else:
             assert r["params"] > 0
         print("  con {}: {:.3f} ms/mau, dinh {:.0f} MB".format(name, r["ms_per_sample"], r["peak_rss_mb"]))
-    # 4) tu choi ghi results/ voi < 5 lan do (thoat truoc khi tai du lieu)
+    # 4) tu choi ghi pilot_8site/results/ voi < 5 lan do (thoat truoc khi tai du lieu)
     for out in (OUT, os.path.join(RESULTS, "x.csv")):
         try:
             run(argparse.Namespace(out=out, repeats=MIN_REPEATS - 1, models="Mamba", batches="1", threads="1"))
         except SystemExit:
             pass
         else:
-            raise AssertionError("ghi results/ voi < 5 lan do ma khong dung")
+            raise AssertionError("ghi pilot_8site/results/ voi < 5 lan do ma khong dung")
     assert set(F3.values()) <= set(MODELS) and MAMBA in MODELS
     print("selftest 31: dat")
 
@@ -374,7 +374,7 @@ def main():
     ap.add_argument("--models", default=",".join(MODELS))
     ap.add_argument("--batches", default=",".join(map(str, BATCHES)))
     ap.add_argument("--threads", default=",".join(map(str, THREADS)))
-    ap.add_argument("--repeats", type=int, default=20, help=">= 5 de ghi vao results/")
+    ap.add_argument("--repeats", type=int, default=20, help=">= 5 de ghi vao pilot_8site/results/")
     ap.add_argument("--min-free-gb", type=float, default=1.0, help="RAM may con duoi muc nay -> giet tien trinh con")
     ap.add_argument("--out", default=OUT)
     args = ap.parse_args()

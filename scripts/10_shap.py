@@ -1,15 +1,15 @@
 """
 Giai thich Mamba bang SHAP (GradientExplainer = expected gradients).
 
-Voi moi tram, nap trong so Mamba da train o 07 (results/models/<tram>_Mamba_<seed>.pt),
+Voi moi tram, nap trong so Mamba da train o 07 (pilot_8site/results/models/<tram>_Mamba_<seed>.pt),
 giai thich N cua so test ngau nhien so voi nen la cua so train ngau nhien.
 
 Gia tri SHAP co dang (mau, 96 buoc, 30 dac trung, 3 horizon). Ghi ra:
-    results/shap_importance_<model>_<seed>.csv   mean|SHAP| gop qua thoi gian -> xep hang dac trung
+    pilot_8site/results/shap_importance_<model>_<seed>.csv   mean|SHAP| gop qua thoi gian -> xep hang dac trung
                                   theo tram x horizon (+ nhom dac trung vat ly)
-    results/shap_temporal_<model>_<seed>.csv    mean|SHAP| gop qua dac trung -> do quan trong theo
+    pilot_8site/results/shap_temporal_<model>_<seed>.csv    mean|SHAP| gop qua dac trung -> do quan trong theo
                                   do tre (buoc 0 = hien tai, 95 = 24 gio truoc)
-    results/shap_<tram>.npz       mang day du de ve hinh
+    pilot_8site/results/shap_<tram>.npz       mang day du de ve hinh
 
     py scripts/10_shap.py --sites A,B,C,D --n-explain 1000 --n-background 200
 """
@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 
 # Nhom dac trung de doc ket qua theo co che vat ly, khong chi theo ten cot
 GROUPS = {
@@ -71,7 +71,7 @@ def main():
     ap.add_argument("--data-dir", default=None)
     ap.add_argument("--tuned", default=os.path.join(RESULTS, "tuned.json"))
     ap.add_argument("--pattern", default="{site}_{model}_{seed}.pt",
-                    help="ten file trong so, vd LOSO-W: losoW_{site}_{model}_{seed}.pt (--models-dir results/models_loso)")
+                    help="ten file trong so, vd LOSO-W: losoW_{site}_{model}_{seed}.pt (--models-dir pilot_8site/results/models_loso)")
     ap.add_argument("--features", default="all", choices=["all", "wind", "relative"], help="phai khop luc train")
     ap.add_argument("--tag", default="", help="tien to ten file ket qua, vd losoW")
     args = ap.parse_args()

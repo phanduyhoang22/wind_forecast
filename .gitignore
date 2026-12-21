@@ -5,8 +5,8 @@ __pycache__/
 data_v2/*.csv
 !data_v2/_summary_table1.csv
 # ket qua dang chay / log cuc bo
-results/*.log
-results/runs_rf.csv
+pilot_8site/results/*.log
+pilot_8site/results/runs_rf.csv
 # cau hinh may ca nhan
 .mcp.json
 

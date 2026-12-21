@@ -259,7 +259,7 @@ def selftest():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results", default=os.path.join(os.path.dirname(HERE), "results"))
+    ap.add_argument("--results", default=os.path.join(os.path.dirname(HERE), "pilot_8site", "results"))
     ap.add_argument("--sites", default="A,B,C,D,E,F,G,H")
     ap.add_argument("--tags", default=",".join(TAGS))
     ap.add_argument("--out-dir", default=None, help="mac dinh = --results")

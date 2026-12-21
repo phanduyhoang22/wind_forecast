@@ -15,7 +15,7 @@
 ## 3. Commands
 - download data: `py scripts/01_download_seawtk.py` (needs NREL_* env vars) → verify gate: `py scripts/02_verify_raw.py` → build: `py scripts/03_build_dataset.py` → pack for Colab: `py scripts/05_pack_for_colab.py`
 - per-site benchmark (E1): `py scripts/07_run_benchmark.py --sites A,B,C,D --models RF,Mamba --seeds 5 [--features wind]`
-- global / LOSO: `py scripts/09_global_loso.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --features wind --out results/loso8_wind.csv`
+- global / LOSO: `py scripts/09_global_loso.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --features wind --out pilot_8site/results/loso8_wind.csv`
 - cross-site 8×8: `py scripts/16_cross_eval.py --sites A,...,H [--features wind]`; few-shot: `py scripts/18_fewshot.py --modes finetune,scratch,rf`
 - aggregate + DM tests: `py scripts/08_aggregate.py`; regimes: `py scripts/14_regime.py`; conformal: `py scripts/11_conformal.py`; SHAP: `py scripts/10_shap.py`
 - test (QA runs this): self-checks built into scripts — `py scripts/06_models.py` (kernel vs reference scan), `py scripts/08_aggregate.py --selftest` / `py scripts/11_conformal.py --selftest` (check argparse first); smoke run: `py scripts/07_run_benchmark.py --sites A --models Mamba --seeds 1 --epochs 1 --max-batches 2 --out <scratch>/runs.csv`. No `tests/` folder yet.
@@ -24,9 +24,9 @@
 ## 4. Structure
 - `scripts/` — numbered pipeline `01`–`21` (data, models, experiments, stats, checks). Entry points only; no `src/` yet.
 - `data_v2/` — processed 8-site dataset (`.npz` committed, `.csv` git-ignored) + `PROVENANCE.md`. Read-only.
-- `data_2016/` — 2016 back-test set. `data_raw*/` — raw NREL downloads (git-ignored, read-only). `data/` — OLD ERA5 set, rejected (do not use).
-- `results/` — CSV results, `tuned.json`; `preds*/`, `models*/` (large, mostly git-ignored).
-- `notebooks/colab_resume.py` — current Colab runner (setup + keep-alive cells); `notebooks/benchmark_colab.ipynb` — older runner. `docs/` — plan, journal, meetings, paper drafts. `References/`, `tailieu_rieng/` (copyrighted PDFs, git-ignored).
+- `data_2016/` — 2016 back-test set. `data_raw*/` — raw NREL downloads (git-ignored, read-only). `pilot_8site/data/` — OLD ERA5 set, rejected (do not use).
+- `pilot_8site/results/` — CSV results, `tuned.json`; `preds*/`, `models*/` (large, mostly git-ignored).
+- `notebooks/colab_resume.py` — current Colab runner (setup + keep-alive cells); `pilot_8site/notebooks/benchmark_colab.ipynb` — older runner. `pilot_8site/docs/` — pilot plan, journal, meetings, paper drafts; `pilot_8site/model/` — old notebooks (rejected). `References/`, `tailieu_rieng/` (copyrighted PDFs, git-ignored).
 
 ## 5. Data
 - Source: NREL Southeast Asia Wind Toolkit v3 (WRF 9 km/60 min → sup3r GAN 3 km/15 min). MODELLED data, never "measurements".
@@ -35,10 +35,10 @@
 - Details: `data_v2/PROVENANCE.md`, `docs/paper/section2_data_methods.md`.
 
 ## 6. Key documents
-- `docs/NHAT_KY_DU_AN.md` — full Vietnamese project log, all meeting minutes #1–#8 and results (read first for history).
-- `docs/Ke_hoach_du_an_v2.docx` — approved plan v2.0. `docs/Tong_quan_du_an.docx` — project overview (Vietnamese).
-- `docs/paper/section2_data_methods.md` — paper Section 2 draft. `paper_wind_prediction_ver2.md` — OLD draft (outdated data claims; do not reuse numbers).
-- `docs/meetings/*_brief.md` — meeting briefs.
+- `pilot_8site/docs/NHAT_KY_DU_AN.md` — full Vietnamese project log, all meeting minutes #1–#8 and results (read first for history).
+- `pilot_8site/docs/Ke_hoach_du_an_v2.docx` — approved plan v2.0. `pilot_8site/docs/Tong_quan_du_an.docx` — project overview (Vietnamese).
+- `pilot_8site/docs/paper/section2_data_methods.md` — paper Section 2 draft. `paper_wind_prediction_ver2.md` — OLD draft (outdated data claims; do not reuse numbers).
+- `pilot_8site/docs/meetings/*_brief.md` — meeting briefs.
 
 ## 7. Development pipeline
 data → per-site benchmark (E1) → transfer (LOSO / cross-site / few-shot) → explainability & uncertainty → statistics & aggregation → paper writing → submission.

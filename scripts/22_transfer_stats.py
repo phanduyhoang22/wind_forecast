@@ -1,9 +1,9 @@
 """
 Thong ke chuyen giao LOSO-8 (hop M13, dieu kien 3-4).
 
-Doc results/loso8_wind.csv, loso8_rf_wind.csv, baselines.csv va ghi:
-    results/transfer_stats.csv      Wilcoxon chinh xac hai phia, n = 8 tram, Holm tren 3 horizon
-    results/transfer_per_site.csv   skill tung tram: seed trung vi (median) va tung seed
+Doc pilot_8site/results/loso8_wind.csv, loso8_rf_wind.csv, baselines.csv va ghi:
+    pilot_8site/results/transfer_stats.csv      Wilcoxon chinh xac hai phia, n = 8 tram, Holm tren 3 horizon
+    pilot_8site/results/transfer_per_site.csv   skill tung tram: seed trung vi (median) va tung seed
 
 metric = skill (chinh): 1 - RMSE_model / RMSE_ref, ref la persistence hoac RF.
 metric = d_rmse (phu):  RMSE_ref - RMSE_model (m/s). Ca hai: > 0 nghia la model tot hon.
@@ -23,7 +23,7 @@ import pandas as pd
 from scipy.stats import rankdata, wilcoxon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 SITES = list("ABCDEFGH")
 SEEDS = [0, 1, 2]
 HORIZONS = ["1h", "3h", "6h"]

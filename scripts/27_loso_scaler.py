@@ -6,16 +6,16 @@ van thay min/max lich su cua tram dich (L09). File nay danh gia lai cung mo hinh
   S0     scaler hien tai (fit tren train cua tram dich) = tai lap R21 (Mamba) / R16 (RF)
   S1     (chinh) sx/sy fit tren doan train GOP cua 7 tram nguon cua fold -> khong dung du lieu tram dich
   S2_DB, S2_TN (phu) sx/sy fit tren cua so k = 4 tuan cua tram dich, dung cua so cua 18_fewshot.py
-Mamba-W: chi suy luan tu results/models_loso/losoW8_<fold>_Mamba_<seed>.pt (khong train lai).
+Mamba-W: chi suy luan tu pilot_8site/results/models_loso/losoW8_<fold>_Mamba_<seed>.pt (khong train lai).
 RF-W (do sau 16): fit lai tren CPU (khong luu mo hinh), cung du lieu nguon nhu 09 -> cung mo hinh voi moi bien the.
 Them (M20): S0/S1 tren val cua 7 tram nguon (S1 = scaler S1 cua fold) -> mean |delta skill| cho nguong RevIN (T27).
 
     py scripts/27_loso_scaler.py --models Mamba --seeds 3                       (Colab T4)
     py scripts/27_loso_scaler.py --models RF --seeds 3                          (CPU, mot job mot luc)
-    py scripts/27_loso_scaler.py --stats                                        -> results/loso8_scaler_stats.csv
+    py scripts/27_loso_scaler.py --stats                                        -> pilot_8site/results/loso8_scaler_stats.csv
     py scripts/27_loso_scaler.py --selftest
     py scripts/27_loso_scaler.py --folds A --seeds 1 --max-batches 2 --random-init --out <scratch>/s.csv   (chay thu CPU)
-    py scripts/27_loso_scaler.py --models Mamba --seeds 3 --origins 2016        (T30, Colab T4 -> results/loso8_2016.csv)
+    py scripts/27_loso_scaler.py --models Mamba --seeds 3 --origins 2016        (T30, Colab T4 -> pilot_8site/results/loso8_2016.csv)
     py scripts/27_loso_scaler.py --pool loro --models Mamba --seeds 3 --out <csv> (T26: loroW8_*/matchW8_*, chi S0/S1)
 
 T26: --pool loro (4 fold theo che do) / match (8 fold, 6 nguon) dung ke hoach fold cua 09; S1 fit tren train cua
@@ -38,7 +38,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 VARIANTS = ["S0", "S1", "S2_DB", "S2_TN"]
 K_WEEKS = 4                 # hop dong T21: k = 4 tuan
 TOL = 1e-4                  # S0 phai tai lap R21 trong 1e-4 m/s
@@ -185,7 +185,7 @@ def reference():
 def run(args):
     if (args.max_batches or args.random_init) and \
             os.path.abspath(args.out).startswith(os.path.abspath(RESULTS) + os.sep):
-        sys.exit("chay thu (--max-batches/--random-init) khong duoc ghi vao results/")
+        sys.exit("chay thu (--max-batches/--random-init) khong duoc ghi vao pilot_8site/results/")
     if args.pool != "loso" and args.origins != "2021":
         sys.exit("--pool loro/match chi cham 2021 (T26)")
     import torch
@@ -461,7 +461,7 @@ def _args(argv=None):
     ap.add_argument("--models-dir", default=os.path.join(RESULTS, "models_loso"))
     ap.add_argument("--origins", default="2021", choices=sorted(OUT), help="T30: tap goc (mac dinh 2021 nhu T21)")
     ap.add_argument("--test-dir", default=tsfm.TEST_DIR, help="du lieu 2016 (chi dung voi --origins 2016)")
-    ap.add_argument("--out", default=None, help="mac dinh results/" + " | ".join(OUT.values()))
+    ap.add_argument("--out", default=None, help="mac dinh pilot_8site/results/" + " | ".join(OUT.values()))
     ap.add_argument("--stats-out", default=os.path.join(RESULTS, "loso8_scaler_stats.csv"))
     ap.add_argument("--device", default=None)
     ap.add_argument("--max-batches", type=int, default=0, help="chay thu: moi tap chi so cat con N*256")

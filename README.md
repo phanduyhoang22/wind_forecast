@@ -20,7 +20,7 @@ The study covers accuracy per site, CPU inference cost, cross-site transfer (lea
 - Split per site: chronological 70/15/15; no window crosses a boundary; MinMax scaling is fitted on train only. The test set is Apr–Dec 2021.
 - `data_v2/`: processed dataset (`.npz`). Provenance: `data_v2/PROVENANCE.md`.
 - `data_2016/`: out-of-period 2016 back-test set.
-- `data/` (and the notebooks in `model/`) belong to an earlier, rejected version. Do not use them.
+- `pilot_8site/data/` (and the notebooks in `pilot_8site/model/`) belong to an earlier, rejected version. Do not use them.
 
 ## Install
 
@@ -45,7 +45,7 @@ py scripts/07_run_benchmark.py --sites A --models Mamba --seeds 1 --epochs 1 --m
 
 ## Reproduce
 
-Scripts with options accept `-h`. Scripts `07`, `09`, `16` and `18` resume: runs already in the `--out` CSV are skipped. To recompute committed results, use a new `--out` file in a new folder: checkpoints and predictions of `07` and `09` go next to it, but `08`, `11`, `13`, `14`, `16`, `17` and `18` always read `results/`.
+Scripts with options accept `-h`. Scripts `07`, `09`, `16` and `18` resume: runs already in the `--out` CSV are skipped. To recompute committed results, use a new `--out` file in a new folder: checkpoints and predictions of `07` and `09` go next to it, but `08`, `11`, `13`, `14`, `16`, `17` and `18` always read `pilot_8site/results/`.
 
 ### 1. Data (optional)
 
@@ -70,7 +70,7 @@ py scripts/04_data_pipeline.py
 
 ### 2. Tuning
 
-Same budget for all models, sites A and D, selected on validation only. Writes `results/tuned.json` (already committed). Re-running appends to `results/tune.csv`.
+Same budget for all models, sites A and D, selected on validation only. Writes `pilot_8site/results/tuned.json` (already committed). Re-running appends to `pilot_8site/results/tune.csv`.
 
 ```
 py scripts/12_tune.py --models RF
@@ -82,28 +82,28 @@ py scripts/12_tune.py --models LSTM,Transformer,Mamba,PatchTST,DLinear
 Neural models should run on a GPU. RF runs on CPU; run RF jobs one at a time (high memory use).
 
 ```
-py scripts/07_run_benchmark.py --sites A,B,C,D,E,F,G,H --models RF --seeds 5 --out results/runs_rf.csv
+py scripts/07_run_benchmark.py --sites A,B,C,D,E,F,G,H --models RF --seeds 5 --out pilot_8site/results/runs_rf.csv
 py scripts/07_run_benchmark.py --sites A,B,C,D,E,F,G,H --models LSTM,Transformer,Mamba,PatchTST,DLinear --seeds 5
-py scripts/07_run_benchmark.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 5 --features wind --out results/runs_wind.csv
+py scripts/07_run_benchmark.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 5 --features wind --out pilot_8site/results/runs_wind.csv
 py scripts/15_latency.py
 ```
 
 ### 4. Transfer
 
-Steps `16`, `17` (neural models) and `18` (fine-tuning) need the weights from `07` or `09`. `--tuned results/tuned_rf_d16.json` limits RF to depth 16.
+Steps `16`, `17` (neural models) and `18` (fine-tuning) need the weights from `07` or `09`. `--tuned pilot_8site/results/tuned_rf_d16.json` limits RF to depth 16.
 
 ```
 # global and leave-one-site-out
-py scripts/09_global_loso.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --features wind --out results/loso8_wind.csv
-py scripts/09_global_loso.py --sites A,B,C,D,E,F,G,H --models RF --seeds 3 --features wind --tuned results/tuned_rf_d16.json --out results/loso8_rf_wind.csv
+py scripts/09_global_loso.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --features wind --out pilot_8site/results/loso8_wind.csv
+py scripts/09_global_loso.py --sites A,B,C,D,E,F,G,H --models RF --seeds 3 --features wind --tuned pilot_8site/results/tuned_rf_d16.json --out pilot_8site/results/loso8_rf_wind.csv
 
 # 8x8 cross-site matrix
 py scripts/16_cross_eval.py --sites A,B,C,D,E,F,G,H --models Mamba,Transformer,RF --seeds 3
-py scripts/16_cross_eval.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --features wind --out results/cross_eval_wind.csv
+py scripts/16_cross_eval.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --features wind --out pilot_8site/results/cross_eval_wind.csv
 
 # few-shot (1, 2, 4 weeks)
-py scripts/18_fewshot.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --modes finetune,scratch --init-tag losoW8 --scratch-steps 2000 --const-calendar --out results/fewshot8_cc.csv
-py scripts/18_fewshot.py --sites A,B,C,D,E,F,G,H --seeds 3 --modes ridge,rf --const-calendar --out results/fewshot8_cpu_cc.csv
+py scripts/18_fewshot.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --modes finetune,scratch --init-tag losoW8 --scratch-steps 2000 --const-calendar --out pilot_8site/results/fewshot8_cc.csv
+py scripts/18_fewshot.py --sites A,B,C,D,E,F,G,H --seeds 3 --modes ridge,rf --const-calendar --out pilot_8site/results/fewshot8_cpu_cc.csv
 
 # 2016 back-test, no retraining of neural models
 py scripts/17_backtest_2016.py --sites A,B,C,D,E,F,G,H --models Mamba,Transformer,LSTM,DLinear,RF --seeds 5
@@ -111,11 +111,11 @@ py scripts/17_backtest_2016.py --sites A,B,C,D,E,F,G,H --models Mamba,Transforme
 
 ### 5. Explainability, uncertainty, statistics
 
-These read the predictions and weights in `results/`.
+These read the predictions and weights in `pilot_8site/results/`.
 
 ```
 py scripts/10_shap.py --sites A,B,C,D,E,F,G,H --model Mamba --seed 0
-py scripts/10_shap.py --sites A,B,C,D,E,F,G,H --model Mamba --seed 0 --models-dir results/models_loso --pattern "losoW8_{site}_{model}_{seed}.pt" --features wind --tag losoW8
+py scripts/10_shap.py --sites A,B,C,D,E,F,G,H --model Mamba --seed 0 --models-dir pilot_8site/results/models_loso --pattern "losoW8_{site}_{model}_{seed}.pt" --features wind --tag losoW8
 py scripts/11_conformal.py --models Mamba
 py scripts/08_aggregate.py           # summaries, Diebold-Mariano tests with Holm correction
 py scripts/13_phase_check.py         # GAN steps vs WRF steps
@@ -127,11 +127,11 @@ py scripts/21_coast_distance.py
 
 ## Colab GPU runner
 
-`notebooks/colab_resume.py` is the current runner (free T4). Paste it into one Colab cell, check the repository URL and Drive folder at the top, and run it. It mounts Drive, clones the repository, restores finished results, loads the prebuilt kernel (`WIND_FORECAST_DATA/kernels/` on Drive, required by the cell), then starts the job queue and a 5-minute sync to Drive in the background. Progress is in `results/run.log`. The commented block at its end is a status / keep-alive cell. After a runtime reset, run the cell again; finished runs are skipped. `notebooks/benchmark_colab.ipynb` is an older runner.
+`notebooks/colab_resume.py` is the current runner (free T4). Paste it into one Colab cell, check the repository URL and Drive folder at the top, and run it. It mounts Drive, clones the repository, restores finished results, loads the prebuilt kernel (`WIND_FORECAST_DATA/kernels/` on Drive, required by the cell), then starts the job queue and a 5-minute sync to Drive in the background. Progress is in `pilot_8site/results/run.log`. The commented block at its end is a status / keep-alive cell. After a runtime reset, run the cell again; finished runs are skipped. `pilot_8site/notebooks/benchmark_colab.ipynb` is an older runner.
 
 ## Outputs
 
-All outputs go to `results/`. Not every file is committed: model weights (`.pt`) are git-ignored, and some GPU results and predictions are stored on Drive.
+All outputs go to `pilot_8site/results/`. Not every file is committed: model weights (`.pt`) are git-ignored, and some GPU results and predictions are stored on Drive.
 
 | Script | Output |
 |---|---|

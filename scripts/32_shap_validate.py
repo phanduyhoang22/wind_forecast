@@ -5,9 +5,9 @@ T36 (dieu kien 4 cua M24): kiem dinh SHAP cua Mamba E1. Luat dong bang trong tas
   --removal  (b) do trung thanh: voi moi tram, horizon: thay top-k dac trung (xep hang SHAP
              seed 0) bang trung binh train (khong gian da chuan hoa) tren ca cua so 96 buoc,
              do RMSE tang tren VAL (m/s) so voi N_RANDOM tap k ngau nhien tu cac dac trung
-             con lai. Chi doc train (trung binh) va val; KHONG doc test. -> results/shap_removal.csv
+             con lai. Chi doc train (trung binh) va val; KHONG doc test. -> pilot_8site/results/shap_removal.csv
   --compare  (a) on dinh theo seed (Mamba seed 0/1/2) + (c) Mamba vs Transformer (chi mo ta),
-             tu cac file shap_importance_*.csv -> results/shap_stability.csv + dong ket luan
+             tu cac file shap_importance_*.csv -> pilot_8site/results/shap_stability.csv + dong ket luan
              + cau chu dong bang (can them shap_removal.csv day du).
   --selftest CPU, du lieu tong hop, < 2 phut.
 
@@ -17,8 +17,8 @@ so seed khac; ten file ket thuc "_0" la seed rut cua so, seed trong so nam o tag
     py scripts/10_shap.py --sites A,B,C,D,E,F,G,H --seed 0 --pattern "{site}_{model}_1.pt" --tag s1
     py scripts/10_shap.py --sites A,B,C,D,E,F,G,H --seed 0 --pattern "{site}_{model}_2.pt" --tag s2
     py scripts/10_shap.py --sites A,B,C,D,E,F,G,H --model Transformer
-    py scripts/32_shap_validate.py --removal                          # -> results/shap_removal.csv
-    py scripts/32_shap_validate.py --compare                          # -> results/shap_stability.csv
+    py scripts/32_shap_validate.py --removal                          # -> pilot_8site/results/shap_removal.csv
+    py scripts/32_shap_validate.py --compare                          # -> pilot_8site/results/shap_stability.csv
     py scripts/32_shap_validate.py --selftest
     # CPU mode (chay thu, chi ra thu muc nhap):
     py scripts/32_shap_validate.py --removal --sites A --max-windows 256 --out <scratch>/removal.csv
@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(os.path.dirname(HERE), "results")
+RESULTS = os.path.join(os.path.dirname(HERE), "pilot_8site", "results")
 
 # --- Luat dong bang T36 (Leader 2026-12-06), khong doi sau khi co so lieu ---
 K_TOP = 5                  # (b) so dac trung bo theo xep hang SHAP
