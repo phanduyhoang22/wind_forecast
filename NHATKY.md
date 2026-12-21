@@ -1,10 +1,10 @@
 # NHATKY
 
-## 2026-12-21 23:30 — leader — T39/T40/T41: hồ sơ trạm, chia theo năm, dọn dữ liệu pilot
-- Làm được: T40 DONE (merge `388c25a`, hàm chia theo ngày PILOT/REDESIGN, qa PASS); T41 DONE (merge `6c89401`, dữ liệu pilot vào `pilot_8site/`, md5 khớp, 02_verify_raw đạt); kiểm Drive t26/runs.csv ghi trong STATUS.
-- T39: worker `056e757` (22 ứng viên, luật chọn chốt, chưa tải dữ liệu), qa vòng 1 NOT_VERIFIED vì hook qa chặn curl; chưa merge.
+## 2026-12-21 23:31 — leader — handoff: T39 hồ sơ trạm, T40 chia theo năm, T41 dọn dữ liệu pilot
+- Làm được: T40 DONE (merge `388c25a`, hàm chia theo ngày PILOT/REDESIGN, qa PASS); T41 DONE (merge `6c89401`, dữ liệu pilot vào `pilot_8site/`, md5 khớp, `02_verify_raw` đạt); kiểm Drive t26/runs.csv ghi trong STATUS.
+- T39: worker `056e757` (22 ứng viên, 20 dùng, 2 loại; luật chọn chốt; chưa tải dữ liệu); qa vòng 1 NOT_VERIFIED vì hook qa chặn curl; chưa merge.
 - Cài thêm (worker T39): `tifffile`, `imagecodecs` (đọc GeoTIFF Global Wind Atlas).
-- Dở dang / bước tiếp: User chọn cách cho qa kiểm web T39 (A: web-fetch agent, đề xuất; B: sửa hook); sau đó qa vòng 2, merge T39, task tải gate 2016-2017 + script gate; design_rationale, cột đo, dossier tài liệu.
+- Dở dang / bước tiếp: User chọn A (qa dùng web-fetch agent, đề xuất) hay B (sửa hook); worker T39 vòng 2 sửa QA-T39-02..04; qa vòng 2 kiểm web; merge; rồi tải gate 2016-2017 + script gate -> 12 trạm cho User.
 - Mở chat tiếp: /role leader T39
 
 ## 2026-12-21 21:26 — director — handoff: giai đoạn, phương án B, chia dữ liệu (M27), khung bộ trạm (M28)
