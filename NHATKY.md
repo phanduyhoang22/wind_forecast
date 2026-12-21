@@ -1,8 +1,9 @@
 # NHATKY
 
-## 2026-12-21 23:45 — director — T39: cách qa kiểm nguồn web
-- Quyết định (User): phương án A — qa dùng agent `web-fetch` (chỉ đọc) để kiểm nguồn web của T39; không sửa hook `qa_readonly.py`.
-- Bước tiếp: Leader gửi worker T39 vòng 2 (QA-T39-02..04), qa vòng 2 kèm kiểm web, merge khi PASS.
+## 2026-12-21 23:50 — director — handoff: T39 qa kiểm web bằng web-fetch
+- Làm được: ghi quyết định User vào STATUS "Approved decisions" + NHATKY (commit `4ca80bd`, đã push).
+- Quyết định (User): phương án A — qa dùng agent `web-fetch` (chỉ đọc) kiểm nguồn web T39; không sửa hook `qa_readonly.py`.
+- Dở dang / bước tiếp: Leader gửi worker T39 vòng 2 (QA-T39-02..04), qa vòng 2 kèm kiểm web, Director duyệt, merge; chưa thử qa gọi được `web-fetch` không.
 - Mở chat tiếp: /role leader T39
 
 ## 2026-12-21 23:31 — leader — handoff: T39 hồ sơ trạm, T40 chia theo năm, T41 dọn dữ liệu pilot
