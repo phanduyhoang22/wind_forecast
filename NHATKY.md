@@ -1,5 +1,10 @@
 # NHATKY
 
+## 2026-12-21 — director — chốt giai đoạn 2007–2021, cột đo phương án B
+- Quyết định (User): giai đoạn 2007–2021 (đề xuất chia: train 2007–2018, val 2019, test 2020–2021; chốt ở `/meeting`); kiểm cột đo = B, kèm điều kiện User sẽ nêu thêm.
+- Dở dang / bước tiếp: ghi điều kiện của User cho B; sau đó Leader viết task khảo sát cột đo (chỉ đọc) + dossier tài liệu.
+- Mở chat tiếp: /role director
+
 ## 2026-12-21 15:08 — leader — handoff: pilot đã gom vào `pilot_8site/`
 - Làm được: T38 DONE (tag `pilot-8site` `683e7e6`, merge `c8fbd56`, push `7abf802`; qa PASS, shift check sau merge 62 PASS / 1 FAIL cũ đã biết); kiểm năm NREL: chỉ 2007–2021.
 - Quyết định (User): gom rộng hơn; xoá worktree qa (đã gỡ khỏi git, còn thư mục rỗng bị chat này giữ).
