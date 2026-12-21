@@ -51,5 +51,5 @@ Gap for the paper: no Vietnamese study found that does multi-regime short-term w
 - Precedents from memory, to verify before citing: WIND Toolkit (Draxl et al., Applied Energy 2015); sup3r (Buster et al., Nature Energy 2024); ERA5-based AI weather models (Pangu-Weather, Nature 2023; GraphCast, Science 2023).
 
 ## 6. Where these notes are used
-- Abstract, Section 2.1–2.3 (`docs/paper/section2_data_methods.md`), Limitations, Data Availability (DOI/Zenodo TODO), Introduction (literature gap), reviewer replies.
-- Source facts: `data_v2/PROVENANCE.md`, `docs/limitations_and_improvements.md` (L02, L04).
+- Abstract, Section 2.1–2.3 (`pilot_8site/docs/paper/section2_data_methods.md`), Limitations, Data Availability (DOI/Zenodo TODO), Introduction (literature gap), reviewer replies.
+- Source facts: `data_v2/PROVENANCE.md`, `pilot_8site/docs/limitations_and_improvements.md` (L02, L04).

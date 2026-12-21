@@ -32,12 +32,12 @@
 - Source: NREL Southeast Asia Wind Toolkit v3 (WRF 9 km/60 min → sup3r GAN 3 km/15 min). MODELLED data, never "measurements".
 - 8 sites (A–H, 2 per regime: Inland, Coastal, Complex terrain, Offshore), 100 m hub, 2017–2021, 15 min, local time UTC+7, 175,200 samples/site, 0 gaps; 31 features (W subset = 19 wind-only).
 - Split: chronological 70/15/15 per site, purged (no window crosses a boundary); MinMax fitted on train only. Test = Apr–Dec 2021; 2016 = out-of-period back-test.
-- Details: `data_v2/PROVENANCE.md`, `docs/paper/section2_data_methods.md`.
+- Details: `data_v2/PROVENANCE.md`, `pilot_8site/docs/paper/section2_data_methods.md`.
 
 ## 6. Key documents
 - `pilot_8site/docs/NHAT_KY_DU_AN.md` — full Vietnamese project log, all meeting minutes #1–#8 and results (read first for history).
 - `pilot_8site/docs/Ke_hoach_du_an_v2.docx` — approved plan v2.0. `pilot_8site/docs/Tong_quan_du_an.docx` — project overview (Vietnamese).
-- `pilot_8site/docs/paper/section2_data_methods.md` — paper Section 2 draft. `paper_wind_prediction_ver2.md` — OLD draft (outdated data claims; do not reuse numbers).
+- `pilot_8site/docs/paper/section2_data_methods.md` — paper Section 2 draft. `pilot_8site/paper_wind_prediction_ver2.md` — OLD draft (outdated data claims; do not reuse numbers).
 - `pilot_8site/docs/meetings/*_brief.md` — meeting briefs.
 
 ## 7. Development pipeline
@@ -46,7 +46,7 @@ Current stage: **S3b credibility package** (M20: T21–T27) with writing in para
 
 ## 8. Project rules & overrides
 - Every result reported with persistence skill; DM test (HAC lag max(h−1, 96), HLN, Holm); per-seed evidence; transfer stats unit = target site (Wilcoxon, n = 8).
-- Same tuning grid for all models, selected on validation only (`results/tuned.json`); 5 seeds per config (LOSO 8-fold: 3 seeds, meeting #8).
+- Same tuning grid for all models, selected on validation only (`pilot_8site/results/tuned.json`); 5 seeds per config (LOSO 8-fold: 3 seeds, meeting #8).
 - Post-hoc deviations must be disclosed in the paper (coastal threshold 6.0→5.5 m/s; scratch step budget).
 - Project decisions go through an agent meeting first (now `/meeting`, minutes in `tasks/MEETINGS.md`).
 - OVERRIDE of the kit rule "ask before `pip install`": User allows installing any package a task needs without asking (2026-11-15, re-confirmed 2026-11-21). Install with `py -m pip install <pkg>`, then name what was installed in the reply and in NHATKY.md. Installed so far beyond the base stack: `global-land-mask` (local), `shap` (Colab, each session).
@@ -54,11 +54,11 @@ Current stage: **S3b credibility package** (M20: T21–T27) with writing in para
 - Colab runner: `notebooks/colab_resume.py` (setup cell + keep-alive cell). The MCP notebook opens empty after each reset — paste the setup cell, run it, then add the status cell.
 - Commits: no Claude attribution (User request).
 - Reasoning effort (User, 2026-11-21): every chat chooses the effort itself, per task, including the `effort` of worker/qa subagents, without asking: low for keep-alives and bookkeeping, higher for meetings, QA, statistics and writing.
-- Start of every Leader shift (User, 2026-11-25), before taking work: (1) read `tasks/HANDOFF.md`; (2) run `py scripts/24_shift_check.py --full` and read every WARN / FAIL / NOT_VERIFIED line (exit 0 does not mean all verified; it compares stats CSVs with RESULTS.md, not raw runs); (3) run the Colab status cell; (4) look around the next task: the code it touches and its callers, stated assumptions, open QA findings, what the previous shift did NOT verify (`docs/limitations_and_improvements.md` too). Report the result in the first reply.
+- Start of every Leader shift (User, 2026-11-25), before taking work: (1) read `tasks/HANDOFF.md`; (2) run `py scripts/24_shift_check.py --full` and read every WARN / FAIL / NOT_VERIFIED line (exit 0 does not mean all verified; it compares stats CSVs with RESULTS.md, not raw runs); (3) run the Colab status cell; (4) look around the next task: the code it touches and its callers, stated assumptions, open QA findings, what the previous shift did NOT verify (`pilot_8site/docs/limitations_and_improvements.md` too). Report the result in the first reply.
 
 ## 9. Boundaries
 - Never write the NREL API key or emails into files, logs or commits.
-- Do not modify `data_v2/`, `data_2016/`, `data_raw*/`; do not reuse `data/` (rejected).
+- Do not modify `data_v2/`, `data_2016/`, `data_raw*/`; do not reuse `pilot_8site/data/` (rejected).
 - Colab: free T4 only; compute units / Pro need User OK. Keep-alive the runtime every ~15 min while jobs run.
 - When GPU is gone or Colab cannot be reconnected (or the queue finishes): commit + push, then `shutdown /s /t 600` (User rule).
 

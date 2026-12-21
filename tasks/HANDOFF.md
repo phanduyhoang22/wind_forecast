@@ -27,7 +27,7 @@ Overwritten by `/handoff`. The next chat gets this file at start (hook `session_
 - Open chats from a terminal at `D:\Project\wind_forecast`; python = `py` 3.12 (project override). In Git Bash, inline `python` hits the Windows Store stub: write scripts to the scratchpad and run `py <file>`.
 - NREL docs at `docs.nlr.gov`, API at `developer.nlr.gov` (`nrel.gov` hosts fail DNS for agents). Never write `NREL_API_KEY` / `NREL_EMAIL` values anywhere.
 - Pilot move breaks 19 scripts' default `results/` paths and `24_shift_check.py` unless fixed in the same task; Drive `results/` stays as is. No new notes under `docs/paper/` before the move.
-- Untracked, leave alone: `paper_wind_prediction_ver2.md`, `results/*.err`.
+- Untracked, leave alone: `pilot_8site/paper_wind_prediction_ver2.md`, `pilot_8site/results/*.err` (moved 2026-12-21, T38).
 
 ## 6. Waiting on the User
 - Period: 2007–2021 (Director: train 2007–2018, val 2019, test 2020–2021 full years) vs 2017–2021; decide after the API result.
