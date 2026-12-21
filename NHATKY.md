@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-21 21:26 — director — handoff: giai đoạn, phương án B, chia dữ liệu (M27), khung bộ trạm (M28)
+- Làm được: chốt giai đoạn 2007–2021; phương án B + 5 điều kiện; quyết định tạo `docs/design_rationale.md`; họp M27 (chia dữ liệu) và M28 (bộ trạm); commit `c78271a`…`494e1f2`, đã push.
+- Quyết định (User): train 2007–2017 / val 2018 / dev-test 2019 / test khoá 2020–2021 + B-lite; bộ trạm 12 trạm, 4 vùng (bãi triều Mekong, ven biển miền Trung, cao nguyên, ngoài khơi), cổng chỉ dùng năm train; danh sách trạm chưa chốt.
+- Dở dang / bước tiếp: Leader tìm địa điểm (web, bài báo, Global Wind Atlas, QHĐ8; tải SEA-WTK 2016–2017 cho ứng viên — User đồng ý), trả danh sách 12 trạm cho User; cùng refactor chia theo ngày, design_rationale, khảo sát cột đo, dossier tài liệu.
+- Mở chat tiếp: /role leader
+
 ## 2026-12-21 — director — M27: chốt cách chia dữ liệu
 - Quyết định (User, M27): train 2007–2017, val 2018, dev-test 2019, test khoá 2020–2021 (chấm 1 lần sau pre-registration) + B-lite (Mamba + persistence từng năm) làm kiểm tra phụ; 7 điều kiện trong STATUS.
 - Bằng chứng: qa (evidence SOLID cho pilot, cần chia theo ngày), worker (A ~65 T4-h E1, B ~400+ T4-h không khả thi).
