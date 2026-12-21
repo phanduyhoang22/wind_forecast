@@ -5,7 +5,7 @@ Chi dung mat na dat/bien (global-land-mask) + raster GWA (tuy chon); KHONG goi A
     py docs/site_selection/site_metrics.py
     py docs/site_selection/site_metrics.py --gwa <scratch>/VNM_wind-speed_100m.tif
 
-GWA raster: https://globalwindatlas.info/api/gis/country/VNM/wind-speed/100 (CC BY 4.0), tai vao scratch, khong commit.
+GWA raster: https://globalwindatlas.info/api/gis/country/VNM/wind-speed/100 (giay phep: NOT_VERIFIED, xem dossier.md muc 6), tai vao scratch, khong commit.
 """
 import argparse
 import importlib.util
@@ -53,6 +53,32 @@ def nearest_land_piece(lat, lon, r=1.5, step=0.01):
     edge = comp[0].any() or comp[-1].any() or comp[:, 0].any() or comp[:, -1].any()
     area = comp.sum() * (step * 111) ** 2 * math.cos(math.radians(lat))
     return float(d[i]), float(la[i]), float(lo[i]), "mainland/large" if edge else f"island ~{area:.0f} km2"
+
+
+def nearest_mainland(lat, lon, r=1.5, step=0.01):
+    """Diem dat lien gan nhat: manh dat cham bien cua so +-r do (bo dao nho)."""
+    g = np.arange(-r, r + step / 2, step)
+    la, lo = np.meshgrid(lat + g, lon + g, indexing="ij")
+    lab, _ = ndimage.label(globe.is_land(la, lo), structure=np.ones((3, 3)))
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    d = np.where(np.isin(lab, list(edge)), np.hypot((la - lat) * 111.0, (lo - lon) * 111.0 * math.cos(math.radians(lat))), np.inf)
+    i = np.unravel_index(np.argmin(d), d.shape)
+    return float(d[i]), float(la[i]), float(lo[i])
+
+
+def pdp8_region(lat, lon):
+    """Vung PDP8 cua o bien = vung cua diem dat lien gan nhat (rule.md muc 3.5). Bien gioi vung tren bo: rule.md."""
+    if lat >= 19.95:
+        return "Bac Bo"
+    if lat >= 16.20:
+        return "Bac Trung Bo"
+    if lon < 107.58:
+        return "Nam Bo"
+    if lat >= 12.87:
+        return "Trung Trung Bo"
+    if lat < 11.83:
+        return "Nam Trung Bo"
+    return "ambiguous"  # Khanh Hoa: chua xac minh thuoc Trung Trung Bo hay Nam Trung Bo
 
 
 def regime(on_land, coast_km, elev_m, province, lf3x3):
@@ -105,6 +131,10 @@ if __name__ == "__main__":
         if not on_land:
             d, la, lo, kind = nearest_land_piece(s.lat, s.lon)
             row["nearest_land"] = f"{d:.1f} km at {la:.3f},{lo:.3f} ({kind})"
+            dm, lam, lom = nearest_mainland(s.lat, s.lon)
+            row["pdp8_region"] = pdp8_region(lam, lom)
+            row["mainland_pt"] = f"{dm:.1f} km at {lam:.3f},{lom:.3f}"
+            assert row["pdp8_region"] == s.pdp8_region, (s.id, row["pdp8_region"])
         if gwa:
             row["gwa_pt"], row["gwa_3km"] = round(gwa(s.lat, s.lon), 2), round(gwa(s.lat, s.lon, 1.5), 2)
         out.append(row)
@@ -115,6 +145,9 @@ if __name__ == "__main__":
         assert reg == s.regime, (s.id, reg, s.regime)
         if gwa:
             assert abs(row["gwa_pt"] - s.gwa_100m_ms) < 0.011 and abs(row["gwa_3km"] - s.gwa_100m_3km_ms) < 0.011, s.id
+    # tu kiem tra luat vung PDP8 tren diem bien biet truoc
+    assert [pdp8_region(*p) for p in [(20.7, 106.8), (16.8, 107.3), (13.8, 109.2), (11.3, 108.9), (12.3, 109.2), (10.4, 107.2)]] == [
+        "Bac Bo", "Bac Trung Bo", "Trung Trung Bo", "Nam Trung Bo", "ambiguous", "Nam Bo"]
     # tu kiem tra: o pilot B (C1), F (C3) khop pilot_8site/results/coast_distance.csv
     pilot = pd.read_csv(os.path.join(ROOT, "pilot_8site", "results", "coast_distance.csv")).set_index("site")
     got = {r["id"]: r["coast_km"] for r in out}

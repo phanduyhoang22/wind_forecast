@@ -69,12 +69,13 @@ Geography from `site_metrics.py` (output in the T39 report). Distances are equir
 - T5 Cuu An (An Khe, Gia Lai), 14.0212, 108.7232 (Zenodo, 46.2 MW stage D; TWP "Cuu An-Song" 46.2 MW operational, no coordinates). SRTM 446 m, coast 54 km.
 
 ### Offshore
-- O1 = pilot H cell, 20.3038, 107.1887 (Gulf of Tonkin). PDP8 Bac Bo region (262 Bang 1: 2,500 MW; 1509 Bang 17: Bac Bo 1-3). No named project within 20 km; TWP "Hai Phong - Corio" 1,000 MW planned at 20.7,106.94 (imprecise, ~50 km). Nearest land: island ~3 km2 at 34.7 km (20.614,107.149). No land in the 3x3 block.
+Region of each sea cell = rule 3.5 of `rule.md` (nearest mainland coast point; column `pdp8_region` in `candidates.csv`).
+- O1 = pilot H cell, 20.3038, 107.1887 (Gulf of Tonkin). PDP8 Bac Bo region (rule 3.5: mainland point 20.684, 106.799) (262 Bang 1: 2,500 MW; 1509 Bang 17: Bac Bo 1-3). No named project within 20 km; TWP "Hai Phong - Corio" 1,000 MW planned at 20.7,106.94 (imprecise, ~50 km). Nearest land: island ~3 km2 at 34.7 km (20.614,107.149). No land in the 3x3 block.
 - O2 La Gan (off Binh Thuan), 10.900, 108.600. 3.5 GW developer project (MoU 2020-07-22, CIP with Asiapetro and Novasia; baochinhphu.vn); TWP 3,500 MW planned at 10.97,108.75 (imprecise, 18 km). Nam Trung Bo region. Nearest land: mainland 21.2 km. GWA 9.92 m/s.
 - O3 = pilot D cell, 10.4920, 109.3011. Nam Trung Bo region, zone-level only. Nearest land: Phu Quy island (~21 km2) at 37.2 km.
 - O4 Mekong shelf, 9.000, 106.400. Nam Bo region (1509 Bang 17: 1,500 MW). TWP "Tra Vinh V4" 2,000 MW planned (imprecise 9.48,106.65); 1509 Bang 20 "TGS Duyen Hai" 2,000 MW (export, no coordinates). Nearest land: islet ~1 km2 at 35.6 km (8.740,106.590, Con Dao group).
 - O5 Ba Ria - Vung Tau offshore, 10.150, 107.400. TWP "Vung Tau" 3,300 MW planned (imprecise 10.1,107.26; 16 km). Nam Bo region. Nearest land: mainland 29.8 km.
-- O6 Quang Tri offshore (Con Co), 16.950, 107.450: DROPPED. Only a developer proposal (TWP "Con Co Island" 1,000 MW planned at 17.14,107.41). 1509 Bang 17 moved the only Trung Trung Bo block to Nam Bo, so its region has 0 MW to 2030. Whether Quang Tri belongs to Bac Trung Bo or Trung Trung Bo in the PDP8 region list was not read; both have 0 MW in Bang 17.
+- O6 Quang Tri offshore (Con Co), 16.950, 107.450: DROPPED. Only a developer proposal (TWP "Con Co Island" 1,000 MW planned at 17.14,107.41). 1509 Bang 17 moved the only Trung Trung Bo block to Nam Bo, so its region has 0 MW to 2030. Rule 3.5 assigns it to Bac Trung Bo (nearest mainland point 16.790, 107.330, Quang Tri coast); the PDP8 province list was not read, but Bac Trung Bo and Trung Trung Bo both have 0 MW in Bang 17.
 
 ## 4. Literature using these sites or regions
 
@@ -106,5 +107,5 @@ Mai/Tran 2026 retraction: NOT_VERIFIED. The reference is not identified anywhere
 
 - Global Energy Monitor wiki pages (gem.wiki): HTTP 403; not used.
 - TGS / 4C Offshore pages, offshorewind.biz (HTTP 429), KPMG PDP8 PDF (encrypted, unreadable), bacgiang.gov.vn PDF of Decision 262 (timeout), thuvienphapluat.vn (HTTP 403): not used.
-- Global Wind Atlas terms of use page: not opened (licence of the raster NOT_VERIFIED here).
+- Global Wind Atlas terms of use page: not opened. Licence of the raster: NOT_VERIFIED (round 1 `site_metrics.py` docstring said "CC BY 4.0" without a source; changed to NOT_VERIFIED in round 2).
 - The Enercon / Trungnam Ea Nam pages: seen in search results only, not opened; not cited.
