@@ -714,3 +714,39 @@ Common acceptance criteria for all: pre-registration (variants, metrics, Holm fa
 - allowed_paths: `pilot_8site/**`, the moved source paths listed above, `scripts/*.py`, `notebooks/colab_resume.py`, `.gitignore`, `README.md`, `CLAUDE.md`, `tasks/HANDOFF.md`
 - flow: full loop (worker -> Leader pre-check -> qa -> Director approval under User delegation 2026-11-25 -> merge -> Leader moves ignored/untracked files).
 
+
+## HANDOFF 2026-12-21 §7 mandatory checks (shared by T39, T40; each worker/qa runs every item and reports real output, else NOT_VERIFIED)
+  (1) `py scripts/24_shift_check.py --full` -> 0 FAIL except the known false `shap_importance_{s1,s2}` csv_paths line (Leader 2026-12-21 22:xx: 64 PASS, 1 WARN = 16 worktrees, 1 FAIL = that line, 3 NOT_VERIFIED); read every WARN / NOT_VERIFIED.
+  (2) `git rev-parse pilot-8site` -> `683e7e6...`; `git diff -M100% --name-status pilot-8site HEAD | grep pilot_8site/ | grep -v "^R100"` -> empty.
+  (3) Drive `results/t26.log`, `results/t26_q.log` modifiedTime still `2026-12-17T17:27Z`; unit in `t26_q.log` -> Leader item; worker/qa report NOT_VERIFIED.
+  (4) Drive `results/runs.csv` 85118 B, md5 6dfb3cbf6fa728732c026c8bedb2b2a9, 600 rows -> Leader item; worker/qa NOT_VERIFIED.
+  (5) Rule + candidate list commit exists BEFORE any gate download; gate uses only 2016-2017 rows; no model training/scoring before the pre-registration commit.
+  (6) Downloads only 2016-2017 for candidates, under a new git-ignored `data_raw*` folder; `git status` shows no data files; no key/email in any file or log (`git grep -n -i "api_key="` shows no values).
+  (7) Every site/literature source and DOI resolved by qa; Mai/Tran 2026 retraction checked; each candidate has a capacity/zone source or is dropped.
+  (8) Date-split refactor: no remaining fraction literal (`grep -rn "0\.7\b\|0\.85\|SPLIT=" scripts/`), same year boundaries for all sites, purge + train-only scaler unchanged (selftest).
+
+## T39 — Site-finding dossier + frozen selection rule and candidate list (M28)
+- owner: worker | priority: P0 | status: IN_PROGRESS (2026-12-21, Leader) | flow: full loop
+- goal: a sourced dossier of candidate sites for the 12-site set (4 regimes x 3: Mekong intertidal, central coast, highlands, offshore) and a frozen selection rule, committed BEFORE any gate download (M28). No download in this task (gate download + gate script = next task, after merge).
+- scope: (a) check each of the 19 M28 candidates (MEETINGS M28 worker line) and add better ones found: coordinates (fix Zenodo errors, e.g. Phuoc Minh, Dak Hoa), project/cluster status (operating / under construction / PDP8-planned) with a source URL, capacity, Global Wind Atlas 100 m mean wind if readable (else NOT_VERIFIED, never estimated), coast km via `scripts/21_coast_distance.coast_km`, regime label by the objective rule, island risk for offshore cells (`global_land_mask` check of the cell + nearest island km); (b) read PDP8 Decision 768/QD-TTg (2025 revision) and Decision 262/QD-TTg offshore regional split, quote the lines used; (c) note literature using these sites (DOI resolved), check Mai/Tran 2026 retraction status; (d) write the frozen rule: regime definitions (thresholds), relevance criterion, gate (train years 2016-2017 only, all-pairs Pearson r < 0.8 on hourly 100 m wind, >= 70 km within a regime, offshore cell not island/land), pre-committed pick order per regime with reserves, tie-break; (e) NREL size/time probe estimate from API docs only (no call that downloads data).
+- out of scope: any SEA-WTK download or API data call, model runs, `data_v2/`, `data_2016/`, `data_raw*/`, `pilot_8site/` edits, scripts edits.
+- acceptance_criteria:
+  1. `docs/site_selection/candidates.csv` (id, name, regime, lat, lon, coast_km, status, capacity_MW, gwa_100m_ms or NOT_VERIFIED, source_url, note) and `docs/site_selection/rule.md` (rule (d), pick order, reserves, probe estimate) exist; each candidate has a capacity/zone source or is marked DROPPED with reason.
+  2. `docs/site_selection/dossier.md`: per candidate the evidence, PDP8 quotes with decision number/article, literature with DOIs, open risks (gate distances M2-M3 81 km, C1-C2 72 km, T2-T5 77 km; QA-M28-02 Bac Lieu/Soc Trang threshold).
+  3. Coast km reproducible: command + output in the report.
+  4. No data downloaded; no key/email anywhere.
+  5. HANDOFF §7 checks (1)-(7) above with real output (3), (4) NOT_VERIFIED; (5) holds trivially here (no download) and the commit time is recorded; (8) N/A.
+- allowed_paths: `docs/site_selection/**`
+- budget: web research only, free sources.
+
+## T40 — Shared date-split helper replacing every fraction split (M27)
+- owner: worker | priority: P0 | status: IN_PROGRESS (2026-12-21, Leader) | flow: full loop
+- goal: one shared helper splits by date boundaries (M27: train 2007-2017, val 2018, dev-test 2019, locked test 2020-2021), replacing every fraction copy, while the 8-site pilot stays exactly reproducible.
+- scope: add the helper in `scripts/04_data_pipeline.py` (timestamps -> train/val/test index boundaries, purge kept: no window crosses a boundary; MinMax fitted on train only); two named configs: `PILOT` = the date boundaries that `SPLIT=(0.70,0.15)` produced on `data_v2` (computed from timestamps, identical for all 8 sites since all have 175,200 rows) and `REDESIGN` = M27 years (dev-test 2019 separate from locked test 2020-2021); replace fraction uses in `04:171-172`, `17_backtest_2016.py:45`, `27_loso_scaler.py:82/324`, `32_shap_validate.py:373`, and check `28_references.py:113` and any other copy found by grep; default config stays `PILOT` so existing runs are unchanged.
+- out of scope: data files, results, new downloads, tuning, Colab.
+- acceptance_criteria:
+  1. Selftest (`py scripts/04_data_pipeline.py --selftest` or assert block): synthetic 15-min 2007-2021 index -> REDESIGN boundaries at 2018-01-01, 2019-01-01, 2020-01-01 local time, purge gap = window length; PILOT on each `data_v2` site gives the same n_tr / n_va / test indices as the old fraction code (assert equal, all 8 sites).
+  2. `grep -rn "0\.7\b\|0\.85\|SPLIT=\|SPLIT\[" scripts/` -> no split fraction left (unrelated hits like `02_verify_raw.py` frac or `21_coast_distance` radius explained).
+  3. Smoke run unchanged: `py scripts/07_run_benchmark.py --sites A --models Mamba --seeds 1 --epochs 1 --max-batches 2 --out <scratch>/runs.csv` runs; selftests of 08, 11, 22, 23, 26 pass.
+  4. HANDOFF §7 checks (1), (2), (8) with real output; (3), (4) NOT_VERIFIED; (5)-(7) N/A.
+- allowed_paths: `scripts/04_data_pipeline.py`, `scripts/17_backtest_2016.py`, `scripts/27_loso_scaler.py`, `scripts/32_shap_validate.py`, `scripts/28_references.py`
