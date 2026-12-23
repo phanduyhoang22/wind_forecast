@@ -57,7 +57,7 @@ The MinMax scaler is fitted on the train rows only.
 Exact time grid, time zone and grid cell, 18 attributes, NaN count, physical ranges, constant runs, linear interpolation, label leak, and surface-pressure continuity from the last to the first raw row. Thresholds are named constants with their reasons in the script. They were chosen from 56 local site-years of 2016-2018, rows before 2019 only.
 
 ## Files
-`data_redesign/<id>_15min.npz` (git-ignored, to be copied to the User's private Drive, not done as of 2026-12-23), same layout as the pilot: `X` (rows x 31, float32), `time` (int64, ns, local), `cols` (names). `_summary_redesign.csv` holds the counts and the 2007-2018 wind statistics.
+`data_redesign/<id>_15min.npz` (git-ignored, copied with the 150 raw files to the User's private Drive, folder `wind_forecast_redesign_backup`, 2026-12-23), same layout as the pilot: `X` (rows x 31, float32), `time` (int64, ns, local), `cols` (names). `_summary_redesign.csv` holds the counts and the 2007-2018 wind statistics.
 
 | columns | unit |
 |---|---|

@@ -880,7 +880,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - last_update: 2026-12-23
 
 ## T46 — Google Drive inventory, cleanup list and backup of the redesign data
-- owner: Leader (Colab, User for the upload and the trash) + qa | priority: P0 | status: IN_QA (2026-12-23, Leader: backup uploaded, waits for qa) | history: IN_PROGRESS (2026-12-23, Leader) | attempt_count: 1 | flow: full loop
+- owner: Leader (Colab, User for the upload and the trash) + qa | priority: P0 | status: APPROVAL_PENDING (2026-12-23 23:07, Leader: qa PASS on `39efa7d`, waits for the Director) | history: IN_QA (2026-12-23, Leader) | history: IN_PROGRESS (2026-12-23, Leader) | attempt_count: 1 | flow: full loop
 - goal: a checked second copy of the 150 raw files and the built data; a cleanup list the User can approve.
 - scope: read-only inventory of `MyDrive/WIND_FORECAST_DATA/`; backup into the new folder `MyDrive/wind_forecast_redesign_backup/` on the account connected to Colab. Decision lines of 2026-12-23 (User) and 22:26, 22:34 apply.
 - out of scope: anything on Drive outside these two folders, model runs, sharing changes. The Leader removes nothing on Drive.
@@ -902,4 +902,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 | 2 | `scripts/` (7 files) | 0.1 MB | 2026-11-08 | first version, runs use the git clone | equal (MD5) to git commit `9918c02` |
 | 3 | `results/models_loso_4fold/` (110) and `results/preds_loso_4fold/` (100) | 35.2 MB | 2026-11-16 | content duplicates, but STATUS calls this snapshot frozen: Leader advises to keep | every file equal (MD5) to one in `results/models_loso/`, `results/preds_loso/` |
 - backup evidence (2026-12-23, Leader): uploaded with rclone 1.76.1 (installed with winget; User signed in, scope `drive.file`, config outside the repo, to be deleted after T46). `rclone check` -> 24 matching files, 0 differences. Read back on Colab from Drive: 24 files, 518.5 MB; 150 raw files in the zips, 0 missing or extra, 0 SHA-256 mismatch against the manifest; 21 of 21 entries of `SHA256SUMS.txt` match (10 zips, 10 `.npz`, summary). Folder and all files: one permission each (user, owner), parent `MyDrive`. The Drive `manifest.csv` equals the committed one except CRLF line ends. Cleanup rows 1 and 2 still on Drive at the last look, the User has not trashed them yet.
+- qa (2026-12-23, `39efa7d`): PASS, own code. Drive SHA-256 of 24/24 files equal the local package; 150/150 zip members equal the committed manifest; built files equal `data_redesign/`; restore test from Drive of `raw_C4.zip` and `raw_O1.zip`, 15/15 members each; 25 items with one permission (user, owner); mandatory checks 1-9 pass (24: 62 PASS, 3 WARN, 1 known FAIL, 3 NOT_VERIFIED). NOT_VERIFIED by qa: everything inside `WIND_FORECAST_DATA` (inventory, free space, MD5 claims of cleanup rows 1-3 are the Leader's Colab reading only), Colab status cell.
+- findings: QA-T46-01 low, `PROVENANCE.md` said the copy was not done: fixed by the Leader after qa in the repo and on Drive, not re-checked by qa. QA-T46-02 info, `SHA256SUMS.txt` lists 21 of 24 files (not `manifest.csv`, `PROVENANCE.md`, itself): no change.
+- open: the User trashes cleanup rows 1 and 2 (both still on Drive 2026-12-23 23:07); the Leader deletes the rclone config (token) once T46 is DONE.
 - last_update: 2026-12-23
