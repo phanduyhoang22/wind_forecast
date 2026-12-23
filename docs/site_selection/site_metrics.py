@@ -66,19 +66,27 @@ def nearest_mainland(lat, lon, r=1.5, step=0.01):
     return float(d[i]), float(la[i]), float(lo[i])
 
 
+def border_margin_km(lat, lon):
+    """Khoang cach (km) tu diem bo den nguong gan nhat cua pdp8_region (nguong kinh do chi dung o phia nam 14.58 N)."""
+    m = min(abs(lat - t) for t in (19.97, 17.17, 14.58)) * 111.0
+    if lat < 14.58:
+        m = min(m, abs(lon - 107.57) * 111.0 * math.cos(math.radians(lat)))
+    return m
+
+
 def pdp8_region(lat, lon):
-    """Vung PDP8 cua o bien = vung cua diem dat lien gan nhat (rule.md muc 3.5). Bien gioi vung tren bo: rule.md."""
-    if lat >= 19.95:
+    """Vung PDP8 cua o bien = vung cua diem dat lien gan nhat (rule.md muc 3.5; tinh theo vung: QD 262 Phu luc II Bang 2)."""
+    if border_margin_km(lat, lon) < 10:
+        return "ambiguous"
+    if lat >= 19.97:
         return "Bac Bo"
-    if lat >= 16.20:
+    if lat >= 17.17:
         return "Bac Trung Bo"
-    if lon < 107.58:
-        return "Nam Bo"
-    if lat >= 12.87:
+    if lat >= 14.58:  # phai xet truoc nguong kinh do: bo Quang Tri co lon < 107.57
         return "Trung Trung Bo"
-    if lat < 11.83:
-        return "Nam Trung Bo"
-    return "ambiguous"  # Khanh Hoa: chua xac minh thuoc Trung Trung Bo hay Nam Trung Bo
+    if lon < 107.57:
+        return "Nam Bo"
+    return "Nam Trung Bo"
 
 
 def regime(on_land, coast_km, elev_m, province, lf3x3):
@@ -134,6 +142,7 @@ if __name__ == "__main__":
             dm, lam, lom = nearest_mainland(s.lat, s.lon)
             row["pdp8_region"] = pdp8_region(lam, lom)
             row["mainland_pt"] = f"{dm:.1f} km at {lam:.3f},{lom:.3f}"
+            row["border_km"] = round(border_margin_km(lam, lom), 1)
             assert row["pdp8_region"] == s.pdp8_region, (s.id, row["pdp8_region"])
         if gwa:
             row["gwa_pt"], row["gwa_3km"] = round(gwa(s.lat, s.lon), 2), round(gwa(s.lat, s.lon, 1.5), 2)
@@ -145,9 +154,12 @@ if __name__ == "__main__":
         assert reg == s.regime, (s.id, reg, s.regime)
         if gwa:
             assert abs(row["gwa_pt"] - s.gwa_100m_ms) < 0.011 and abs(row["gwa_3km"] - s.gwa_100m_3km_ms) < 0.011, s.id
-    # tu kiem tra luat vung PDP8 tren diem bien biet truoc
-    assert [pdp8_region(*p) for p in [(20.7, 106.8), (16.8, 107.3), (13.8, 109.2), (11.3, 108.9), (12.3, 109.2), (10.4, 107.2)]] == [
-        "Bac Bo", "Bac Trung Bo", "Trung Trung Bo", "Nam Trung Bo", "ambiguous", "Nam Bo"]
+    # tu kiem tra luat vung PDP8 tren diem bo biet truoc: Hai Phong, Ha Tinh, Quang Tri, Da Nang, Binh Dinh, Khanh Hoa,
+    # Binh Thuan, Vung Tau, Ca Mau; roi 4 diem sat 4 ranh gioi -> ambiguous
+    assert [pdp8_region(*p) for p in [(20.7, 106.8), (18.4, 105.9), (16.8, 107.3), (16.1, 108.25), (13.8, 109.2), (12.3, 109.2),
+                                      (11.3, 108.9), (10.4, 107.2), (8.6, 104.8)]] == [
+        "Bac Bo", "Bac Trung Bo", "Trung Trung Bo", "Trung Trung Bo", "Nam Trung Bo", "Nam Trung Bo", "Nam Trung Bo", "Nam Bo", "Nam Bo"]
+    assert {pdp8_region(*p) for p in [(19.95, 106.0), (17.2, 106.95), (14.55, 109.08), (10.55, 107.6)]} == {"ambiguous"}
     # tu kiem tra: o pilot B (C1), F (C3) khop pilot_8site/results/coast_distance.csv
     pilot = pd.read_csv(os.path.join(ROOT, "pilot_8site", "results", "coast_distance.csv")).set_index("site")
     got = {r["id"]: r["coast_km"] for r in out}

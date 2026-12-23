@@ -1,7 +1,7 @@
 # Frozen site-selection rule (M28, T39)
 
 Status: FROZEN by the commit that adds this file (2026-12-21), before any SEA-WTK gate download.
-Any change after this commit needs a `/meeting` and is disclosed in the paper as a deviation.
+Any change after this commit needs a `/meeting` and is disclosed in the paper as a deviation. Rule 3.5 was corrected on 2026-12-23, before any gate download (section 6).
 Inputs: `docs/site_selection/candidates.csv` (22 rows, 20 active, 2 DROPPED). Evidence: `dossier.md`.
 Reproduce the geography columns: `py docs/site_selection/site_metrics.py [--gwa <VNM_wind-speed_100m.tif>]`.
 
@@ -37,16 +37,16 @@ Computed by `site_metrics.regime()` from the grid-cell centre:
 4. No mean-wind threshold. The relevance criterion replaces it (this resolves QA-M28-02). Mean wind is reported only.
 5. Offshore region assignment (QA-T39-03). A sea cell belongs to the PDP8 region (Decision 262/QD-TTg, Phu luc II, Bang 1 regions) of its nearest mainland coast point P.
    - P = nearest land point of a land piece that touches the edge of a +-1.5 deg window around the cell (islands inside the window are skipped); `site_metrics.nearest_mainland()`, global-land-mask, 0.01 deg grid.
-   - Region of P, in this order (`site_metrics.pdp8_region()`):
-     1. lat >= 19.95 -> Bac Bo (coast Quang Ninh to Ninh Binh);
-     2. lat >= 16.20 -> Bac Trung Bo (coast Thanh Hoa to Thua Thien Hue);
-     3. lon < 107.58 -> Nam Bo (coast Ba Ria - Vung Tau to Kien Giang);
-     4. lat >= 12.87 -> Trung Trung Bo (coast Da Nang to Phu Yen);
-     5. lat < 11.83 -> Nam Trung Bo (coast Ninh Thuan, Binh Thuan);
-     6. otherwise (Khanh Hoa coast) -> ambiguous: the cell fails rule 3.1(b) until the PDP8 region of Khanh Hoa is confirmed.
-   - The thresholds are the approximate coastal borders Ninh Binh/Thanh Hoa (19.95 N), Thua Thien Hue/Da Nang (Hai Van, 16.20 N), Binh Thuan/Ba Ria - Vung Tau (107.58 E), Phu Yen/Khanh Hoa (12.87 N) and Khanh Hoa/Ninh Thuan (11.83 N). They and the province-to-region lists are worker knowledge, NOT_VERIFIED against the PDP8 region list (Decision 500/QD-TTg not opened); pre-2025 provinces are used, as in Decision 262.
-   - If P lies within 10 km of a threshold, the cell is ambiguous and fails rule 3.1(b).
-   - Result (`py docs/site_selection/site_metrics.py`, column `pdp8_region` in `candidates.csv`): O1 Bac Bo (P 20.684, 106.799; 58.5 km), O2 Nam Trung Bo (P 11.050, 108.480; 21.2 km), O3 Nam Trung Bo (P 11.302, 108.941; 98.1 km), O4 Nam Bo (P 9.360, 106.190; 46.1 km), O5 Nam Bo (P 10.380, 107.260; 29.8 km), O6 Bac Trung Bo (P 16.790, 107.330; 21.9 km). Smallest margin to a threshold: O5, 0.32 deg lon (~35 km) from 107.58 E. The labels used in round 1 do not change; O6 Bac Trung Bo has 0 MW in Bang 17 and stays DROPPED.
+   - Region of P (`site_metrics.pdp8_region()`). If P lies within 10 km of a threshold below, the cell is ambiguous and fails rule 3.1(b). Otherwise, in this order:
+     1. lat >= 19.97 -> Bac Bo (coast Quang Ninh to Ninh Binh);
+     2. lat >= 17.17 -> Bac Trung Bo (coast Thanh Hoa, Nghe An, Ha Tinh, Quang Binh);
+     3. lat >= 14.58 -> Trung Trung Bo (coast Quang Tri, Thua Thien Hue, Da Nang, Quang Nam, Quang Ngai);
+     4. lon < 107.57 -> Nam Bo (coast Ba Ria - Vung Tau, TP.HCM to Kien Giang, Ca Mau);
+     5. otherwise -> Nam Trung Bo (coast Binh Dinh, Phu Yen, Khanh Hoa, Ninh Thuan, Binh Thuan).
+   - Step 3 must come before step 4, because the Quang Tri coast also has lon < 107.57.
+   - Province-to-region lists: Decision 262/QD-TTg, Phu luc II, Bang 2 (quoted in `dossier.md` section 2). Bang 1 (offshore) uses the same region names but does not list provinces. Pre-2025 provinces are used, as in Decision 262.
+   - Border coordinates: approximate, rounded to 0.01 deg, read from OpenStreetMap administrative boundaries (ODbL, 2026-12-23; way ids in `dossier.md` section 2): Ninh Binh/Thanh Hoa 19.967 N, 106.025 E; Quang Binh/Quang Tri 17.165 N, 106.992 E; Quang Ngai/Binh Dinh 14.578 N, 109.082 E; Binh Thuan/Ba Ria - Vung Tau 10.567 N, 107.570 E. The 2025 mergers removed the Quang Binh/Quang Tri province border, so that point is a commune border (Sen Ngu/Vinh Hoang); that Vinh Hoang was in Quang Tri before 2025 is worker knowledge, NOT_VERIFIED.
+   - Result (`py docs/site_selection/site_metrics.py`, columns `pdp8_region`, `mainland_pt`, `border_km`): O1 Bac Bo (P 20.684, 106.799; 58.5 km), O2 Nam Trung Bo (P 11.050, 108.480; 21.2 km), O3 Nam Trung Bo (P 11.302, 108.941; 98.1 km), O4 Nam Bo (P 9.360, 106.190; 46.1 km), O5 Nam Bo (P 10.380, 107.260; 29.8 km), O6 Trung Trung Bo (P 16.790, 107.330; 21.9 km). Smallest margin to a threshold: O5, 33.8 km (0.31 deg lon) from 107.57 E. O6 Trung Trung Bo has 0 MW in Decision 1509 Bang 17 (its block moved to Nam Bo) and stays DROPPED.
 
 ## 4. Gate (train years only)
 
@@ -70,7 +70,7 @@ Nothing else from 2016-2017 (mean, variance, skill) is used for selection.
 | highlands | T1 (pilot G, Huong Hoa), T2 Ia Pet - Dak Doa, T3 Ea Nam; reserves T4 Dak Song, T5 Cuu An |
 | offshore | O1 (pilot H, Gulf of Tonkin), O2 La Gan, O5 Ba Ria - Vung Tau; reserves O3 (pilot D shelf), O4 Mekong shelf |
 
-DROPPED before the gate: T2P (pilot C cell, relevance), O6 Quang Tri offshore (rule 3.5 region Bac Trung Bo, no PDP8 offshore capacity to 2030).
+DROPPED before the gate: T2P (pilot C cell, relevance), O6 Quang Tri offshore (rule 3.5 region Trung Trung Bo, no PDP8 offshore capacity to 2030).
 
 Algorithm (deterministic):
 1. Each regime has a queue = primaries in order, then reserves in order.
@@ -86,6 +86,7 @@ Algorithm (deterministic):
 - Pilot cells B, D, F, G, H: their SEA-WTK series (2016-2021) were analysed in the pilot, including the pilot gate on 2021 (QA-M28-01). This rule uses train years only.
 - Pilot gate files in `pilot_8site/data_raw_gate/` (git-ignored, file dates 2026-11-14, read-only `ls` and header read 2026-12-21) hold 2021 SEA-WTK series (15 min, 18 attributes) of three cells: `Tram_F_BacLieu_2021` (9.2624, 105.7896; 4.6 km from M1), `Tram_F_TuyPhong_2021` (11.2093, 108.7250; 4.5 km from C2) and `Tram_H_VungTau_2021` (9.8004, 108.5878; >= 109 km from every offshore candidate). These 2021 series, and pilot results computed on them (e.g. pilot r(B, Tuy Phong) = 0.81 on 2021, in the C2 note), were seen before this rule was frozen. They are test-period data and are not used by the gate.
 - Project-to-project and project-to-cell distances (e.g. C3 8.3 km, T2P 15.8 km to the nearest project, M1-M5 35 km, C1-C2 72 km, T2-T5 67 km) were known when the 10 km relevance radius and the 70 km gate distance were set.
+- Rule 3.5 (region of a sea cell) was corrected on 2026-12-23 (QA-T39-05), after Decision 262/QD-TTg Phu luc II Bang 2 was read and before any gate download. The first version took the region borders from worker knowledge: it put Quang Tri and Thua Thien Hue in Bac Trung Bo, Binh Dinh and Phu Yen in Trung Trung Bo, and left Khanh Hoa ambiguous. The 10 km ambiguity rule is unchanged but is now also applied in `site_metrics.pdp8_region()`. One candidate label changed: O6, Bac Trung Bo -> Trung Trung Bo. O1-O5 keep their labels. No active/DROPPED status and no pick order changed (both regions of O6 have 0 MW in Decision 1509 Bang 17). No threshold outside rule 3.5, gate item or candidate changed.
 - All sites lie in one WRF domain. They are not independent, so n = 12 is an upper bound.
 - Pilot coastal threshold change (6.0 -> 5.5 m/s) and the pilot rejection of Bac Lieu / Soc Trang stay disclosed for the pilot. The redesign has no mean threshold.
 

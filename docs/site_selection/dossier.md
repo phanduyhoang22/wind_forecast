@@ -1,7 +1,7 @@
 # Site-finding dossier (M28, T39) — 2026-12-21
 
 Evidence for `candidates.csv` and the frozen rule in `rule.md`. No SEA-WTK data was downloaded and no NREL data API was called in T39.
-All values are from sources opened on 2026-12-21. Quotes marked "(page reader)" were extracted by the web page reader; QA re-checks them verbatim.
+All values are from sources opened on 2026-12-21, except the Decision 262 Bang 2 province list and the OpenStreetMap borders (2026-12-23). Quotes marked "(page reader)" were extracted by the web page reader; QA re-checks them verbatim.
 
 ## 1. Data sources and methods
 
@@ -13,6 +13,7 @@ All values are from sources opened on 2026-12-21. Quotes marked "(page reader)" 
 | OpenTopoData SRTM 90 m, `https://api.opentopodata.org/v1/srtm90m?locations=<lat,lon|...>` | elevation of the 16 land cells | one request, status OK |
 | global-land-mask + `scripts/21_coast_distance.coast_km` | land/sea, coast km, land fraction, nearest land piece | `docs/site_selection/site_metrics.py` |
 | Decisions 768/QD-TTg, 262/QD-TTg, 1509/QD-BCT | PDP8 capacities (section 2) | URLs in section 2 |
+| OpenStreetMap administrative boundaries (ODbL), Overpass API `https://overpass-api.de/api/interpreter` | coastal border points for rule 3.5 (section 2) | four small boundary queries, opened 2026-12-23; scratch only |
 
 Licence note: the Zenodo page states CC BY 4.0; the CSV header says "Creative Commons 4.0 attribution-sharealike international". M28 wrote CC-BY-SA. Cite both until resolved.
 
@@ -32,6 +33,14 @@ Source (Vietnamese): https://caselaw.vn/van-ban-phap-luat/509217-quyet-dinh-so-2
 - Muc II.2: "Tổng công suất điện gió ngoài khơi là 6.000 MW."
 - Phu luc II, Bang 1 "Công suất nguồn điện gió ngoài khơi theo vùng" (added 2023-2030, MW): Bac Bo 2.500; Bac Trung Bo 0; Trung Trung Bo 500; Tay Nguyen 0; Nam Trung Bo 2.000; Nam Bo 1.000; total 6.000.
 - Phu luc II, Bang 2 (onshore + nearshore, cumulative 2030, MW): Bac Lieu 1.210; Tra Vinh 1.130; Tien Giang 250; Ca Mau 1.060; Soc Trang 1.613; Ninh Thuan 1.127; Binh Thuan 907; Binh Dinh 250; Quang Binh 1.130; Quang Tri 1.800; Gia Lai 1.842; Dak Lak 1.375; Dak Nong 730.
+- Phu luc II, Bang 2 "Công suất nguồn điện gió trên bờ (trên đất liền và gần bờ) theo địa phương" groups the provinces by region (read verbatim 2026-12-23, same URL; coastal provinces, pre-2025). Used for rule 3.5:
+  - Bắc Bộ: Quảng Ninh, TP. Hải Phòng, Thái Bình, Nam Định, Ninh Bình
+  - Bắc Trung Bộ: Thanh Hóa, Nghệ An, Hà Tĩnh, Quảng Bình
+  - Trung Trung Bộ: Quảng Trị, Thừa Thiên Huế, TP. Đà Nẵng, Quảng Nam, Quảng Ngãi
+  - Nam Trung Bộ: Bình Định, Phú Yên, Khánh Hòa, Ninh Thuận, Bình Thuận (and Lâm Đồng, inland)
+  - Nam Bộ: TP. Hồ Chí Minh, Bà Rịa - Vũng Tàu, Tiền Giang, Bến Tre, Trà Vinh, Sóc Trăng, Bạc Liêu, Cà Mau, Kiên Giang (and inland provinces)
+- Coastal ends of the region borders (OpenStreetMap, 2026-12-23; `https://www.openstreetmap.org/way/<id>`; each point is within 0.7 km of the global-land-mask coast): Ninh Binh/Thanh Hoa 19.9672, 106.0251 (way 160915260); Quang Binh/Quang Tri 17.1650, 106.9921 (way 1420979680, commune border Sen Ngu/Vinh Hoang because the two provinces merged in 2025); Quang Ngai/Binh Dinh 14.5782, 109.0817 (way 1548583056, now Quang Ngai/Gia Lai); Binh Thuan/Ba Ria - Vung Tau 10.5674, 107.5704 (way 833728154, now Lam Dong/TP.HCM). Sen Ngu was formed from Hung Thuy, Sen Thuy and Ngu Thuy (https://en.wikipedia.org/wiki/Sen_Ng%C6%B0, search extract); that Vinh Hoang was in Quang Tri before 2025 is NOT_VERIFIED.
+- The page lists an amendment of Decision 262: 1682/QD-TTg (2024-12-28). It was not read (NOT_VERIFIED whether it changes Bang 1 or Bang 2).
 - English version (https://english.luatvietnam.vn/cong-nghiep/decision-262-qd-ttg-2024-plan-to-implement-the-national-power-development-master-plan-for-2021-2030-309182-d1.html), Part II.6: North RE centre "In Hai Phong, Quang Ninh, Thai Binh, etc." with "Offshore wind power shall be about 2,000 MW"; South Central and Southern centre "In the area of Ninh Thuan, Binh Thuan, Ba Ria - Vung Tau, Ho Chi Minh City, etc." with "Offshore wind power shall be about 2,000-2,500 MW".
 
 ### Decision 1509/QD-BCT (2025-05-30, implementation plan of the revised PDP8; signed by Vice Minister Nguyen Hoang Long)
@@ -75,7 +84,7 @@ Region of each sea cell = rule 3.5 of `rule.md` (nearest mainland coast point; c
 - O3 = pilot D cell, 10.4920, 109.3011. Nam Trung Bo region, zone-level only. Nearest land: Phu Quy island (~21 km2) at 37.2 km.
 - O4 Mekong shelf, 9.000, 106.400. Nam Bo region (1509 Bang 17: 1,500 MW). TWP "Tra Vinh V4" 2,000 MW planned (imprecise 9.48,106.65); 1509 Bang 20 "TGS Duyen Hai" 2,000 MW (export, no coordinates). Nearest land: islet ~1 km2 at 35.6 km (8.740,106.590, Con Dao group).
 - O5 Ba Ria - Vung Tau offshore, 10.150, 107.400. TWP "Vung Tau" 3,300 MW planned (imprecise 10.1,107.26; 16 km). Nam Bo region. Nearest land: mainland 29.8 km.
-- O6 Quang Tri offshore (Con Co), 16.950, 107.450: DROPPED. Only a developer proposal (TWP "Con Co Island" 1,000 MW planned at 17.14,107.41). 1509 Bang 17 moved the only Trung Trung Bo block to Nam Bo, so its region has 0 MW to 2030. Rule 3.5 assigns it to Bac Trung Bo (nearest mainland point 16.790, 107.330, Quang Tri coast); the PDP8 province list was not read, but Bac Trung Bo and Trung Trung Bo both have 0 MW in Bang 17.
+- O6 Quang Tri offshore (Con Co), 16.950, 107.450: DROPPED. Only a developer proposal (TWP "Con Co Island" 1,000 MW planned at 17.14,107.41). 1509 Bang 17 moved the only Trung Trung Bo block to Nam Bo, so its region has 0 MW to 2030. Rule 3.5 assigns it to Trung Trung Bo (nearest mainland point 16.790, 107.330, Quang Tri coast; Decision 262 Bang 2 lists Quang Tri in Trung Trung Bo). Label corrected from Bac Trung Bo on 2026-12-23 (QA-T39-05); the status does not change.
 
 ## 4. Literature using these sites or regions
 
@@ -89,7 +98,7 @@ All DOIs resolved at https://doi.org (HTTP 302 to the publisher). Crossref `filt
 | Do, Tran, Dang, "Unlocking wind energy potential in data-scarce regions ... Vietnam's Central Highlands", IJCCSM 18(1):629-645, 2026 | 10.1108/IJCCSM-09-2025-0332 | highlands regime (region level) | Crossref metadata only; full text not opened |
 | Pham et al., "Integrated Reanalysis-Based Metocean Characterisation for IEC-Oriented Offshore Wind Screening in the Gulf of Tonkin", Sustainability 18(17):8793, 2026 | 10.3390/su18178793 | O1 region; point CGT 20.39 N, 107.51 E is ~35 km from O1 | ERA5 1993-2024 |
 
-Mai/Tran 2026 retraction: NOT_VERIFIED. The reference is not identified anywhere in the repo (only "Mai/Tran 2026" in HANDOFF/STATUS). A web search and a Crossref query (retraction + wind + Vietnam, 2026) found no matching paper. None of the five DOIs above has a Mai/Tran author pair. The Leader must supply the title or DOI.
+Mai/Tran 2026: identified as Huong Tran Thi Mai, Tien Thanh Nguyen, Minh Thien Bui, Truong An Dang, "A Validated Assessment of Off-Shore Wind Energy Potential in Southern Vietnam Using Bias-Corrected ERA5 Data", Sustainable Marine Structures 8(1):83-93, 2026, DOI 10.36956/sms.v8i1.2774. No retraction notice was found on 2026-12-21: none on the landing page, and Crossref lists 0 updates. The journal's search page returned 404, so a notice published elsewhere on the journal site is not excluded.
 
 ## 5. Open risks
 
