@@ -881,7 +881,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - last_update: 2026-12-23
 
 ## T46 — Google Drive inventory, cleanup list and backup of the redesign data
-- owner: Leader (Colab, User for the upload and the trash) + qa | priority: P0 | status: APPROVAL_PENDING (2026-12-23 23:07, Leader: qa PASS on `39efa7d`, waits for the Director) | history: IN_QA (2026-12-23, Leader) | history: IN_PROGRESS (2026-12-23, Leader) | attempt_count: 1 | flow: full loop
+- owner: Leader (Colab, User for the upload and the trash) + qa | priority: P0 | status: DONE (2026-12-24, Leader: Director APPROVE 2026-12-23 23:51; rclone token file deleted) | history: APPROVAL_PENDING (2026-12-23 23:07, Leader: qa PASS on `39efa7d`) | history: IN_QA (2026-12-23, Leader) | history: IN_PROGRESS (2026-12-23, Leader) | attempt_count: 1 | flow: full loop
 - goal: a checked second copy of the 150 raw files and the built data; a cleanup list the User can approve.
 - scope: read-only inventory of `MyDrive/WIND_FORECAST_DATA/`; backup into the new folder `MyDrive/wind_forecast_redesign_backup/` on the account connected to Colab. Decision lines of 2026-12-23 (User) and 22:26, 22:34 apply.
 - out of scope: anything on Drive outside these two folders, model runs, sharing changes. The Leader removes nothing on Drive.
@@ -905,5 +905,29 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - backup evidence (2026-12-23, Leader): uploaded with rclone 1.76.1 (installed with winget; User signed in, scope `drive.file`, config outside the repo, to be deleted after T46). `rclone check` -> 24 matching files, 0 differences. Read back on Colab from Drive: 24 files, 518.5 MB; 150 raw files in the zips, 0 missing or extra, 0 SHA-256 mismatch against the manifest; 21 of 21 entries of `SHA256SUMS.txt` match (10 zips, 10 `.npz`, summary). Folder and all files: one permission each (user, owner), parent `MyDrive`. The Drive `manifest.csv` equals the committed one except CRLF line ends. Cleanup rows 1 and 2 still on Drive at the last look, the User has not trashed them yet.
 - qa (2026-12-23, `39efa7d`): PASS, own code. Drive SHA-256 of 24/24 files equal the local package; 150/150 zip members equal the committed manifest; built files equal `data_redesign/`; restore test from Drive of `raw_C4.zip` and `raw_O1.zip`, 15/15 members each; 25 items with one permission (user, owner); mandatory checks 1-9 pass (24: 62 PASS, 3 WARN, 1 known FAIL, 3 NOT_VERIFIED). NOT_VERIFIED by qa: everything inside `WIND_FORECAST_DATA` (inventory, free space, MD5 claims of cleanup rows 1-3 are the Leader's Colab reading only), Colab status cell.
 - findings: QA-T46-01 low, `PROVENANCE.md` said the copy was not done: fixed by the Leader after qa in the repo and on Drive, not re-checked by qa. QA-T46-02 info, `SHA256SUMS.txt` lists 21 of 24 files (not `manifest.csv`, `PROVENANCE.md`, itself): no change.
-- open: the User trashes cleanup rows 1 and 2 (both still on Drive 2026-12-23 23:07); the Leader deletes the rclone config (token) once T46 is DONE.
+- open: the User trashes cleanup rows 1 and 2 (both still on Drive 2026-12-23 23:07); rclone config (token) deleted by the Leader 2026-12-24.
 - last_update: 2026-12-23
+
+## T47 — R2a: power target, 16 steps + 6 h, current-power input and score guard in `04` (M31, M32 rule 4, M33)
+- owner: worker + Leader | priority: P0 | status: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
+- goal: `load_site(<redesign id>)` returns everything a redesign model needs, with power as target, and nothing from 2019 on can be scored before the pre-registration. Pilot behaviour stays bit-identical.
+- scope: `scripts/04_data_pipeline.py` only, its `--selftest` included.
+- out of scope: every other script (`07`, `09`, `12` = R2b), rebuild of data, uncertainty margins, model training or scoring, source-only LOSO scaling, RF/LightGBM lags (R2b/R2d).
+- design (Leader; "redesign site" = any id not in `SITES`, as today):
+  1. `turbine_power(ws110, density)` -> % of rated, 0-100. Curve = `pilot_8site/docs/t26_power_curve.csv` (read-only), rated 3370 kW, values above rated clipped. Density correction as in windpowerlib `power_curve_density_correction`: curve speeds shifted per time step by (1.225/density)^p, p = 1/3 up to 7.5 m/s, linear to 2/3 at 12.5 m/s and above; linear interpolation, 0 outside the shifted curve. Vectorised, no windpowerlib import. 110 m speed = mean of the 100 m (`wind_speed`) and 120 m (`ws_120m`) speeds.
+  2. Redesign sites: feature column `power` appended (31 built + 1 = 32); target = `power`; `X[:, power]` and `y` scaled by fixed 0-100, not fitted; other columns MinMax on train rows as now; `y_raw` in % of rated.
+  3. Horizons of the redesign: steps 1-16 plus 24, labels that keep `1h`, `3h`, `4h`, `6h` for steps 4, 12, 16, 24. `MAX_H` stays 24. `HORIZONS` (pilot) unchanged; `d.horizons` is per site. `metrics` takes the horizons (default pilot); `persistence`, `climatology` use the site's own target and horizons.
+  4. `FEATURE_SETS["wind"]` and `["relative"]` contain `power`; W gives 19 columns on a pilot site, 20 on a redesign site. `select_features` stops with the missing names when a requested column is absent; only `power` on a pilot site may be absent.
+  5. Guard: for redesign sites 2019 is `idx_calib`, 2020-2021 is `idx_test` (replaces `idx_locked`; no other script uses it). While module constant `PREREG_COMMIT` is None, reading either, or the 2019+ part of `idx_excluded`, raises an error that names the pre-registration, and `y`, `y_raw` are NaN for every label dated 2019-01-01 07:00 or later. Train and validation labels are unaffected.
+  6. `load_site` picks `data_redesign/` for redesign sites when no `data_dir` is given; an explicit `data_dir` still wins. Redesign results path constant `results_redesign/`; nothing is written there in this task.
+- acceptance_criteria:
+  1. Curve test: power equals reference values produced once with the real windpowerlib (version noted), at least 5 densities from 1.0 to 1.25 and speeds covering below cut-in, the ramp, 7.5-12.5 m/s, rated and above cut-out; the values and the way they were made are in the selftest. Max difference reported, <= 1e-6 % of rated.
+  2. Pilot unchanged: for all 8 pilot sites `X`, `y`, `y_raw`, indices, features, scaler, `metrics`, `persistence`, `climatology` equal those of commit `43bfa26` exactly (`np.array_equal`, NaN equal); `--selftest` of `08`, `11`, `27`, `28`, `29`, `33` exit 0 as in the baseline of 2026-12-24.
+  3. Selftest covers design 2-6 on synthetic data, including label alignment (`y_raw[t, j]` = power at t + k) for all 17 horizons, fixed scaling, 32 and 20 columns, the missing-column stop, the guard closed and open (`PREREG_COMMIT` set and restored inside the test).
+  4. Real files, all 10 sites, read from `D:/Project/wind_forecast/data_redesign` (git-ignored, absent in a worktree): loads, 32 columns, train and validation labels finite and within 0-100, guard closed. Only counts and pass/fail for 2019-2021.
+  5. Peak RAM and load time for one real site reported. The selftest stays about a minute or less.
+  6. Existing comments kept, Vietnamese comments, smallest diff.
+- mandatory checks: HANDOFF 2026-12-23 23:10 section 7, items 1-9, each run by worker and qa with real output, else `NOT_VERIFIED`. Items 1, 8 and 9 need git-ignored files: run them in `D:/Project/wind_forecast`, not in the worktree. Independent slow checks run in parallel, none skipped.
+- dependencies: T45 | allowed_paths: `scripts/04_data_pipeline.py`
+- known consequence for R2b: `07` and `09` pass the pilot `--data-dir` default explicitly and read `idx_test`; on a redesign site they now stop instead of scoring 2019.
+- last_update: 2026-12-24
