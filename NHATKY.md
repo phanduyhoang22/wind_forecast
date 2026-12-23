@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-23 20:15 — director — duyệt T44 và phần code T45
+- Làm được: APPROVE T44 (`25d59cc`, `129efa6`) và T45 phần a (`49d5b80`). Tự kiểm: 150/150 hash khớp, selftest `35`, `02`, `03`, `04` OK, đọc diff, thử merge không xung đột.
+- Quyết định: không sửa code cho QA-T44-05, qa phần b kiểm thêm chỗ nối áp suất; phép thử khóa 2019-2021 trên file thật không bắt buộc trước khi dựng, vẫn ghi NOT_VERIFIED; QA-T45-06 phải sửa trước khi chạy script nào trên trạm mới.
+- Dở dang / bước tiếp: Leader merge `49d5b80`, chạy `02 --redesign` (thoát mã 0) rồi `03 --redesign`, qa dữ liệu dựng, chép lên Drive riêng. Dữ liệu gốc chưa có bản sao lưu.
+- Mở chat tiếp: /role leader T45
+
 ## 2026-12-23 20:07 — leader — T44 tải đủ 150 file, T45 xong phần code
 - Làm được: viết contract T44, T45, thêm giai đoạn thiết kế lại vào ROADMAP (`760a29f`). T44: code qa PASS, merge `0400c9e`; tải đủ 150/150 file 2007-2021 của 10 trạm, manifest `129efa6`, qa dữ liệu PASS. T45 phần code: qa PASS vòng 2 (`49d5b80`), chưa merge.
 - Kiểm chứng: file `utc=true` của C1 2017 khớp hoàn toàn file giờ địa phương sau khi dịch 7 giờ (0/630.720 ô khác), xác nhận quy tắc sửa ngày M32.
