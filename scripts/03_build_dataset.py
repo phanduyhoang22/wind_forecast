@@ -173,7 +173,8 @@ def build_redesign(files, site):
     raw = raw[raw.index < "2022-01-01"]                  # 7 h cuoi cua nam UTC 2021, ngoai giai doan
     if not raw.index.equals(pd.date_range(raw.index[0], raw.index[-1], freq="15min")):
         raise ValueError("cac nam khong lien tuc: {}".format(list(files)))
-    feat = build(raw).iloc[LAG_ROWS:]
+    with np.errstate(divide="ignore"):                   # gio = 0 -> log = -inf, build() da kep; canh bao se lo gia tri nam khoa
+        feat = build(raw).iloc[LAG_ROWS:]
     bad = int((~np.isfinite(feat.to_numpy(float))).sum())
     if bad:
         raise ValueError("{} o NaN trong dac trung".format(bad))
