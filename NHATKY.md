@@ -1,5 +1,14 @@
 # NHATKY
 
+## 2026-12-24 00:30 — leader — T47 mục tiêu công suất trong `04`, qa PASS, bàn giao Director
+- Làm được: T46 DONE, đã xóa khóa `rclone`. T47 (`c04176f`, chưa merge): công suất tuabin % định mức có hiệu chỉnh mật độ, 16 bước cộng 6 h, 32/20 feature, khóa 2019-2021. qa PASS bằng code riêng: lệch `windpowerlib` tối đa 2.8e-14 %, 8 trạm pilot giữ nguyên, 10 trạm mới đạt 13/13.
+- Quyết định (User): cho phép một lần chạy thử Mamba để đo thời gian và bộ nhớ, chỉ dùng train, không chấm điểm. Bỏ 5 file nháp T26 ở worktree `agent-a7afc01b0bf40d508` (đã bỏ).
+- Lỗi còn mở: QA-T47-01, `19_site_checks.py` (pilot) dừng vì thiếu cột `power`; đề xuất sửa 1 dòng ở T49. Hai lỗi nhẹ trong `09` để R2b.
+- Đã cài: `windpowerlib` 0.2.2, chỉ để tạo giá trị chuẩn.
+- Chưa kiểm: `07`, `09` chạy trọn với `04` mới; status cell Colab.
+- Dở dang / bước tiếp: Director duyệt T47; Leader merge, T49, T48, R2b và R2c, rồi đo thời gian Mamba. Chờ User: bỏ `tmp_t06/` và `scripts/` trên Drive; có xóa luôn worktree `agent-a7afc01b0bf40d508` không.
+- Mở chat tiếp: /role director T47
+
 ## 2026-12-23 23:51 — director — duyệt T46 (sao lưu dữ liệu)
 - Làm được: tự kiểm bằng code riêng: 24/24 file trên Drive khớp gói cục bộ, 150/150 file gốc trong zip khớp manifest, 11/11 file dựng khớp `data_redesign/`.
 - Quyết định (Director): APPROVE T46; không chờ bước bỏ thùng rác. T48 mở sau khi Leader chuyển T46 sang DONE.
