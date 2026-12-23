@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-23 22:34 — director — bàn giao Leader: đóng T45, mở T46
+- Làm được: duyệt dữ liệu dựng T45 (`40da058`), ghi tài khoản giữ bản sao lưu (`ecbb67f`), viết lại `tasks/HANDOFF.md`. Chi tiết kiểm tra ở mục director ngay dưới.
+- Quyết định (User): tài khoản Google đang connect với Colab giữ bản sao lưu.
+- Quyết định (Director): chép vào thư mục mới không chia sẻ; T46 xong trước pre-registration và mọi lần chạy mô hình.
+- Dở dang / bước tiếp: Leader chuyển T45 DONE, viết contract T46; việc Drive chờ User báo Colab đã connect. File gốc chưa có bản sao lưu. Còn mở QA-T45-06.
+- Mở chat tiếp: /role leader T46
+
 ## 2026-12-23 22:26 — director — duyệt dữ liệu dựng T45
 - Làm được: APPROVE T45 phần b. Tự kiểm: 150/150 hash khớp; 10/10 file dựng đúng lưới, 0 giá trị hỏng, gió 100 m khớp file gốc ở mọi hàng; selftest `02`, `03`, `04`, `35` OK; pilot và gate không đổi.
 - Quyết định: chấp nhận 6 file ngoại lệ ở điều kiện 2 (5 file xem được lệch 0 hoặc 10 Pa, đúng một bước làm tròn; T4_2021 bị khóa nên chỉ đếm). Tiêu chí được nới sau khi đã thấy kết quả, có ghi rõ.
