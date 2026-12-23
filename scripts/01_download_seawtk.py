@@ -89,7 +89,7 @@ def build_url(lat, lon, year, interval, api_key, email, full_name, affiliation):
 
 
 def download_one(url, dest):
-    req = urllib.request.Request(url, headers={"User-Agent": "wind-forecast-research/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "python-urllib/3"})
     try:
         with urllib.request.urlopen(req, timeout=300) as r:
             body = r.read()
