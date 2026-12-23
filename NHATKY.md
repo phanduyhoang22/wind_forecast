@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-23 22:54 — director — họp M33 (feature), M34 (dự án cũ), bàn giao Leader
+- Làm được: họp với qa và worker, biên bản M33, M34 (`bd62a88`); ghi quyết định vào STATUS; viết lại `tasks/HANDOFF.md`. Chưa xóa gì.
+- Quyết định (User, M33 D): chỉ thêm công suất hiện tại, thành 32 feature cho từng trạm và 20 cho LOSO; không thêm gió 110 m, NWP, trạm lân cận.
+- Quyết định (User, M34 D): lấy code, phương pháp, lưới tham số; không dùng lại kết quả, trọng số và `tuned.json` của pilot. Xóa 20 worktree cũ và 1 thư mục rỗng, 16 CSV pilot, `pilot_8site/data`, `pilot_8site/model`, 4 file `.err` (khoảng 7 GB), làm sau T46.
+- Phát hiện: `07` và `09` sẽ chấm điểm năm 2019 trên trạm mới; phải chặn trước khi chạy mô hình.
+- Dở dang / bước tiếp: Leader xong T46, viết T47 (sửa `04`: công suất, 16 bước cộng 6 h, chặn 2019) và T48 (dọn). Chờ User: ngoại lệ đo thời gian Mamba, 5 file nháp ở worktree `agent-a7afc01b0bf40d508`.
+- Mở chat tiếp: /role leader T47
+
 ## 2026-12-23 22:34 — director — bàn giao Leader: đóng T45, mở T46
 - Làm được: duyệt dữ liệu dựng T45 (`40da058`), ghi tài khoản giữ bản sao lưu (`ecbb67f`), viết lại `tasks/HANDOFF.md`. Chi tiết kiểm tra ở mục director ngay dưới.
 - Quyết định (User): tài khoản Google đang connect với Colab giữ bản sao lưu.
