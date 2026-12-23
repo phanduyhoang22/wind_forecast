@@ -770,3 +770,17 @@ Common acceptance criteria for all: pre-registration (variants, metrics, Holm fa
   3. Smoke run unchanged: `py scripts/07_run_benchmark.py --sites A --models Mamba --seeds 1 --epochs 1 --max-batches 2 --out <scratch>/runs.csv` runs; selftests of 08, 11, 22, 23, 26 pass.
   4. HANDOFF §7 checks (1), (2), (8) with real output; (3), (4) NOT_VERIFIED; (5)-(7) N/A.
 - allowed_paths: `scripts/04_data_pipeline.py`, `scripts/17_backtest_2016.py`, `scripts/27_loso_scaler.py`, `scripts/32_shap_validate.py`, `scripts/28_references.py`
+
+## T42 — Gate download 2016-2017 + gate script for the 12-site set (M28)
+- owner: worker + Leader | priority: P0 | status: TODO (2026-12-23, Leader: contract drafted; starts only after T39 is qa PASS, Director APPROVE and merged) | flow: full loop
+- goal: apply the frozen rule `docs/site_selection/rule.md` (sections 4-5) to the 20 active candidates and give the User the accepted 12 sites, the rejected ones with the failed gate item, and the r and distance matrices.
+- scope: (a) worker: gate script `scripts/34_site_gate.py` that reads coordinates and pick order from `docs/site_selection/candidates.csv`, downloads the 15 non-pilot active candidates for 2016 and 2017 by reusing `build_url` / `download_one` / `sniff` of `scripts/01_download_seawtk.py`, reads the pilot cells C1, C3, T1, O1, O3 (B, F, G, H, D) from `pilot_8site/data_raw_2016/` (2016) and `pilot_8site/data_raw/` (2017 only), and runs G0-G4 and the round algorithm exactly as written; `--selftest` on synthetic series, no network; (b) Leader: after qa PASS of the code, one probe request (one site-year; record size and seconds), then the remaining 29 requests; then the gate run; then qa of the result.
+- out of scope: model runs, features, any year other than 2016-2017, any change of rule.md thresholds, pick order or candidates (needs `/meeting`), edits to `pilot_8site/`.
+- acceptance_criteria:
+  1. `--selftest` covers: each of G0-G4 rejecting a constructed case, a reserve taken after a primary fails, an exhausted queue reported as a shortfall, and rows outside 2016-2017 rejected.
+  2. The regime label and relevance are recomputed on the cell coordinates in the returned CSV header, not on the requested point.
+  3. Raw files only in the new git-ignored root folder `data_raw_sites/`; 30 files; `git status --short` shows no data file; no key or email in any file, log or printed URL.
+  4. Outputs `docs/site_selection/gate_result.csv` (per candidate: decision, failed item, value), `gate_r.csv`, `gate_dist.csv`; qa recomputes r and distances independently from the raw files and gets the same accepted list.
+  5. HANDOFF §7 checks 1-4 and 7-8 (tasks/HANDOFF.md 2026-12-21 23:50) with real output; the rule commit and its T39 round 3 correction are both earlier than every file time in `data_raw_sites/`.
+- allowed_paths: `scripts/34_site_gate.py`, `docs/site_selection/gate_*.csv`; Leader only: `data_raw_sites/`
+- budget: 30 NREL requests (free), about 150 MB, 3 fix rounds.
