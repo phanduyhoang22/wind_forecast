@@ -794,7 +794,7 @@ Common acceptance criteria for all: pre-registration (variants, metrics, Holm fa
 - budget: 30 NREL requests (free), about 150 MB, 3 fix rounds.
 
 ## T43 — Corrected M3 (M3B) and re-gate (M29 option B)
-- owner: worker + Leader | priority: P0 | status: IN_PROGRESS (2026-12-23, Leader: worker round 1 started) | flow: full loop
+- owner: worker + Leader | priority: P0 | status: READY_FOR_QA (2026-12-23, Leader: worker round 1 `e76de03`; pre-check: diff read, 36 nodes, mean 10.209244,106.862110, nearest turbine 0.923 km, selftest OK; `PROJECT_KM` M3B = 1.0 = 0.923 rounded up) | flow: full loop
 - goal: replace the wrong M3 project point by the M29 point, committed before its download, and re-run the unchanged gate once.
 - scope: (a) worker: `candidates.csv` M3 pick -> DROPPED, new row M3B (mekong, R1, 10.2092, 106.8621, own geography columns); `m3b_osm_nodes.csv` (36 node ids, lat, lon, cluster, ODbL note) whose rounded mean is asserted in `site_metrics.py`; `34_site_gate.py` queue selftest and `PROJECT_KM` for M3B, plus the two asserts of QA-T42-01 (moved cell label/region, regime order); `rule.md` queue, row count and deviation note (M29, made after the first gate result was seen); `dossier.md` M3 entry; copies of the first gate outputs as `gate_round1_{result,r,dist}.csv`; (b) Leader after qa PASS and merge: 2 NREL requests (M3B 2016, 2017), one gate run; then qa of the result.
 - out of scope: thresholds, pick order, any other candidate row, `gate_elev.csv`, `pilot_8site/`, model runs.
