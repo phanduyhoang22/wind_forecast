@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-23 20:07 — leader — T44 tải đủ 150 file, T45 xong phần code
+- Làm được: viết contract T44, T45, thêm giai đoạn thiết kế lại vào ROADMAP (`760a29f`). T44: code qa PASS, merge `0400c9e`; tải đủ 150/150 file 2007-2021 của 10 trạm, manifest `129efa6`, qa dữ liệu PASS. T45 phần code: qa PASS vòng 2 (`49d5b80`), chưa merge.
+- Kiểm chứng: file `utc=true` của C1 2017 khớp hoàn toàn file giờ địa phương sau khi dịch 7 giờ (0/630.720 ô khác), xác nhận quy tắc sửa ngày M32.
+- Quyết định (User): qa PASS thì merge và tải luôn, không chờ Director.
+- Chưa kiểm: phép thử khóa 2019-2021 của `03` trên file thật (auto mode chặn lệnh của qa, không chạy lại); chưa dựng dataset 150 file; dữ liệu gốc chưa có bản sao lưu.
+- Dở dang / bước tiếp: Director duyệt T44 và code T45; sau đó Leader merge, chạy `02 --redesign`, `03 --redesign`, qa dữ liệu dựng.
+- Mở chat tiếp: /role director T44
+
 ## 2026-12-23 18:25 — director — duyệt gate, đề bài công suất gió, quy tắc dữ liệu
 - Làm được: duyệt T42, T43 (`d183a18`); họp M30, M31, M32 (biên bản ở `tasks/MEETINGS.md`). Chưa tải thêm file dữ liệu nào.
 - Quyết định (User): 10 trạm là danh sách cuối; đề bài chuyển sang dự báo công suất gió trong ngày (M31 phương án E); chạy theo hai bậc lõi và mở rộng (M30 phương án A); làm dữ liệu trước.

@@ -1,64 +1,62 @@
-# HANDOFF — 2026-12-23 18:25 — director — to the Leader: contracts T44 (download) and T45 (verify and build)
+# HANDOFF — 2026-12-23 20:07 — leader — to the Director: approve T44 (data) and T45 part a (code)
 
 Overwritten by `/handoff`. The next chat gets this file at start (hook `session_start.py`). Facts only; write "none" instead of deleting a section.
 
 ## 1. Current task
-- task_id / state / path (light | full): T44 (download 2007-2021) and T45 (raw verification and dataset build), no contract yet, full loop, may run in parallel. T42 and T43 approved by the Director; their status fields still say APPROVAL_PENDING, the Leader sets them to DONE. T26 phase B ON_HOLD (superseded site set).
-- contract: to be written from `tasks/MEETINGS.md` "## M32" (9 rules), "## M30" (conditions 1-6), "## M31" (points 1-8); decision lines in STATUS "Approved decisions".
-- branch / worktree / last commit: `main`, pushed; the commit of this handoff. No code was changed in this chat.
-- final sites: M1, M3B (mekong); C1, C3, C4 (central_coast); T1, T2, T4 (highlands); O1, O2 (offshore).
+- task_id / state / path (light | full): T44 APPROVAL_PENDING (code and data, both qa PASS); T45 part a APPROVAL_PENDING (code, qa PASS round 2), part b (150-file verification and build) not started. Both full loop.
+- contract: `tasks/STATUS.md` sections T44, T45 and "Mandatory checks shared by T44 and T45".
+- branch / worktree / last commit: T44 is on `main` (code merge `0400c9e`, made before the Director step on the User's instruction; manifest `129efa6`). T45 is on `worktree-agent-a67cbfdbcf6ffb8d5`, `49d5b80`, not merged. `main` is pushed.
 
 ## 2. Verified (command -> real output)
-- `py scripts/24_shift_check.py --full` -> `tong: 64 PASS, 1 WARN, 1 FAIL, 3 NOT_VERIFIED`; FAIL = known `shap_importance_{s1,s2}`; WARN = 17 extra worktrees.
-- `py docs/site_selection/site_metrics.py` -> `selftest: dat (23 ung vien, gwa=bo qua)`; `py scripts/34_site_gate.py --selftest` -> `selftest OK: G0-G4, ...`.
-- `py scripts/02_verify_raw.py` -> `KET LUAN: du lieu DUNG DUOC, ...`; `py scripts/04_data_pipeline.py --selftest` -> `selftest OK: REDESIGN moc 2018/2019/2020, PILOT == phan so cu tren 8 tram`.
-- `git rev-parse pilot-8site` -> `683e7e6297d1e3afaac7ec172be6e2a78be4a03b`; pilot diff except R100 -> empty.
-- inline: `gate_round1_*` equal `e4ef3e4` apart from line endings; 10 accepted sites: highest r 0.7769, smallest within-regime distance 157.4 km.
-- inline, year wrap, 16 candidates 2016/2017: surface pressure last row vs first row of a file 0-10 Pa apart; 06:45 to 07:00 on 1 January 520-680 Pa.
-- inline, gate r on the 20 active candidates with corrected dates: old matrix reproduced (max diff 4e-16), max change 0.0008, no pair crosses 0.80.
-- inline, month joins, 10 sites, 2016-2017: median 15-min wind step 0.32 m/s at UTC month starts, 0.65 at the year start, 0.12 on other days.
-- Inline scripts were not saved; T45 needs committed tests for the wrap and the joins.
+Run by the Leader in this chat:
+- `py scripts/24_shift_check.py --full` (start of shift) -> `tong: 64 PASS, 1 WARN, 1 FAIL, 3 NOT_VERIFIED`; FAIL = known `shap_importance_{s1,s2}`; WARN = 17 worktrees.
+- `py scripts/35_download_redesign.py --selftest` -> `selftest OK: 150 tram-nam, ...`.
+- `py scripts/35_download_redesign.py --copy-pilot`, then the dry listing -> `24 ban sao pilot (24 da chep), 12 da co cuc bo, 114 can tai; 0 file hong`.
+- `py scripts/35_download_redesign.py --check-utc C1:2017` -> `C1 2017 utc=true cuon 7 h: DAT, 0 / 630720 o khac nhau`.
+- `py scripts/35_download_redesign.py --download --only C1:2007` -> `[1/1] C1 2007 OK 5047972 byte`.
+- `py scripts/35_download_redesign.py --download` -> exit 0, 113 `OK` lines, 0 error or retry lines.
+- inline, non-numeric or empty fields -> `150 file; so cot {18} ; file co o trong/khong phai so: []`.
+- `py scripts/35_download_redesign.py --manifest` -> `150/150 file hoan chinh -> ...manifest.csv` (126 nrel, 24 pilot_copy).
+Reported by qa (own code), not rerun by the Leader:
+- T44 data on `129efa6`: PASS; 150/150 hashes, rows, grids, cells; 24/24 pilot copies equal; utc comparison 0 differences; surface pressure at the wrap within 80 Pa in 150/150; no duplicated content; no key or email.
+- T45 code on `49d5b80`: PASS; 36 local files built equal to qa's own build; mask equal to brute force (7.31 % of train windows lost); pilot unchanged for 8 sites; round 1 surviving mutants now killed.
 
 ## 3. NOT verified, risks, open findings
-- `utc=true` file against a local file; format of 2007-2015 files; NREL speed; month joins outside 2016-2017; effect of the wrap and of the month mask on pilot metrics or model ranking.
-- That the download API uses rex `np.roll` is an inference from the rex source and the data.
-- T4 budget: about 130 T4-h for the core tier, extrapolated from pilot timings. One timed Mamba run must fix it.
-- Decision 67/QD-DTDL (4 h intraday rule) known only through a 2023 article; read its text before citing.
-- `02_verify_raw.py` prints mean, SD and last-15% persistence, and exits 0 on failure; `03_build_dataset.py` writes full-period means and drops duplicates silently. Neither may run on 2019-2021 unchanged.
-- `01_download_seawtk.py` does not know the new ids and accepts truncated files over 10 kB. QA-T42-02 (key fragment in the error text) must be closed in T44.
-- Later code task: few-shot windows collapse to the same weeks of 2017 and assume contiguous indices (`18_fewshot.py:88,105`); nothing scores `idx_locked`; `run_rf` ignores `max_samples`; LOSO keeps every fold in RAM; weights are saved only at the end of a run; QA-T40-01..03.
-- Licence text for the dataset not found.
-- 4 of 10 sites (C1, C3, T1, O1) are pilot sites whose 2020-2021 data were already used: disclose, report the 6 new sites apart.
-- Earlier open items unchanged: QA-T39-10, QA-T39-11, QA-T41-01, QA-T41-02, QA-T42-07, `17_backtest_2016` and `30_tsfm` not run at new paths, Colab status cell not run, Decision 1682/QD-TTg not read.
-- ROADMAP has no redesign stage and CLAUDE.md sections 1, 5 and 7 still describe the pilot. `NHATKY.md` is over 500 lines (archive rule: > 300 lines, entries older than 30 days).
+- NOT_VERIFIED: lock test of `03` with altered 2019-2021 values on real files. The auto mode check blocked that qa batch; it was not repeated. Proven on synthetic data only. Part b does not replace it.
+- NOT_VERIFIED: `03 --redesign` CLI and `.npz` layout checked by qa on real files (the worker ran them on 36 files); thresholds of `02` outside 2016-2018. Colab status cell not run.
+- The exact utc comparison covers one site-year; the other 149 rest on pressure continuity.
+- T44 open, low: QA-T44-02 (4xx with unreadable body retried once), 03 (JSON-escaped email or plain OSError escapes the mask), 04 (two protections untested), 05 (80 Pa wrap limit alone is weak: 118 of 150 files jump more than 80 Pa at 06:45/07:00; qa suggests also requiring the last-to-first seam to be smoother than that seam). QA-T44-06: the download log exists only in the session output, not in the repo.
+- T45 open: QA-T45-04 (faults `02` does not catch, documented), 05 (`03` does not require `02`: run `02` first, exit 0), 06 (`27:82` and `17:45` call `split_bounds` without a config: on a redesign site the train end falls in the locked period; fix in the model-code task), 08 (run limits of direction and temperature untested).
+- Raw files exist only on this machine; the manifest cannot restore them. A private backup is not made.
+- Earlier open items unchanged: T4 budget needs one timed Mamba run; Decision 67/QD-DTDL not read; dataset licence text not found; few-shot windows, `idx_locked` scoring, `run_rf` `max_samples`, LOSO RAM, checkpoints; QA-T40-01..03, QA-T39-10, QA-T39-11, QA-T41-01, QA-T41-02, QA-T42-07. `NHATKY.md` is over 500 lines (archive rule).
 
 ## 4. Files and commits touched this chat
-- `d183a18` (approval T42, T43), `502063c`, `49b8874`, `5ca02a2`, `48074ab`, `3041840` (M30-M32), and this handoff commit.
-- files: `tasks/STATUS.md` (decision lines), `tasks/MEETINGS.md`, `NHATKY.md`, `tasks/HANDOFF.md`.
+- `760a29f` contracts, ROADMAP stage R, CLAUDE.md sections 1, 5, 7, T42 and T43 DONE; `0400c9e` merge of T44 code (`25d59cc`); `5b42524` STATUS; `129efa6` manifest; this handoff commit.
+- not merged: `49d5b80` (T45: `02`, `03`, `04`, `.gitignore`, `docs/data_redesign/PROVENANCE.md`).
+- data, git-ignored: `data_raw_sites/` (150 redesign files plus rejected candidates), `data_raw_utc_check/C1_2017_15min.csv`.
 
 ## 5. Environment traps
 - Open chats from a terminal at `D:\Project\wind_forecast`; python = `py` 3.12.
-- Worktrees lack git-ignored raw data: pass absolute paths to workers.
-- NREL: at most 1 request per second, sequential; stop on 429. The hosts `*.nrel.gov` did not resolve today; `developer.nlr.gov` and `docs.nlr.gov` did. Check which host `01_download_seawtk.py` calls before the probe.
+- 21 extra worktrees are open; keep `agent-a67cbfdbcf6ffb8d5` until T45 is merged.
+- About 1.2 GB of worker and qa test data in `C:\Users\User\AppData\Local\Temp\claude\s\543396004082\scratchpad` (`qa45_p7nvt975`, `raw36`, `out36b`); holds 2019-2021 values, can be removed after T45.
 - `py scripts/34_site_gate.py` without flags overwrites the frozen gate files: do not run it.
-- qa has no web and its hook blocks a literal `>` and script-file writes; run inline or from stdin.
-- 17 extra worktrees are open; `agent-a3b8b790fa41f4204` (T43, merged) can go with `git worktree remove`.
-- Commits carry no Claude attribution (User rule). Untracked, leave alone: `pilot_8site/paper_wind_prediction_ver2.md`, `pilot_8site/results/*.err`.
+- qa's hook blocks a literal `>`, script-file writes and names such as `dd`.
+- Run independent slow checks in parallel (User request), none skipped. Commits carry no Claude attribution. Untracked, leave alone: `pilot_8site/paper_wind_prediction_ver2.md`, `pilot_8site/results/*.err`.
 
 ## 6. Waiting on the User
-- none for T44 and T45.
+- none. The Director decides on T44 and T45 part a.
 
 ## 7. Next step
-- do (Leader): (1) set T42 and T43 to DONE; (2) add the redesign stage to ROADMAP and update CLAUDE.md sections 1, 5, 7; (3) write the contracts T44 and T45.
-  - T44: new `scripts/35_download_redesign.py` reusing functions of `01`; 24 pilot files of B, F, G, H copied as C1, C3, T1, O1 with equal hashes; atomic writes, validated resume, 2 s pause, one retry on timeout or 5xx; key and email masked; tracked SHA-256 manifest. After qa PASS: `utc=true` check on C1 2017, probe C1 2007, then the other 113 files (about 0.58 GB).
-  - T45: `02`, `03`, `04`, `.gitignore`, provenance: relabelling, exact time grid, range and constant-run checks, non-zero exit on failure, only the 10 sites, month-join mask, 07:00 boundaries, lock on 2019-2021 statistics; pilot outputs and pilot indices unchanged; tests on the 36 local files first.
-- done when: 150/150 site-years pass the fixed checks, the manifest is committed, the built data have 525,860 rows per site, qa PASS on both tasks. No model run.
+- do (Director): APPROVE / REVISE / REJECT T44 and T45 part a; say whether QA-T44-05 (stronger wrap check) and the blocked lock test on real files are required before part b.
+- then (Leader): merge `49d5b80`; run `py scripts/02_verify_raw.py --redesign` (exit 0 required), then `py scripts/03_build_dataset.py --redesign`; qa of the built data; copy of the built data to the User's private Drive (M32 rule 8). A range or wrap failure is examined before a file is called bad; a file confirmed bad is downloaded once more, then stop and meet (M32 rule 7).
+- done when: 150/150 site-years pass `02 --redesign`, 10 files of 525,860 rows, qa PASS, Director APPROVE. No model run.
 - mandatory checks (the next worker/qa must run each one and report its real output; not run -> `NOT_VERIFIED`):
   1. `py scripts/24_shift_check.py --full` -> 0 FAIL except the known `shap_importance_{s1,s2}` line; read every WARN / NOT_VERIFIED.
   2. `git rev-parse pilot-8site` -> `683e7e6...`; `git diff -M100% --name-status pilot-8site HEAD | grep pilot_8site/ | grep -v "^R100"` -> empty.
   3. `git diff cc0ec04 HEAD -- docs/site_selection/gate_result.csv docs/site_selection/gate_r.csv docs/site_selection/gate_dist.csv docs/site_selection/candidates.csv` -> empty.
-  4. `py docs/site_selection/site_metrics.py` -> `selftest: dat (23 ung vien, ...)`; `py scripts/34_site_gate.py --selftest` -> `selftest OK ...`.
+  4. `py docs/site_selection/site_metrics.py` -> `selftest: dat (23 ung vien, ...)`; `--selftest` of `34`, `35` and (after the merge) `02`, `03` -> `selftest OK ...`.
   5. No value statistic of 2019-2021 in any output, log or report; no model training or scoring before the pre-registration commit.
-  6. `git status --short` shows no data files; `git grep -n -i "api_key="` shows no values; no email in any new file or log.
+  6. `git status --short` shows no data files; `git grep -n -i "api_key="` shows no values; no key or email in any new file or log.
   7. `py scripts/04_data_pipeline.py --selftest` -> `selftest OK ...` with PILOT unchanged.
   8. `py scripts/02_verify_raw.py` on the pilot files -> `KET LUAN: du lieu DUNG DUOC`.
+  9. `py scripts/35_download_redesign.py` -> 24 copied, 126 local, 0 to download, 0 bad; file hashes equal `docs/data_redesign/manifest.csv`.
