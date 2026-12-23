@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-23 15:49 — leader — handoff: T39 qa PASS, chờ duyệt để merge
+- Làm được: phát hiện rule 3.5 gán sai vùng QHĐ8 (đọc nguyên văn QĐ 262 Bảng 2); worker vòng 3 `e0e0de3`; qa vòng 3 PASS, không lỗi chặn; Leader sửa lời văn QA-T39-06..09 `aa21ad8` (sau qa); soạn contract T42 (`6c0be15`).
+- Quyết định (User): miễn `/meeting` cho lần sửa rule 3.5.
+- Dở dang / bước tiếp: T39 CHƯA duyệt, CHƯA merge (nhánh `worktree-agent-a7eaa123fac869167`); còn QA-T39-10, 11 (nhẹ); T42 TODO, chưa tải dữ liệu nào.
+- Mở chat tiếp: /role leader T39
+
 ## 2026-12-21 23:50 — director — handoff: T39 qa kiểm web bằng web-fetch
 - Làm được: ghi quyết định User vào STATUS "Approved decisions" + NHATKY (commit `4ca80bd`, đã push).
 - Quyết định (User): phương án A — qa dùng agent `web-fetch` (chỉ đọc) kiểm nguồn web T39; không sửa hook `qa_readonly.py`.
