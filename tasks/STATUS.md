@@ -892,7 +892,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
   6. The shared mandatory checks (1)-(8) of T44/T45, plus `py scripts/35_download_redesign.py` -> 24 copied, 126 local, 0 to download, 0 bad.
 - dependencies: T45 | allowed_paths: `tasks/STATUS.md`, `NHATKY.md`; Drive `wind_forecast_redesign_backup/` (new files only)
 - inventory (2026-12-23, Leader, MD5 of all 1877 files read on Colab, read-only): 1755.9 MB; account free space 14.3 GB, so the backup does not wait for the cleanup. SHAP npz, `models*`, `preds*`: Drive holds more files than the local copy, kept.
-- cleanup list, waits for the User (nothing removed):
+- cleanup list (2026-12-23, User, Leader chat: rows 1 and 2 approved for the trash, the User removes them; row 3 kept):
 
 | # | path | size | last change | why unused | verified second copy |
 |---|---|---|---|---|---|
