@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-23 22:22 — leader — T45 phần b: dựng dữ liệu 10 trạm, qa PASS
+- Làm được: T44 DONE; merge `49d5b80` (`88985f1`); `02 --redesign` 150/150 đạt; `03 --redesign` dựng 10 trạm x 525.860 hàng; qa PASS (0 ô khác file gốc, 150/150 hash khớp).
+- Cần Director xem: điều kiện 2 (chỗ nối áp suất) đạt đúng chữ ở 144/150 file; 5 file bằng nhau, T2_2014 lớn hơn, do áp suất làm tròn 10 Pa. Phép thử trên 18 biến đạt 150/150.
+- Sửa sau qa: `PROVENANCE.md` ghi nhầm là đã có bản sao trên Drive (QA-T45-09).
+- Quyết định (User): qa PASS thì commit và push, rồi handoff cho Director; việc Drive chờ User báo khi connect Colab.
+- Dở dang / bước tiếp: Director duyệt phần dữ liệu T45. Chưa sao lưu: file gốc chỉ có trên máy này. Chưa dọn Drive. Còn mở QA-T45-06.
+- Mở chat tiếp: /role director T45
+
 ## 2026-12-23 20:21 — director — bàn giao Leader: T45 phần b, sao lưu, dọn Drive
 - Làm được: duyệt T44 và T45 phần a (`7c3ea0f`, chi tiết ở mục 20:15); ghi việc sao lưu và dọn Drive (`cb4304f`); viết lại `tasks/HANDOFF.md`.
 - Quyết định (User): sao lưu 150 file gốc lên Drive riêng; Leader dọn file không dùng trên Drive.
