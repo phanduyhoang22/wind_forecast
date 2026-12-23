@@ -5,6 +5,7 @@
 - Quyết định: chấp nhận 6 file ngoại lệ ở điều kiện 2 (5 file xem được lệch 0 hoặc 10 Pa, đúng một bước làm tròn; T4_2021 bị khóa nên chỉ đếm). Tiêu chí được nới sau khi đã thấy kết quả, có ghi rõ.
 - Quyết định: T45 được chuyển DONE; kiểm kê, dọn và sao lưu Drive tách thành T46, phải xong trước pre-registration và mọi lần chạy mô hình.
 - Chưa kiểm: không chạy lại `24 --full` và `02` pilot; status cell Colab. File gốc vẫn chưa có bản sao lưu.
+- Quyết định (User): tài khoản Google đang connect với Colab sẽ giữ bản sao lưu, không cần chọn tài khoản riêng. Director: chép vào thư mục mới không chia sẻ.
 - Dở dang / bước tiếp: Leader chuyển T45 DONE, viết contract T46, sửa QA-T45-06 trong task code mô hình.
 - Mở chat tiếp: /role leader T46
 
