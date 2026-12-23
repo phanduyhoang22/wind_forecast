@@ -2,6 +2,18 @@
 
 Meetings M01–M08 (2026-11-09 → 2026-11-15) were held before the kit with three standing agents (methods/statistics reviewer, wind-energy domain expert, ML engineer) and Claude deciding by majority. Full minutes (Vietnamese): `docs/NHAT_KY_DU_AN.md` §5 and later sections; briefs: `docs/meetings/`. From now on, meetings follow `/meeting` (qa, worker, Leader, Director, User decides).
 
+## M31 — 2026-12-23 — Practical problem of the redesign paper: wind power for intraday grid operation
+- trigger: the User asks for a practical problem (for example wind power) so that the paper has an applied purpose and more depth. This changes the framing, target and primary metric; the redesign scope (2026-12-18) leaves the framing open. No model run and no pre-registration exists yet.
+- evidence: `scripts/33_power.py` and `pilot_8site/docs/t26_power_curve.md` (IEA-3.4MW-130 curve, single turbine, 100 m speed without shear or density correction) exist; conformal intervals exist (`scripts/11_conformal.py`, T07). A Tap chi Cong Thuong article (https://tapchicongthuong.vn/hien-trang-he-thong-du-bao-cong-suat-phat-nha-may-dien-gio-mat-troi-o-viet-nam-va-xu-huong-trong-thoi-gian-toi-109192.htm), seen by the Director only through a search result, describes intraday forecasts at 15 min for the next 4 h (16 values), updated every 30 min, and 48 h forecasts at 30 min. The legal source and whether it is in force are NOT_VERIFIED. All power would be converted from modelled wind speed, not measured output. No NWP input exists.
+- question: which practical problem does the paper solve, and what are its target, horizons and primary metric?
+- options:
+  - A) three layers with power as the main outcome: (1) power forecast error in % of rated power; (2) reserve needed for a fixed reliability level, from prediction intervals of power; (3) new wind farms without data (LOSO, few-shot) measured in power.
+  - B) wind speed stays the primary outcome as in the pilot; power and reserve are secondary, descriptive results.
+  - C) A plus battery scheduling with assumed prices.
+  - D) keep current plan: wind speed only, power curve descriptive (T26).
+- fixed by the User: Mamba is the focus model, SHAP the explainability method; the 10-site list; the M27 split.
+- status: DECISION_PENDING
+
 ## M30 — 2026-12-23 — Redesign with 10 sites instead of 12: claims, statistics, download and task order
 - trigger: change of scope against M28 (12 sites, 3 per regime) after the final gate (T43) and the User's approval of the 10-site list.
 - evidence: `docs/site_selection/gate_{result,r,dist}.csv` (`cc0ec04`, qa PASS): mekong 2, central_coast 3, highlands 3, offshore 2; highest accepted r 0.7769 (T2-T4); M3B is a sea cell, M1 a land cell. Exact two-sided Wilcoxon minimum p for n = 10: 0.0020, 0.0059 after Holm x3 (M29 qa). Local raw data: 36 of 150 site-years (C1, C3, T1, O1 2016-2021; the other six 2016-2017). Missing: 114 requests, estimated about 0.6 GB and 0.5-1 h sequential. Pilot-based compute estimates (M27, M28, linear scaling, not measured on the new split): E1 about 65 T4-h for 8 sites, so about 81 T4-h for 10; LOSO and few-shot not estimated.
