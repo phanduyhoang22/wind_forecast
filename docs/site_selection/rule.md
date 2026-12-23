@@ -97,9 +97,11 @@ Algorithm (deterministic):
   - Deviation from the source order of rule 3.3: the next source is the imprecise The Wind Power point (10.28, 106.85 for Tan Phu Dong 1). It was not used, because it lies 3.6 km from the nearest of these turbines and is flagged imprecise. The Wind Power point of Tan Phu Dong 2 (10.24, 106.83, also flagged imprecise) lies 0.28 km from a mapped turbine; it covers only the 50 MW phase. The OpenStreetMap mean is not a source listed in rule 3.3.
   - Unchanged: every threshold, the pick order (M3B takes the position of M3, reserve R1) and all other candidates.
   - Known when the point was chosen: the first r and distance matrices, including r(O5, M2) = 0.891, so M29 expected that M3B could cost O5. No NREL SEA-WTK result of M3B is known at the commit of this note; its download comes later.
-  - One gate run with M3B is accepted whatever the outcome. No candidate is added and no threshold is relaxed afterwards. Both results are published: first run `gate_round1_{result,r,dist}.csv`, second run `gate_{result,r,dist}.csv` (until that run these files still hold the first result).
+  - One gate run with M3B is accepted whatever the outcome. No candidate is added and no threshold is relaxed afterwards. Both results are published: first run `gate_round1_{result,r,dist}.csv`, second run `gate_{result,r,dist}.csv`.
+  - Second and final result (M3B downloaded 2026-12-23 17:41, after this note; commit `cc0ec04`): 10 sites accepted: M1, M3B, C1, C3, C4, T1, T2, T4, O1, O2. O5 fails G3 against M3B (r 0.8190), O3 against O2 (0.9031), O4 against M1 (0.8498). Shortfall: mekong 1, offshore 1; both regimes are reported descriptively only.
+  - The returned M3B cell (10.21024, 106.859505) is a sea cell 6.6 km from land; it is mekong through the "land or sea side" clause of section 2. M1 is a land cell, so the two Mekong sites differ in surface type.
   - A regime with fewer than 3 accepted sites is reported descriptively only.
-- All sites lie in one WRF domain. They are not independent, so n = 12 is an upper bound.
+- All sites lie in one WRF domain. They are not independent, so the number of sites (12 planned, 10 accepted) is an upper bound of the effective n.
 - Pilot coastal threshold change (6.0 -> 5.5 m/s) and the pilot rejection of Bac Lieu / Soc Trang stay disclosed for the pilot. The redesign has no mean threshold.
 
 ## 7. NREL size / time estimate (from API docs only, no data call)

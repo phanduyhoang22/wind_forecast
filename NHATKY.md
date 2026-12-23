@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-23 17:45 — leader — bàn giao Director: T42, T43 và danh sách 10 trạm
+- Làm được: T39 DONE (User duyệt, merge `c03fdd2`); T42 script gate + tải 2016-2017 (`e4ef3e4`, qa PASS, lần 1 ra 11 trạm); T43 sửa tọa độ M3 thành M3B, chạy gate lần 2 (`cc0ec04`, qa PASS): **10 trạm** M1, M3B, C1, C3, C4, T1, T2, T4, O1, O2; Mekong và ngoài khơi thiếu 1 trạm mỗi vùng.
+- Quyết định (User, M29): phương án B theo Director; kết quả lần 2 là cuối, không thêm ứng viên, không nới ngưỡng.
+- Lưu ý: User quyết M29 khi Leader ghi sai điểm TWP cách turbine ~5 km (đúng: 3,6 km), đã đính chính; T42 dùng 31 request (ngân sách 30).
+- Dở dang / bước tiếp: Director duyệt T42, T43, danh sách 10 trạm; họp về khung 12 -> 10 trạm, thống kê n = 10, kế hoạch tải 2007-2021. Chưa tải năm nào ngoài 2016-2017.
+- Mở chat tiếp: /role director T43
+
 ## 2026-12-23 15:49 — leader — handoff: T39 qa PASS, chờ duyệt để merge
 - Làm được: phát hiện rule 3.5 gán sai vùng QHĐ8 (đọc nguyên văn QĐ 262 Bảng 2); worker vòng 3 `e0e0de3`; qa vòng 3 PASS, không lỗi chặn; Leader sửa lời văn QA-T39-06..09 `aa21ad8` (sau qa); soạn contract T42 (`6c0be15`).
 - Quyết định (User): miễn `/meeting` cho lần sửa rule 3.5.
