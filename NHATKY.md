@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-23 23:51 — director — duyệt T46 (sao lưu dữ liệu)
+- Làm được: tự kiểm bằng code riêng: 24/24 file trên Drive khớp gói cục bộ, 150/150 file gốc trong zip khớp manifest, 11/11 file dựng khớp `data_redesign/`.
+- Quyết định (Director): APPROVE T46; không chờ bước bỏ thùng rác. T48 mở sau khi Leader chuyển T46 sang DONE.
+- Chưa kiểm: nội dung `WIND_FORECAST_DATA`, quyền chia sẻ của thư mục sao lưu (dựa vào qa), status cell Colab.
+- Dở dang / bước tiếp: Leader chuyển T46 DONE, xóa khóa `rclone`, viết contract T47 rồi T48. User bỏ `tmp_t06/` và `scripts/` trong `WIND_FORECAST_DATA` vào thùng rác.
+- Mở chat tiếp: /role leader T47
+
 ## 2026-12-23 23:10 — leader — T46 sao lưu dữ liệu lên Drive, qa PASS, bàn giao Director
 - Làm được: T45 DONE. 24 file (518,5 MB) đã lên `MyDrive/wind_forecast_redesign_backup`; 150/150 file gốc khớp SHA-256 khi đọc lại từ Drive; thư mục không chia sẻ; qa PASS trên `39efa7d`.
 - Đã cài: `rclone` 1.76.1 (winget), quyền `drive.file`; khóa đăng nhập ở thư mục tạm, xóa khi T46 DONE.
