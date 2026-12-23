@@ -22,7 +22,7 @@ RAW_DIR = os.path.join(ROOT, "pilot_8site", "data_raw")
 
 # 15 phut/buoc -> 1h = 4 buoc, 3h = 12 buoc, 6h = 24 buoc
 HORIZONS = [(4, "1h"), (12, "3h"), (24, "6h")]
-# Nguong --redesign (T45). Can cu: 56 site-nam 2016-2018 co san (17 o luoi), chi hang truoc 2019-01-01.
+# Nguong --redesign (T45). Can cu: 56 site-nam 2016-2018 co san (24 o luoi), chi hang truoc 2019-01-01.
 # nhom bien: (min, max, so buoc lien tiep bang nhau toi da)
 LIMITS = {
     "wind speed": (0, 75, 24),              # m/s; thay 0-24.5, chuoi dai nhat 8; 75 = con chua cho bao manh
