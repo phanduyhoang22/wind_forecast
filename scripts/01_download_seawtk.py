@@ -20,6 +20,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -68,13 +69,13 @@ def parse_years(spec):
     return [int(y) for y in spec.split(",")]
 
 
-def build_url(lat, lon, year, interval, api_key, email, full_name, affiliation):
+def build_url(lat, lon, year, interval, api_key, email, full_name, affiliation, utc="false"):
     q = {
         "wkt": "POINT({} {})".format(lon, lat),
         "attributes": ",".join(ATTRIBUTES),
         "names": str(year),
         "interval": str(interval),
-        "utc": "false",        # gio dia phuong -> dac trung chu ky ngay dung mui gio VN
+        "utc": utc,            # mac dinh false: gio dia phuong -> dac trung chu ky ngay dung mui gio VN
         "leap_day": "true",    # giu 29/02 de chuoi thoi gian lien tuc, khong thung lo
         "email": email,
         "api_key": api_key,
@@ -88,24 +89,35 @@ def build_url(lat, lon, year, interval, api_key, email, full_name, affiliation):
     return BASE + "?" + urllib.parse.urlencode(q)
 
 
+def mask(url, text):
+    """Che api_key / email cua url trong text: may chu co the nhac lai chung trong thong bao loi."""
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+    forms = {f for k in ("api_key", "email") for v in q.get(k, [])
+             for f in (v, urllib.parse.quote(v, safe=""), urllib.parse.quote_plus(v), urllib.parse.quote(v, safe="@"))}
+    if not forms:
+        return text
+    return re.sub("|".join(re.escape(f) for f in sorted(forms, key=len, reverse=True)), "***", text, flags=re.I)
+
+
 def download_one(url, dest):
     req = urllib.request.Request(url, headers={"User-Agent": "python-urllib/3"})
     try:
         with urllib.request.urlopen(req, timeout=300) as r:
             body = r.read()
     except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:500]
+        detail = mask(url, e.read().decode("utf-8", "replace"))
         try:
             errs = json.loads(detail).get("errors", [detail])
             detail = "; ".join(errs)
         except Exception:
             pass
-        raise RuntimeError("HTTP {} - {}".format(e.code, detail))
+        # che TRUOC khi cat: cat truoc co the de lai nua khoa ma mask khong nhan ra
+        raise RuntimeError("HTTP {} - {}".format(e.code, mask(url, detail)[:500]))
 
     # Neu request qua lon, API tra JSON bao "se gui email" thay vi CSV
     head = body[:200].lstrip()
     if head.startswith(b"{"):
-        raise RuntimeError("API tra JSON thay vi CSV: " + body[:400].decode("utf-8", "replace"))
+        raise RuntimeError("API tra JSON thay vi CSV: " + mask(url, body.decode("utf-8", "replace"))[:400])
 
     with open(dest, "wb") as f:
         f.write(body)
