@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-23 18:25 — director — duyệt gate, đề bài công suất gió, quy tắc dữ liệu
+- Làm được: duyệt T42, T43 (`d183a18`); họp M30, M31, M32 (biên bản ở `tasks/MEETINGS.md`). Chưa tải thêm file dữ liệu nào.
+- Quyết định (User): 10 trạm là danh sách cuối; đề bài chuyển sang dự báo công suất gió trong ngày (M31 phương án E); chạy theo hai bậc lõi và mở rộng (M30 phương án A); làm dữ liệu trước.
+- Quyết định (Director, User giao): 9 quy tắc dữ liệu M32, có đổi M27 (mốc chia lúc 7:00 sáng, năm 2019 chỉ để hiệu chỉnh biên).
+- Phát hiện: 28 dòng đầu mỗi file gốc thuộc 1/1 năm sau (có cả ở pilot); dữ liệu NREL có chỗ nối ở mỗi đầu tháng. Danh sách 10 trạm không đổi.
+- Dở dang / bước tiếp: Leader viết contract T44 (tải) và T45 (kiểm tra, dựng dataset); chưa có code; chưa so với file giờ UTC; chưa tính lại pilot.
+- Mở chat tiếp: /role leader T44
+
 ## 2026-12-23 17:45 — leader — bàn giao Director: T42, T43 và danh sách 10 trạm
 - Làm được: T39 DONE (User duyệt, merge `c03fdd2`); T42 script gate + tải 2016-2017 (`e4ef3e4`, qa PASS, lần 1 ra 11 trạm); T43 sửa tọa độ M3 thành M3B, chạy gate lần 2 (`cc0ec04`, qa PASS): **10 trạm** M1, M3B, C1, C3, C4, T1, T2, T4, O1, O2; Mekong và ngoài khơi thiếu 1 trạm mỗi vùng.
 - Quyết định (User, M29): phương án B theo Director; kết quả lần 2 là cuối, không thêm ứng viên, không nới ngưỡng.
