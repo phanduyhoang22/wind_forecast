@@ -1,9 +1,9 @@
 # wind_forecast
 
 ## 1. Overview
-- Research paper (target Q1–Q3 journal): short-term (1h/3h/6h) 100 m wind-speed forecasting at 8 Vietnamese sites; Mamba (focus) vs Transformer, LSTM, PatchTST, DLinear, RF; persistence is the skill reference.
-- Four questions: accuracy per site, CPU inference cost, cross-site transfer (LOSO, 8×8 matrix, few-shot), explainability (SHAP).
-- Current phase: transfer experiments + writing (Section 2 drafted). Success = significant, honest claims vs persistence and baselines (DM/Wilcoxon + Holm).
+- Research paper (target Q1–Q3 journal). CURRENT = redesign (M27–M32): intraday wind-power forecasting (power of one reference turbine, density-corrected, % of rated; 15-min steps to 4 h plus 6 h) at 10 Vietnamese sites, 2007–2021; Mamba is the focus model, SHAP the explainability method, LOSO transfer central, persistence the skill reference.
+- PILOT (finished, frozen in `pilot_8site/`, tag `pilot-8site`): 100 m wind speed at 1h/3h/6h, 8 sites A–H, 2017–2021; Mamba vs Transformer, LSTM, PatchTST, DLinear, RF. Pilot numbers are not redesign results.
+- Success = significant, honest claims vs persistence and baselines (DM/Wilcoxon + Holm), claims fixed in a pre-registration before scoring.
 
 ## 2. Stack & environment
 - Python: `py` (Python 3.12 user install, `C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe`). OVERRIDE of the kit rule "use `D:\Project\.venv`": User decided 2026-11-21 to keep `py` 3.12 for this project (all results so far were produced with it). Do not switch.
@@ -30,8 +30,9 @@
 
 ## 5. Data
 - Source: NREL Southeast Asia Wind Toolkit v3 (WRF 9 km/60 min → sup3r GAN 3 km/15 min). MODELLED data, never "measurements".
-- 8 sites (A–H, 2 per regime: Inland, Coastal, Complex terrain, Offshore), 100 m hub, 2017–2021, 15 min, local time UTC+7, 175,200 samples/site, 0 gaps; 31 features (W subset = 19 wind-only).
-- Split: chronological 70/15/15 per site, purged (no window crosses a boundary); MinMax fitted on train only. Test = Apr–Dec 2021; 2016 = out-of-period back-test.
+- Redesign: 10 sites M1, M3B (mekong), C1, C3, C4 (central_coast), T1, T2, T4 (highlands), O1, O2 (offshore); raw in `data_raw_sites/`, built in `data_redesign/` (both git-ignored). Split at 07:00 local on 1 January: train 2007–2017, val 2018, interval calibration 2019, locked test 2020–2021. Data rules: `tasks/MEETINGS.md` M32 (year wrap, month-join mask, no value statistics of 2019–2021 before the pre-registration).
+- Pilot: 8 sites (A–H, 2 per regime: Inland, Coastal, Complex terrain, Offshore), 100 m hub, 2017–2021, 15 min, local time UTC+7, 175,200 samples/site, 0 gaps; 31 features (W subset = 19 wind-only).
+- Pilot split: chronological 70/15/15 per site, purged (no window crosses a boundary); MinMax fitted on train only. Test = Apr–Dec 2021; 2016 = out-of-period back-test.
 - Details: `pilot_8site/data_v2/PROVENANCE.md`, `pilot_8site/docs/paper/section2_data_methods.md`.
 
 ## 6. Key documents
@@ -42,7 +43,7 @@
 
 ## 7. Development pipeline
 data → per-site benchmark (E1) → transfer (LOSO / cross-site / few-shot) → explainability & uncertainty → statistics & aggregation → paper writing → submission.
-Current stage: **S3b credibility package** (M20: T21–T27) with writing in parallel. Details: `tasks/ROADMAP.md`. Submission needs User approval.
+Current stage: **R1 redesign data** (T44 download, T45 verify and build); S3b is paused. Details: `tasks/ROADMAP.md`. Submission needs User approval.
 
 ## 8. Project rules & overrides
 - Every result reported with persistence skill; DM test (HAC lag max(h−1, 96), HLN, Holm); per-seed evidence; transfer stats unit = target site (Wilcoxon, n = 8).

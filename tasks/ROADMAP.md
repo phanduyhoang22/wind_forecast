@@ -20,7 +20,13 @@ Updated 2026-11-27 (Leader) after M19/M20: S2–S5 done; new stage S3b (credibil
 ## S5 — Statistics & aggregation — DONE
 - T06, T14, T15, T18, T19.
 
-## S3b — Credibility package (M19 + M20) — CURRENT
+## R — Redesign: intraday wind power, 10 sites, 2007-2021 (M27-M32) — CURRENT
+- goal: rerun the study on 10 sites chosen by a frozen rule, target = power of one reference turbine, locked test 2020-2021 scored once.
+- order: R1 data (T44 download, T45 verify and build) -> R2 code (power target, 16-step path, few-shot windows, locked scoring, checkpoints, QA-T40-01..03) -> R3 one timed Mamba run and T4 budget -> R4 pre-registration -> R5 core tier, then extended tier if the quota allows (M30).
+- done sites: T39, T42, T43 (10 of 12 planned sites accepted).
+- done-criteria of R1: 150/150 site-years pass the fixed checks, manifest committed, 525,860 rows per site, qa PASS on T44 and T45.
+
+## S3b — Credibility package (M19 + M20) — PILOT, PAUSED (superseded by the redesign; T26 phase B ON_HOLD)
 - goal: make the transfer and accuracy claims hold under a target-free, strong-reference, unseen-data test.
 - order (M20 consensus):
   1. T21 target-free scaler LOSO-8 (Colab T4) ‖ T23 references: smart persistence, persistence–climatology blend, LightGBM on the DL window (CPU).
