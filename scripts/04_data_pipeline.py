@@ -27,14 +27,16 @@ RESULTS_DIR = os.path.join(ROOT, "pilot_8site", "results")
 SEQ_LEN = 96                       # 96 buoc x 15 phut = 24 gio nhin lai
 HORIZONS = [(4, "1h"), (12, "3h"), (24, "6h")]
 MAX_H = max(k for k, _ in HORIZONS)
+LAG_24H = 96                       # do tre dai nhat trong dac trung (ws_lag_24h cua 03)
 TARGET = "wind_speed"
 # Chia tap theo NGAY (M27): moc = thoi diem dau tien cua tap ke tiep, gio dia phuong UTC+7.
 # PILOT = dung ranh gioi ma phan so cu (0.70, 0.15) tao ra tren data_v2 (175,200 hang, 8 tram nhu nhau;
 # int(N*0.70) = 122639 do lam tron float) -> cac run cu tai lap y het.
-# REDESIGN = train 2007-2017, val 2018, dev-test 2019, test khoa 2020-2021.
+# REDESIGN = train 2007-2017, val 2018, 2019 hieu chuan, test khoa 2020-2021. Moc 07:00 = 00:00 UTC,
+# trung cho noi thang cua WRF (M32) nen mot cho noi khong nam giua hai tap.
 SPLIT_DATES = {
     "PILOT": ("2020-07-02 11:45", "2021-04-02 06:00"),
-    "REDESIGN": ("2018-01-01", "2019-01-01", "2020-01-01"),
+    "REDESIGN": ("2018-01-01 07:00", "2019-01-01 07:00", "2020-01-01 07:00"),
 }
 SPLIT_CONFIG = "PILOT"
 
@@ -141,24 +143,39 @@ def split_bounds(time_index, config=None):
     return b
 
 
-def split_idx(time_index, config=None):
-    """Chi so purged cua tung tap: [train, val, test] (PILOT) hoac [train, val, dev-test, test khoa]."""
+def _one_utc_month(time_index, idx):
+    """True neu moi du lieu tho cua cua so t (t-191: cua so + ws_lag_24h, den nhan t+24) nam trong mot thang UTC.
+    WRF khoi dong lai dau moi thang UTC (07:00 gio dia phuong) -> qua cho noi, chuoi khong lien tuc vat ly (M32)."""
+    t = pd.DatetimeIndex(time_index)
+    assert (np.diff(t.asi8) == pd.Timedelta("15min") // pd.Timedelta(1, t.unit)).all(), "luoi 15 phut bi dut"
+    utc, step = t[idx] - pd.Timedelta("7h"), pd.Timedelta("15min")
+    a, b = utc - (SEQ_LEN - 1 + LAG_24H) * step, utc + MAX_H * step
+    return np.asarray((a.year == b.year) & (a.month == b.month))
+
+
+def split_idx(time_index, config=None, excluded=False):
+    """Chi so purged cua tung tap: [train, val, test] (PILOT) hoac [train, val, 2019, test khoa].
+    REDESIGN bo them cua so vat qua cho noi thang; excluded=True tra ve dung cac cua so bi bo do (phan tich do nhay)."""
     b = [0] + split_bounds(time_index, config) + [len(time_index)]
-    return [_valid_idx(lo, hi) for lo, hi in zip(b[:-1], b[1:])]
+    segs = [_valid_idx(lo, hi) for lo, hi in zip(b[:-1], b[1:])]
+    if (config or SPLIT_CONFIG) != "REDESIGN":
+        return [s[:0] for s in segs] if excluded else segs
+    return [s[_one_utc_month(time_index, s) != excluded] for s in segs]
 
 
 def _read_site(site, data_dir):
     """Doc .npz truoc (nhe hon 5x, nhanh hon 4x -- dung tren Colab/Drive),
     khong co thi doc .csv. Ca hai cho ra ket qua y het nhau."""
-    npz = os.path.join(data_dir, SITES[site] + "_15min.npz")
+    name = SITES.get(site, site)            # tram thiet ke lai: ten file = id (C1, M3B, ...)
+    npz = os.path.join(data_dir, name + "_15min.npz")
     if os.path.exists(npz):
         z = np.load(npz, allow_pickle=False)
         return pd.DataFrame(z["X"], columns=[str(c) for c in z["cols"]],
                             index=pd.to_datetime(z["time"]))
-    csv = os.path.join(data_dir, SITES[site] + "_15min.csv")
+    csv = os.path.join(data_dir, name + "_15min.csv")
     if os.path.exists(csv):
         return pd.read_csv(csv, parse_dates=["time"]).set_index("time")
-    raise FileNotFoundError("Khong thay {} (.npz hoac .csv)".format(SITES[site]))
+    raise FileNotFoundError("Khong thay {} (.npz hoac .csv)".format(name))
 
 
 # E7 (hop #3-#5): bo dac trung cho chuyen giao. Despotovic et al. (2026) chuyen giao
@@ -192,8 +209,10 @@ def load_site(site, data_dir=DATA_DIR):
     ws = df[TARGET].to_numpy(np.float32)
 
     N = len(df)
-    n_tr = split_bounds(df.index)[0]
-    segs = split_idx(df.index)
+    # tram ngoai pilot luon theo REDESIGN: quen doi SPLIT_CONFIG khong duoc lam lo test khoa
+    config = SPLIT_CONFIG if site in SITES else "REDESIGN"
+    n_tr = split_bounds(df.index, config)[0]
+    segs = split_idx(df.index, config)
 
     # Nhan: y_raw[t, j] = toc do gio tai t + horizon_j
     y_raw = np.full((N, len(HORIZONS)), np.nan, np.float32)
@@ -206,9 +225,10 @@ def load_site(site, data_dir=DATA_DIR):
     X = sx.transform(Xr).astype(np.float32)
     y = sy.transform(y_raw.reshape(-1, 1)).reshape(y_raw.shape).astype(np.float32)
 
-    # REDESIGN: idx_test = dev-test 2019; test khoa 2020-2021 de rieng o idx_locked (cham mot lan)
+    # REDESIGN: idx_test = 2019 (hieu chuan); test khoa 2020-2021 de rieng o idx_locked (cham mot lan)
     d = SiteData(site, X, y, y_raw, segs[0], segs[1], segs[2], features, sy, df.index)
     d.idx_locked = segs[3] if len(segs) > 3 else np.empty(0, np.int64)
+    d.idx_excluded = split_idx(df.index, config, excluded=True)     # tung tap, cung thu tu segs
     return d
 
 
@@ -240,6 +260,8 @@ def climatology(d, idx_fit, idx):
 
 
 def main():
+    if SPLIT_CONFIG != "PILOT":         # bang nay cham tren tap test: khoa 2019-2021 (M32)
+        sys.exit("Bang baseline chi cho PILOT; REDESIGN khoa 2019-2021 den khi dang ky truoc.")
     os.makedirs(RESULTS_DIR, exist_ok=True)
     print("Hop dong chung: SEQ_LEN={} ({} gio nhin lai) | horizons={} | split={}"
           .format(SEQ_LEN, SEQ_LEN / 4, [l for _, l in HORIZONS], SPLIT_CONFIG))
@@ -275,13 +297,65 @@ def main():
           .to_string(float_format=lambda x: "%.4f" % x))
 
 
+def _selftest_redesign():
+    import tempfile
+    # chi so cua file dung that; chuoi tho bat dau som hon 96 buoc (ws_lag_24h)
+    raw = pd.date_range("2007-01-01 07:00", "2021-12-31 23:45", freq="15min")
+    t = raw[LAG_24H:]
+    keep, out = split_idx(t, "REDESIGN"), split_idx(t, "REDESIGN", excluded=True)
+    # vet can: thang UTC cua TUNG buoc tho t-191 .. t+24 (vi tri p trong t = vi tri p+96 trong raw)
+    utc = raw - pd.Timedelta("7h")
+    w = np.lib.stride_tricks.sliding_window_view((utc.year * 12 + utc.month).to_numpy(np.int32), 216)
+    same = w.min(axis=1) == w.max(axis=1)                       # w[i] = raw[i : i+216] -> t = i + 191 - 96
+    b = [0] + split_bounds(t, "REDESIGN") + [len(t)]
+    for lo, hi, k, x in zip(b[:-1], b[1:], keep, out):
+        base = _valid_idx(lo, hi)
+        assert np.array_equal(k, base[same[base - 95]]) and np.array_equal(x, base[~same[base - 95]])
+        assert len(k) and len(x)
+    # tinh tay quanh thang 2 nhuan 2016 va cac moc chia tap
+    k = t[np.concatenate(keep)]
+    for first, last in (("2016-02-03 06:45", "2016-03-01 00:45"), ("2018-01-03 06:45", "2018-02-01 00:45"),
+                        ("2017-12-03 06:45", "2018-01-01 00:45"), ("2019-12-03 06:45", "2020-01-01 00:45")):
+        first, last, q = pd.Timestamp(first), pd.Timestamp(last), pd.Timedelta("15min")
+        assert first in k and last in k and first - q not in k and last + q not in k
+    lost = [len(x) / (len(k) + len(x)) for k, x in zip(keep, out)]
+    try:
+        split_idx(t.delete(1000), "REDESIGN")
+        raise RuntimeError("chuoi dut phai bao loi")
+    except AssertionError:
+        pass
+    # load_site: scaler chi tu hang truoc 2018-01-01 07:00, cau hinh theo ten tram du SPLIT_CONFIG = PILOT
+    ws = np.random.default_rng(0).uniform(3, 9, len(t)).astype(np.float32)
+    n_tr = b[1]
+    ws[n_tr - 1], ws[n_tr], ws[-1] = 10, 50, 0
+    with tempfile.TemporaryDirectory() as tmp:
+        np.savez(os.path.join(tmp, "C1_15min.npz"), X=ws[:, None], time=t.as_unit("ns").asi8, cols=np.array([TARGET]))
+        d = load_site("C1", tmp)
+    assert t[n_tr] == pd.Timestamp("2018-01-01 07:00")
+    assert d.scaler_y.hi[0] == 10 and d.scaler_y.lo[0] == ws[:n_tr].min() and d.X.max() > 1
+    for a, c in zip((d.idx_train, d.idx_val, d.idx_test, d.idx_locked, *d.idx_excluded), (*keep, *out)):
+        assert np.array_equal(a, c)
+    # bang baseline tu choi REDESIGN
+    global SPLIT_CONFIG
+    SPLIT_CONFIG = "REDESIGN"
+    try:
+        main()
+        raise RuntimeError("main phai tu choi REDESIGN")
+    except SystemExit:
+        pass
+    finally:
+        SPLIT_CONFIG = "PILOT"
+    return lost
+
+
 def _selftest():
-    # REDESIGN tren chi so 15 phut tong hop 2007-2021: moc dung dau nam, purge = do dai cua so
+    lost = _selftest_redesign()
+    # REDESIGN tren chi so 15 phut tong hop 2007-2021: moc dung dau nam UTC, purge = do dai cua so
     t = pd.date_range("2007-01-01", "2021-12-31 23:45", freq="15min")
     b = split_bounds(t, "REDESIGN")
-    assert [t[i] for i in b] == [pd.Timestamp(x) for x in ("2018-01-01", "2019-01-01", "2020-01-01")]
-    assert t[b[0] - 1] == pd.Timestamp("2017-12-31 23:45")
-    segs = split_idx(t, "REDESIGN")
+    assert [t[i] for i in b] == [pd.Timestamp(x) for x in ("2018-01-01 07:00", "2019-01-01 07:00", "2020-01-01 07:00")]
+    assert t[b[0] - 1] == pd.Timestamp("2018-01-01 06:45")
+    segs = [np.union1d(k, x) for k, x in zip(split_idx(t, "REDESIGN"), split_idx(t, "REDESIGN", excluded=True))]
     for (lo, hi), s in zip(zip([0] + b, b + [len(t)]), segs):
         assert s[0] - SEQ_LEN + 1 == lo and s[-1] + MAX_H == hi - 1          # khong cua so/nhan nao vuot moc
     for a, c in zip(segs[:-1], segs[1:]):
@@ -297,7 +371,8 @@ def _selftest():
             assert np.array_equal(new, old), site
         ws = _read_site(site, DATA_DIR)[TARGET].to_numpy(np.float32)
         assert d.scaler_y.lo[0] == ws[:n_tr].min() and d.scaler_y.hi[0] == ws[:n_tr].max(), site  # MinMax chi train
-        assert len(d.idx_locked) == 0
+        assert len(d.idx_locked) == 0 and sum(map(len, d.idx_excluded)) == 0
+    print("mat vi cho noi thang (train / val / 2019 / khoa): " + " / ".join("{:.2%}".format(x) for x in lost))
     print("selftest OK: REDESIGN moc 2018/2019/2020, PILOT == phan so cu tren {} tram".format(len(SITES)))
 
 

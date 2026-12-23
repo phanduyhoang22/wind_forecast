@@ -1,5 +1,7 @@
 # du lieu tho NREL tai moi (thiet ke lai) o goc repo
 data_raw*/
+# tap dung lai 10 tram, 15 nam (T45, ~320 MB): giu tren Drive rieng, khong commit
+data_redesign/
 *.pt
 __pycache__/
 # data_v2: CSV 52 MB/tram -> chi commit ban .npz (cung noi dung, nho hon 5x)
