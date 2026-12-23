@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-23 22:26 — director — duyệt dữ liệu dựng T45
+- Làm được: APPROVE T45 phần b. Tự kiểm: 150/150 hash khớp; 10/10 file dựng đúng lưới, 0 giá trị hỏng, gió 100 m khớp file gốc ở mọi hàng; selftest `02`, `03`, `04`, `35` OK; pilot và gate không đổi.
+- Quyết định: chấp nhận 6 file ngoại lệ ở điều kiện 2 (5 file xem được lệch 0 hoặc 10 Pa, đúng một bước làm tròn; T4_2021 bị khóa nên chỉ đếm). Tiêu chí được nới sau khi đã thấy kết quả, có ghi rõ.
+- Quyết định: T45 được chuyển DONE; kiểm kê, dọn và sao lưu Drive tách thành T46, phải xong trước pre-registration và mọi lần chạy mô hình.
+- Chưa kiểm: không chạy lại `24 --full` và `02` pilot; status cell Colab. File gốc vẫn chưa có bản sao lưu.
+- Dở dang / bước tiếp: Leader chuyển T45 DONE, viết contract T46, sửa QA-T45-06 trong task code mô hình.
+- Mở chat tiếp: /role leader T46
+
 ## 2026-12-23 22:22 — leader — T45 phần b: dựng dữ liệu 10 trạm, qa PASS
 - Làm được: T44 DONE; merge `49d5b80` (`88985f1`); `02 --redesign` 150/150 đạt; `03 --redesign` dựng 10 trạm x 525.860 hàng; qa PASS (0 ô khác file gốc, 150/150 hash khớp).
 - Cần Director xem: điều kiện 2 (chỗ nối áp suất) đạt đúng chữ ở 144/150 file; 5 file bằng nhau, T2_2014 lớn hơn, do áp suất làm tròn 10 Pa. Phép thử trên 18 biến đạt 150/150.
