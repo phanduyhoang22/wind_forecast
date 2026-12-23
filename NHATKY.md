@@ -4,7 +4,9 @@
 - Làm được: duyệt T44 và T45 phần a (`7c3ea0f`, chi tiết ở mục 20:15); ghi việc sao lưu và dọn Drive (`cb4304f`); viết lại `tasks/HANDOFF.md`.
 - Quyết định (User): sao lưu 150 file gốc lên Drive riêng; Leader dọn file không dùng trên Drive.
 - Quyết định (Director): chỉ dọn trong `MyDrive/WIND_FORECAST_DATA/`, lập danh sách cho User duyệt trước, chỉ chuyển vào thùng rác.
-- Chưa kiểm: Director không chạy lại `24_shift_check.py --full` và các phép so pilot; chưa xem Drive có gì, còn trống bao nhiêu; chưa đụng file nào trên Drive.
+- Kiểm thêm (User yêu cầu): `24 --full` 64 PASS, 1 FAIL đã biết (shap); `02` pilot DUNG DUOC; pilot và gate không đổi; phép thử khóa 2019-2021 của `03` trên file thật (C1, O2) đạt.
+- Phát hiện: thư mục Drive `WIND_FORECAST_DATA` do nhiều tài khoản sở hữu, connector không có quyền xóa; User phải tự xóa theo danh sách và chọn tài khoản để sao lưu.
+- Chưa kiểm: dung lượng Drive và ai có quyền xem; status cell Colab.
 - Dở dang / bước tiếp: Leader đổi trạng thái T44, T45, merge `49d5b80`, chạy `02 --redesign` rồi `03 --redesign`, qa, dọn Drive, sao lưu.
 - Mở chat tiếp: /role leader T45
 
