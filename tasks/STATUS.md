@@ -60,6 +60,7 @@ Kit set up on 2026-11-21. Work before that date followed a 3-agent meeting proce
 - 2026-12-21 (User, Director chat): T39 qa web access = option A: qa spawns the read-only `web-fetch` agent to verify web sources (PDP8 quotes, DOIs, Crossref updates, Mai/Tran retraction, live capacity sources); `.claude/hooks/qa_readonly.py` stays unchanged (option B rejected). qa still records NOT_VERIFIED for any source the fetch fails on.
 - 2026-12-21 (User, Leader chat): amendment to option A: the `qa` agent has no Agent tool (`.claude/agents/qa.md` tools: Read, Glob, Grep, Bash), so the Leader spawns `web-fetch` for each T39 source and hands the raw fetch reports verbatim to qa; qa judges them against the dossier and records NOT_VERIFIED for any failed fetch.
 - 2026-12-23 (User, Leader chat): no `/meeting` needed for the T39 correction of rule 3.5 (QA-T39-05): made before any gate download, no active/DROPPED status and no pick order changed, disclosed in rule.md section 6.
+- 2026-12-23 (M29, User follows the Director recommendation): option B. M3's project coordinate is corrected to the mean of the 36 OSM Tan Phu Dong turbines (10.2092,106.8621) as new row M3B, old M3 DROPPED; committed before the download; one point, one gate run, result accepted as it comes (9-11 sites), no new candidate and no relaxed threshold; old gate outputs kept, both results disclosed; regimes with < 3 sites reported descriptively; no model run before the final list.
 
 ## Colab queue (2026-11-21 ~13:30 UTC, live)
 - Main chain (restarted 2026-11-21 12:2x UTC on commit 3a4ad2b): T01 → T03a (13/40 done before the restart) → T03b → T04a → T04b (`losoW8`) → T05 (PatchTST A–H) → `results/all.done`. T02 is finished (72/72) and was removed from the chain. At 12:57 UTC T01 was 9/27.
@@ -791,3 +792,17 @@ Common acceptance criteria for all: pre-registration (variants, metrics, Holm fa
   (d4) G3 uses hours valid in both series; G2 = `land_frac(lat, lon, 4.5) == 0` and coast distance >= 15 km.
   (d5) requests carry a generic User-Agent (no project name): one-line change in `scripts/01_download_seawtk.py`.
 - budget: 30 NREL requests (free), about 150 MB, 3 fix rounds.
+
+## T43 — Corrected M3 (M3B) and re-gate (M29 option B)
+- owner: worker + Leader | priority: P0 | status: IN_PROGRESS (2026-12-23, Leader: worker round 1 started) | flow: full loop
+- goal: replace the wrong M3 project point by the M29 point, committed before its download, and re-run the unchanged gate once.
+- scope: (a) worker: `candidates.csv` M3 pick -> DROPPED, new row M3B (mekong, R1, 10.2092, 106.8621, own geography columns); `m3b_osm_nodes.csv` (36 node ids, lat, lon, cluster, ODbL note) whose rounded mean is asserted in `site_metrics.py`; `34_site_gate.py` queue selftest and `PROJECT_KM` for M3B, plus the two asserts of QA-T42-01 (moved cell label/region, regime order); `rule.md` queue, row count and deviation note (M29, made after the first gate result was seen); `dossier.md` M3 entry; copies of the first gate outputs as `gate_round1_{result,r,dist}.csv`; (b) Leader after qa PASS and merge: 2 NREL requests (M3B 2016, 2017), one gate run; then qa of the result.
+- out of scope: thresholds, pick order, any other candidate row, `gate_elev.csv`, `pilot_8site/`, model runs.
+- acceptance_criteria:
+  1. `git diff` of `candidates.csv`: only the M3 pick/note and the new M3B row; thresholds and other queue positions unchanged; 20 active candidates.
+  2. `site_metrics.py` and `34_site_gate.py --selftest` pass; mean of the 36 nodes = 10.2092,106.8621.
+  3. The commit with the point is merged before both M3B file times; M3 raw files and first gate outputs kept.
+  4. qa recomputes the second gate independently; accepted list identical to `gate_result.csv`; first and second results compared; the outcome is final whatever it is.
+  5. HANDOFF §7 checks 1-8 with real output (check 4 now reports 23 candidates).
+- allowed_paths: `docs/site_selection/{candidates.csv,rule.md,dossier.md,site_metrics.py,m3b_osm_nodes.csv,gate_*.csv}`, `scripts/34_site_gate.py`; Leader only: `data_raw_sites/`
+- budget: 2 NREL requests, 3 fix rounds.
