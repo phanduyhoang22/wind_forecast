@@ -2,6 +2,16 @@
 
 Meetings M01–M08 (2026-11-09 → 2026-11-15) were held before the kit with three standing agents (methods/statistics reviewer, wind-energy domain expert, ML engineer) and Claude deciding by majority. Full minutes (Vietnamese): `docs/NHAT_KY_DU_AN.md` §5 and later sections; briefs: `docs/meetings/`. From now on, meetings follow `/meeting` (qa, worker, Leader, Director, User decides).
 
+## M30 — 2026-12-23 — Redesign with 10 sites instead of 12: claims, statistics, download and task order
+- trigger: change of scope against M28 (12 sites, 3 per regime) after the final gate (T43) and the User's approval of the 10-site list.
+- evidence: `docs/site_selection/gate_{result,r,dist}.csv` (`cc0ec04`, qa PASS): mekong 2, central_coast 3, highlands 3, offshore 2; highest accepted r 0.7769 (T2-T4); M3B is a sea cell, M1 a land cell. Exact two-sided Wilcoxon minimum p for n = 10: 0.0020, 0.0059 after Holm x3 (M29 qa). Local raw data: 36 of 150 site-years (C1, C3, T1, O1 2016-2021; the other six 2016-2017). Missing: 114 requests, estimated about 0.6 GB and 0.5-1 h sequential. Pilot-based compute estimates (M27, M28, linear scaling, not measured on the new split): E1 about 65 T4-h for 8 sites, so about 81 T4-h for 10; LOSO and few-shot not estimated.
+- question: which claim structure and which task order does the redesign use with 10 sites?
+- options:
+  - A) all 10 sites, one inference level: the primary transfer test uses n = 10 target sites; every per-regime result is descriptive, also for the regimes with 3 sites; the paper reports 12 planned / 10 accepted. Order: probe of one 2007-2015 site-year, download of the rest, verification and dataset build with the M27 split, T4-hour budget with a cut order fixed in advance, pre-registration, model runs.
+  - B) balanced 8 sites (2 per regime) as the primary set, the other 2 as extra: equal regime weights and less compute, but a lower n and a new choice made after the gate result.
+  - C) keep current plan: M28 wording unchanged, regime-level claims for central_coast and highlands (3 sites each), descriptive for mekong and offshore; same task order as A.
+- status: DECISION_PENDING
+
 ## M29 — 2026-12-23 — Gate result: Mekong short by 1, and the M3 project coordinate is contradicted
 - trigger: shortfall under rule 5.5 (T42) and QA-T42-04; any change of rule or candidates needs a meeting. Redesign site set, no model run yet.
 - evidence: gate `e4ef3e4` (qa round 2 PASS, independent recompute): 11 accepted = M1, M3, C1, C3, C4, T1, T2, T4, O1, O2, O5. Mekong: M2 (r 0.868), M4 (0.839), M5 (0.971, 36 km) fail against M1; queue exhausted. O5 is the least robust (r with O2 0.793; 0.819 on 2016 only).
