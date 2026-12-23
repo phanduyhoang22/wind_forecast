@@ -2,6 +2,19 @@
 
 Meetings M01–M08 (2026-11-09 → 2026-11-15) were held before the kit with three standing agents (methods/statistics reviewer, wind-energy domain expert, ML engineer) and Claude deciding by majority. Full minutes (Vietnamese): `docs/NHAT_KY_DU_AN.md` §5 and later sections; briefs: `docs/meetings/`. From now on, meetings follow `/meeting` (qa, worker, Leader, Director, User decides).
 
+## M29 — 2026-12-23 — Gate result: Mekong short by 1, and the M3 project coordinate is contradicted
+- trigger: shortfall under rule 5.5 (T42) and QA-T42-04; any change of rule or candidates needs a meeting. Redesign site set, no model run yet.
+- evidence: gate `e4ef3e4` (qa round 2 PASS, independent recompute): 11 accepted = M1, M3, C1, C3, C4, T1, T2, T4, O1, O2, O5. Mekong: M2 (r 0.868), M4 (0.839), M5 (0.971, 36 km) fail against M1; queue exhausted. O5 is the least robust (r with O2 0.793; 0.819 on 2016 only).
+  M3 (cell 10.3896,106.7772, Zenodo point; rule 3.1(a) needs a project within 10 km): The Wind Power (page read) puts Tan Phu Dong 1 / 2 at 14.6 / 17.6 km, both "Precise localization: No"; baodauthau.vn (page read) puts the turbines in Phu Tan commune, Tan Phu Dong district; gem.wiki and 4C Offshore 15.3 and 24.6 km (search snippets only, pages not readable). OpenStreetMap turbines (Overpass query 2026-12-23, tag generator:source=wind): 0 within 10 km of M3, nearest 15.1 km at 10.2576,106.8093. The 57 turbines within 32 km lie at lat 10.105-10.258, lon 106.778-106.903; farm names are not tagged, neighbouring farms may be included. Same query: C4 has 30 and T2 has 44 turbines within 10 km, so their coordinate flags are harmless.
+- question: what to do with M3 and with the Mekong shortfall before the full 2007-2021 download?
+- options:
+  - A) keep current plan: 11 sites with M3 as is, coordinate conflict disclosed.
+  - B) correct M3 to the real turbine location by a procedure committed before the download (2 requests), re-run the unchanged gate, accept whatever comes out (9-11 sites), no new candidates. Disclosed deviation. Side effect: the corrected M3 is nearer to O5 and is accepted one round earlier, so O5 can fail G3 (then O3 and O4 fail too).
+  - C) B plus a new pre-committed list of Mekong candidates (e.g. Ben Tre, Kien Giang), one extra round only. Candidates would be added after r values were seen.
+  - D) relax the r threshold of 0.80 (rejected by the Leader as result-driven; listed for completeness).
+  - E) drop M3, no replacement: 10 sites, Mekong 1.
+- decision (User): waiting   | status: DECISION_PENDING
+
 ## M28 — 2026-12-21 — Redesign site set (selection rule, count, candidate locations)
 - trigger: proposed change of site set (redesign scope, STATUS 2026-12-18); User asks for concrete locations.
 - evidence: pilot sites A-H (`pilot_8site/docs/paper/section2_data_methods.md` 2.2): A-D hand-picked, "typical" wording false for A (Ha Noi 4.50 m/s); inland A, E (3.80 m/s) outside wind-energy zones; coastal threshold relaxed 6.0->5.5 m/s post hoc, which excluded Bac Lieu/Soc Trang (5.1-5.6 m/s) although operating nearshore farms exist there; 2 sites/regime; correlation gate only within regime.
