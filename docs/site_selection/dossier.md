@@ -12,6 +12,7 @@ All values are from sources opened on 2026-12-21, except the Decision 262 Bang 2
 | Global Wind Atlas country raster, https://globalwindatlas.info/api/gis/country/VNM/wind-speed/100 -> `country_tifs_v4/VNM_wind-speed_100m.tif` | 100 m mean wind (m/s), 0.0025 deg pixels | 43,695,837 B, md5 436a5cbacec63631885c2e386e1ff8a1, Last-Modified 2025-06-12; scratch only |
 | OpenTopoData SRTM 90 m, `https://api.opentopodata.org/v1/srtm90m?locations=<lat,lon|...>` | elevation of the 16 land cells | one request, status OK |
 | global-land-mask + `scripts/21_coast_distance.coast_km` | land/sea, coast km, land fraction, nearest land piece | `docs/site_selection/site_metrics.py` |
+| OpenStreetMap wind turbines (ODbL, (c) OpenStreetMap contributors, https://www.openstreetmap.org/copyright), Overpass API | positions of the 36 Tan Phu Dong turbines -> `m3b_osm_nodes.csv` (M3B); this file is a database extract under ODbL | tag `generator:source=wind`, lat 10.05-10.32, lon 106.70-106.95, query 2026-12-23 (M29); node pages `https://www.openstreetmap.org/node/<osm_id>` |
 | Decisions 768/QD-TTg, 262/QD-TTg, 1509/QD-BCT | PDP8 capacities (section 2) | URLs in section 2 |
 | OpenStreetMap administrative boundaries (ODbL), Overpass API `https://overpass-api.de/api/interpreter` | coastal border points for rule 3.5 (section 2) | four small boundary queries, opened 2026-12-23; scratch only |
 
@@ -58,7 +59,12 @@ Geography from `site_metrics.py` (output in the T39 report). Distances are equir
 ### Mekong intertidal
 - M1 Bac Lieu 1-3, 9.2367, 105.8223 (TWP 16325, precise). Operational 99.2 MW + 142 MW under construction (TWP); Zenodo Bac Lieu 1 16 MW + 2 83.2 MW stage D, Bac Lieu 3 142 MW stage C. Land cell 0.4 km from the coast, elevation 0 m. GWA 6.48 m/s. Changed from M28 (Zenodo point, 2.0 km away).
 - M2 Duyen Hai cluster (Tra Vinh), 9.690, 106.577 (M28, Zenodo). Han Quoc - Tra Vinh 48 MW stage D at 0.8 km, V1-2 48 MW at 1.4 km, Hiep Thanh 77.3 MW at 3.4 km (Zenodo); TWP Hiep Thanh 143 MW operational (imprecise). Coast 0.2 km. GWA 6.58.
-- M3 Tan Phu Dong 1+2 (Tien Giang), 10.392, 106.779 (Zenodo, 150 MW stage D). TWP: TPD1 100 MW operational at 10.28,106.85, TPD2 50 MW at 10.24,106.83 (both imprecise). The sources disagree by 14.6-17.8 km: COORDINATE NOT_VERIFIED. Reserve only.
+- M3 Tan Phu Dong 1+2 (Tien Giang), 10.392, 106.779 (Zenodo, 150 MW stage D). TWP: TPD1 100 MW operational at 10.28,106.85, TPD2 50 MW at 10.24,106.83 (both imprecise). The sources disagree by 14.6-17.8 km. DROPPED on 2026-12-23 (meeting M29), after the first gate had accepted it: the Zenodo point is contradicted. OpenStreetMap has 0 wind turbines within 10 km of the returned cell (10.3896, 106.7772); the nearest is 15.1 km away, and the two Tan Phu Dong clusters are 17.4 and 24.7 km from the Zenodo point. Replaced by M3B.
+- M3B Tan Phu Dong 1+2 (Tien Giang), 10.2092, 106.8621. Added on 2026-12-23 (M29, deviation in `rule.md` section 6). Point = unweighted mean of 36 OpenStreetMap turbine nodes (`m3b_osm_nodes.csv`): TPD2 12 nodes around 10.2442, 106.8326; TPD1 24 nodes around 10.1918, 106.8769. Status and capacity (150 MW, Zenodo stage D; TWP 100 + 50 MW operational) are those of M3. Nearest turbine 0.92 km, farthest of the 36 7.9 km. Sea cell, coast 7.0 km, no land in the 3x3 block, SRTM 0 m (OpenTopoData, one request 2026-12-23), label mekong. GWA 6.44 m/s. Limits:
+  - The 36 nodes carry no farm name or operator in OpenStreetMap. The split into TPD1 and TPD2 is inferred from positions and counts (12 turbines / 50 MW, 24 turbines / 100 MW).
+  - The other 41 turbine nodes of the query are assigned to the Ben Tre side. 31 of them are members of the OpenStreetMap wind-farm relations Binh Dai 1 phases 1-3 (15981506, 15981504, 15981473); none of the 36 is a member of these relations (checked 2026-12-23).
+  - The Global Energy Monitor and 4C Offshore positions (10.2529, 106.7905 and 10.192, 106.878 for Tan Phu Dong 1) were seen only in search summaries; the pages were not opened: NOT_VERIFIED.
+  - M3B is 65.6 km from M2 (< 70 km), so the two cannot both be accepted. In the first gate M2 failed G3 against M1, before the position of M3B in the queue.
 - M4 Khai Long - Ca Mau phase 1, 8.567, 104.829 (Zenodo). 100 MW, groundbreaking 2026-07-01, operation planned 2028-05 (VietnamPlus 2026-07-01: "dự kiến đưa vào vận hành tháng 5/2028"). Under construction -> relevant under 3.1(a). GWA 5.49 (lowest Mekong value).
 - M5 Hoa Dong 2 (Vinh Chau, Soc Trang), 9.4092, 106.0869 (Zenodo, 72 MW stage D). Added for QA-M28-02. Coast 7.9 km. It is 35 km from M1 and 62 km from M2, so it can enter only if both fail.
 
@@ -102,7 +108,7 @@ Mai/Tran 2026: identified as Huong Tran Thi Mai, Tien Thanh Nguyen, Minh Thien B
 
 ## 5. Open risks
 
-- Gate distances (same regime): M2-M3 81 km (M3 point unverified), C1-C2 72 km, T2-T5 67 km (fails 70 km; it was 77 km with the dropped pilot C cell), M1-M5 35 km, M2-M5 62 km, C2-C5 39 km, O2-O3 89 km, T2-T3 85 km.
+- Gate distances (same regime): M2-M3B 66 km (fails 70 km; it was 81 km with the dropped M3 point), C1-C2 72 km, T2-T5 67 km (fails 70 km; it was 77 km with the dropped pilot C cell), M1-M5 35 km, M2-M5 62 km, C2-C5 39 km, O2-O3 89 km, T2-T3 85 km.
 - Cross-regime correlation (G3 applies to all pairs): O2 is 37 km from C2 and 32 km from C5; O4 is 79 km from M2; pilot r(B, D) = 0.80 on all years (M28 qa), so C1 vs O3 is at risk.
 - QA-M28-02 (Bac Lieu / Soc Trang): the redesign has no mean-wind threshold; Bac Lieu is primary M1 and Soc Trang is reserve M5. The pilot rejection text stays a pilot disclosure.
 - Relevance is zone-level only for O1, O3, O4 (no project coordinates in PDP8 tables). La Gan (O2) and Vung Tau (O5) project areas are not public; the TWP points are imprecise.
@@ -114,7 +120,7 @@ Mai/Tran 2026: identified as Huong Tran Thi Mai, Tien Thanh Nguyen, Minh Thien B
 
 ## 6. Sources not opened
 
-- Global Energy Monitor wiki pages (gem.wiki): HTTP 403; not used.
-- TGS / 4C Offshore pages, offshorewind.biz (HTTP 429), KPMG PDP8 PDF (encrypted, unreadable), bacgiang.gov.vn PDF of Decision 262 (timeout), thuvienphapluat.vn (HTTP 403): not used.
+- Global Energy Monitor wiki pages (gem.wiki): HTTP 403; not used for any coordinate (one position seen in a search summary, see M3B).
+- TGS / 4C Offshore pages, offshorewind.biz (HTTP 429; one 4C Offshore position seen in a search summary, see M3B), KPMG PDP8 PDF (encrypted, unreadable), bacgiang.gov.vn PDF of Decision 262 (timeout), thuvienphapluat.vn (HTTP 403): not used.
 - Global Wind Atlas terms of use page: not opened. Licence of the raster: NOT_VERIFIED (round 1 `site_metrics.py` docstring said "CC BY 4.0" without a source; changed to NOT_VERIFIED in round 2).
 - The Enercon / Trungnam Ea Nam pages: seen in search results only, not opened; not cited.

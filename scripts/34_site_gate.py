@@ -31,7 +31,7 @@ ELEV = os.path.join(DOCS, "gate_elev.csv")
 YEARS = {2016: 35136, 2017: 35040}              # nam -> so dong 15 phut
 REGIMES = ["mekong", "central_coast", "highlands", "offshore"]     # thu tu xet trong moi vong
 PILOT = {"C1": "B", "C3": "F", "T1": "G", "O1": "H", "O3": "D"}    # o pilot da co file tho
-PROJECT_KM = {"C1": 2.0, "C3": 8.3, "T1": 3.0, "M2": 0.8}          # d2: diem csv -> du an gan nhat (dossier.md muc 3); con lai 0
+PROJECT_KM = {"C1": 2.0, "C3": 8.3, "T1": 3.0, "M2": 0.8, "M3B": 1.0}   # d2: diem csv -> du an gan nhat (dossier.md muc 3); con lai 0
 WS = "wind speed at 100m (m/s)"
 STEPS = pd.date_range("2016-01-01", "2017-12-31 23:45", freq="15min")
 
@@ -288,8 +288,12 @@ def selftest():
 
     # hang doi doc tu candidates.csv = rule.md muc 5
     c = candidates()
-    assert make_queues(c) == {"mekong": ["M1", "M2", "M4", "M3", "M5"], "central_coast": ["C1", "C3", "C4", "C2", "C5"],
+    assert make_queues(c) == {"mekong": ["M1", "M2", "M4", "M3B", "M5"], "central_coast": ["C1", "C3", "C4", "C2", "C5"],
                               "highlands": ["T1", "T2", "T3", "T4", "T5"], "offshore": ["O1", "O2", "O5", "O3", "O4"]}
+    assert list(make_queues(c)) == ["mekong", "central_coast", "highlands", "offshore"]     # == cua dict khong xet thu tu
+    osm = pd.read_csv(os.path.join(DOCS, "m3b_osm_nodes.csv"))
+    near = min(km((c.lat["M3B"], c.lon["M3B"]), p) for p in zip(osm.lat, osm.lon))
+    assert PROJECT_KM["M3B"] == math.ceil(near * 10) / 10                                   # tuabin gan nhat, lam tron len
 
     # G0-G2 tai chinh toa do csv: khong rot; roi pha tung muc
     def d(i, lat=None, lon=None, elev=None, valid=1.0):
@@ -306,6 +310,9 @@ def selftest():
     assert items("O2", {**good["O2"], "land_frac_3x3": 0.01}) == ["G2"] and items("O2", {**good["O2"], "coast_km": 14.9}) == ["G2"]
     far = d("C3", lat=c.lat["C3"] + 0.02)                               # 8.3 + 2.2 km: vuot can tren -> kiem tra tay, khong loai
     assert items("C3", far) == [] and list(needs_check({"C3": far}, {"C3": []})) == ["C3"]
+    moved = d("O1", lat=c.lat["M1"], lon=c.lon["M1"])                   # o tra ve khac diem csv: moi dai luong theo o tra ve
+    assert moved["label"] == "central_coast" and abs(moved["land_frac_3x3"] - c.land_frac_3x3["M1"]) < 0.011
+    assert moved["region"] == "Nam Bo" and items("O1", moved) == ["G1", "G1", "G2", "G2"]
     assert abs(km((0, 0), (0, 1)) - 6371 * math.pi / 180) < 1e-9
 
     # thuat toan vong: ma tran gia lap (r 0.1, cach 500 km), sua tung cap
