@@ -164,6 +164,11 @@ if __name__ == "__main__":
     pilot = pd.read_csv(os.path.join(ROOT, "pilot_8site", "results", "coast_distance.csv")).set_index("site")
     got = {r["id"]: r["coast_km"] for r in out}
     assert abs(got["C1"] - pilot.loc["B", "coast_km"]) < 0.06 and abs(got["C3"] - pilot.loc["F", "coast_km"]) < 0.06
+    # tu kiem tra: diem M3B (M29) = trung binh khong trong so cua 36 tuabin OSM
+    osm = pd.read_csv(os.path.join(HERE, "m3b_osm_nodes.csv"))
+    assert osm.osm_id.is_unique and osm.cluster.value_counts().to_dict() == {"TPD1": 24, "TPD2": 12}
+    m3b = c.set_index("id").loc["M3B"]
+    assert (round(osm.lat.mean(), 4), round(osm.lon.mean(), 4)) == (m3b.lat, m3b.lon)
     pd.set_option("display.width", 200)
     print(pd.DataFrame(out).to_string(index=False))
     print(f"selftest: dat ({len(out)} ung vien, gwa={'co' if gwa else 'bo qua'})")

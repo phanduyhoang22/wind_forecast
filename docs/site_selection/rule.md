@@ -2,7 +2,8 @@
 
 Status: FROZEN by the commit that adds this file (2026-12-21), before any SEA-WTK gate download.
 Any change after this commit needs a `/meeting` and is disclosed in the paper as a deviation. Rule 3.5 was added on 2026-12-21 (`9e80c11`) and corrected on 2026-12-23, both after the first commit `056e757` and before any gate download (section 6). The freeze point is the merge of T39 into main.
-Inputs: `docs/site_selection/candidates.csv` (22 rows, 20 active, 2 DROPPED). Evidence: `dossier.md`.
+Deviation after the freeze and after the first gate result: on 2026-12-23 meeting M29 replaced candidate M3 by M3B (section 6). It is the only change since the freeze; the rule itself is unchanged.
+Inputs: `docs/site_selection/candidates.csv` (23 rows, 20 active, 3 DROPPED; 22 rows, 20 active, 2 DROPPED at the freeze). Evidence: `dossier.md`.
 Reproduce the geography columns: `py docs/site_selection/site_metrics.py [--gwa <VNM_wind-speed_100m.tif>]`.
 
 ## 1. Scope
@@ -65,12 +66,13 @@ Nothing else from 2016-2017 (mean, variance, skill) is used for selection.
 
 | Regime | Order (primaries 1-3, then reserves R1, R2) |
 |---|---|
-| mekong | M1 Bac Lieu, M2 Tra Vinh (Duyen Hai), M4 Khai Long; reserves M3 Tan Phu Dong, M5 Hoa Dong 2 (Soc Trang) |
+| mekong | M1 Bac Lieu, M2 Tra Vinh (Duyen Hai), M4 Khai Long; reserves M3B Tan Phu Dong (M3 until M29, same position), M5 Hoa Dong 2 (Soc Trang) |
 | central_coast | C1 (pilot B, Ninh Thuan), C3 (pilot F, Binh Dinh), C4 B&T 1 (Quang Binh); reserves C2 Tuy Phong, C5 Thai Hoa |
 | highlands | T1 (pilot G, Huong Hoa), T2 Ia Pet - Dak Doa, T3 Ea Nam; reserves T4 Dak Song, T5 Cuu An |
 | offshore | O1 (pilot H, Gulf of Tonkin), O2 La Gan, O5 Ba Ria - Vung Tau; reserves O3 (pilot D shelf), O4 Mekong shelf |
 
 DROPPED before the gate: T2P (pilot C cell, relevance), O6 Quang Tri offshore (rule 3.5 region Trung Trung Bo, no PDP8 offshore capacity to 2030).
+DROPPED after the first gate (M29, 2026-12-23): M3, project point contradicted, replaced by M3B (section 6).
 
 Algorithm (deterministic):
 1. Each regime has a queue = primaries in order, then reserves in order.
@@ -88,6 +90,15 @@ Algorithm (deterministic):
 - Project-to-project and project-to-cell distances (e.g. C3 8.3 km, T2P 15.8 km to the nearest project, M1-M5 35 km, C1-C2 72 km, T2-T5 67 km) were known when the 10 km relevance radius and the 70 km gate distance were set.
 - Rule 3.5 (region of a sea cell) was added on 2026-12-21 in `9e80c11` (QA-T39-03), after the first commit `056e757`, and corrected on 2026-12-23 (QA-T39-05), after Decision 262/QD-TTg Phu luc II Bang 2 was read and before any gate download. The first version took the region borders from worker knowledge: it put Quang Tri and Thua Thien Hue in Bac Trung Bo, Binh Dinh and Phu Yen in Trung Trung Bo, and left Khanh Hoa ambiguous. The 10 km ambiguity rule is unchanged but is now also applied in `site_metrics.pdp8_region()`. One candidate label changed: O6, Bac Trung Bo -> Trung Trung Bo. O1-O5 keep their labels. No active/DROPPED status and no pick order changed (both regions of O6 have 0 MW in Decision 1509 Bang 17). No threshold outside rule 3.5, gate item or candidate changed.
 - Assumption: the province-to-region list of Decision 262 also applies to the regional totals of Decision 1509 Bang 17. The readable part of Decision 1509 has no such list, and the amendment 1682/QD-TTg (2024-12-28) was not read.
+- Deviation M29 (2026-12-23), M3 -> M3B. It was decided AFTER the first gate result (`e4ef3e4`) was seen. That run accepted 11 sites (M1, M3, C1, C3, C4, T1, T2, T4, O1, O2, O5) and left the Mekong regime one site short.
+  - Reason: the Zenodo point of M3 (10.392, 106.779) is not the location of the project, so M3 does not meet rule 3.1(a).
+  - Evidence (OpenStreetMap, Overpass queries 2026-12-23): 0 turbines within 10 km of the old M3 cell (10.3896, 106.7772); the nearest one is 15.1 km away. The centres of the two Tan Phu Dong turbine clusters are 17.4 and 24.7 km from the M3 point. The Wind Power points also contradict it (14.6 and 17.6 km).
+  - New point: M3B = 10.2092, 106.8621, the unweighted mean of the 36 Tan Phu Dong turbines (`m3b_osm_nodes.csv`, asserted in `site_metrics.py`). The nearest turbine is 0.9 km away.
+  - Deviation from the source order of rule 3.3: the next source is the imprecise The Wind Power point (10.28, 106.85 for Tan Phu Dong 1). It was not used, because it lies 3.6 km from the nearest of these turbines. The OpenStreetMap mean is not a source listed in rule 3.3.
+  - Unchanged: every threshold, the pick order (M3B takes the position of M3, reserve R1) and all other candidates.
+  - Known when the point was chosen: the first r and distance matrices, including r(O5, M2) = 0.891, so M29 expected that M3B could cost O5. No NREL SEA-WTK result of M3B is known at the commit of this note; its download comes later.
+  - One gate run with M3B is accepted whatever the outcome. No candidate is added and no threshold is relaxed afterwards. Both results are published: first run `gate_round1_{result,r,dist}.csv`, second run `gate_{result,r,dist}.csv` (until that run these files still hold the first result).
+  - A regime with fewer than 3 accepted sites is reported descriptively only.
 - All sites lie in one WRF domain. They are not independent, so n = 12 is an upper bound.
 - Pilot coastal threshold change (6.0 -> 5.5 m/s) and the pilot rejection of Bac Lieu / Soc Trang stay disclosed for the pilot. The redesign has no mean threshold.
 
