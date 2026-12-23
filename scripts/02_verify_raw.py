@@ -32,7 +32,9 @@ LIMITS = {
 }
 MIN_INTERP_RESID = 0.01     # m/s; du lieu that >= 0.039, noi suy tu gio roi lam tron 2 so <= 0.0028
 MIN_LEAK_RMSE = 0.2         # m/s; du lieu that >= 0.49, duong thang lam tron 2 so toi da ~0.10 (k = 24)
-MAX_WRAP_STEP = 80          # Pa; cho cuon vong thay <= 10, 99.9 % buoc thuong <= 60, cho noi 2 nam khac nhau >= 90
+# Pa; cho cuon vong thay <= 10 (48 file), 99.9 % buoc thuong <= 60. Chi bat duoc phan lon file ghep nham:
+# dong cuoi nam nay voi dong dau nam khac lech 10-710 Pa, 8/28 cap <= 80 nen van lot (QA-T45-03).
+MAX_WRAP_STEP = 80
 WS_COL_CANDIDATES = ["wind speed at 100m (m/s)", "windspeed_100m", "wind speed at 100m"]
 
 
@@ -177,7 +179,7 @@ def _selftest():
     import tempfile
     b = _load_build()
     site = b.redesign_files("")[0].loc["C1"]
-    ws, ps = b.WS[100], b.PR[0]
+    ws, ps, wd, ta = b.WS[100], b.PR[0], b.WD[100], b.TA[100]
 
     def run(edit=None, year=2019, partial=True):
         out = io.StringIO()
@@ -202,15 +204,23 @@ def _selftest():
     code, base = run()
     assert code == 0 and "C1   2019  DAT" in base and "M2" not in base, base
     assert run(year=2020)[0] == 0                                   # nam nhuan
+
+    def edges(d):                                                   # dung bang nguong thi van dat
+        for col, i, v in ((wd, 50, 0), (wd, 60, 360), (ta, 50, -10), (ta, 60, 50), (ps, slice(100, 148), 100000)):
+            d.iloc[i, d.columns.get_loc(col)] = v
+    assert run(edges)[0] == 0
     assert run(partial=False)[0] == 1                               # thieu site-nam
     for edit, msg in ((put(ws, slice(50, 51), 77.77), "1 dong ngoai khoang"), (put(ps, slice(50, 52), 777.7), "2 dong ngoai khoang"),
                       (put(ws, slice(50, 75), 7.77), "25 buoc lien tiep"), (put(ws, slice(50, 53), np.nan), "3 o NaN"),
                       (hourly, "noi suy tuyen tinh o phut [15, 30, 45]"), (ramp, "ro ri nhan"),
+                      (put(wd, slice(50, 51), -1), "1 dong ngoai khoang vat ly: " + wd), (put(wd, slice(50, 51), 361), "1 dong ngoai khoang vat ly: " + wd),
+                      (put(ta, slice(50, 51), -11), "1 dong ngoai khoang vat ly: " + ta), (put(ta, slice(50, 51), 51), "1 dong ngoai khoang vat ly: " + ta),
+                      (put(ps, slice(100, 149), 100000), "49 buoc lien tiep khong doi: " + ps),
                       (jump, "cho cuon vong")):
         code, out = run(edit)
         assert code == 1 and msg in out and "77.7" not in out, (msg, out)
     assert run(lambda d: d.__setitem__(ws, d[ws] + 7.77))[1] == base    # khoa: doi gia tri 2019 -> output y nguyen
-    print("selftest OK: 7 kieu hong bi bat, thieu site-nam -> ma thoat 1, output khong chua gia tri")
+    print("selftest OK: 12 kieu hong bi bat, thieu site-nam -> ma thoat 1, output khong chua gia tri")
 
 
 def main():

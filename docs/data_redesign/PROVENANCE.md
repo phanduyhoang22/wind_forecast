@@ -51,7 +51,7 @@ The MinMax scaler is fitted on the train rows only.
 ## Lock on 2019-2021
 - Until the pre-registration, 2019-2021 get integrity checks only: counts, timestamps and pass/fail.
 - `02 --redesign` prints no value for any year. The build summary uses only rows before 2019-01-01 00:00 local. `04` refuses to print the baseline table for REDESIGN. The default (pilot) mode of `02` and `03` refuses files that are not pilot stations.
-- The self-tests change all wind speeds from 2019 on and check that the printed and stored output stays the same.
+- The self-tests change wind speeds from 2019 on (`02`: the 100 m speed only; `03`: all heights) and check that the output does not change (`02`: printed output; `03`: printed output and stored summary).
 
 ## Verification (`02 --redesign`, per site-year)
 Exact time grid, time zone and grid cell, 18 attributes, NaN count, physical ranges, constant runs, linear interpolation, label leak, and surface-pressure continuity from the last to the first raw row. Thresholds are named constants with their reasons in the script. They were chosen from 56 local site-years of 2016-2018, rows before 2019 only.
@@ -78,6 +78,7 @@ All features at t use data at t or earlier. Power and hub-height wind speed are 
 ## Known limits
 - The year wrap is also present in the pilot raw files and in the pilot dataset, where it is not corrected (28 rows per site-year).
 - Month joins are found from the UTC calendar, not from a flag in the data.
+- `02 --redesign` does not detect: interpolation limited to one month or to a height other than 100 m, one day repeated, or a time shift.
 - Modelled data: errors of WRF and of the generative network are unknown at these sites.
 - Four of the ten sites (C1, C3, T1, O1) were already seen in the pilot, including their 2019-2021 values.
 - 2016-2017 persistence was seen before the month-join rule was fixed.

@@ -283,9 +283,9 @@ def _selftest():
         with np.load(os.path.join(out, "C1_15min.npz"), allow_pickle=False) as z:
             assert z["X"].dtype == np.float32 and list(z["cols"]) == list(feat.columns)
             assert str(pd.to_datetime(z["time"])[0]) == "2018-01-02 07:00:00"
-        change(LOCK_START, "2030")
+        change("2019-01-01", "2030")                                 # moc viet thang: sai LOCK_START phai bi bat
         assert run(raw, out) == base
-        change("2018", LOCK_START)
+        change("2018", "2019-01-01")
         assert run(raw, out) != base
 
         # luoi thoi gian / cot / NaN hong -> dung, thong bao khong lo gia tri
@@ -299,6 +299,8 @@ def _selftest():
                          (good[:100] + [good[101], good[100]] + good[102:], "luoi thoi gian sai"),
                          ([good[0], good[1].replace("at 40m", "at 41m")] + good[2:], "18 bien"),
                          ([good[0].replace("Timezone,7", "Timezone,0")] + good[1:], "mui gio"),
+                         ([good[0].replace(str(c1.lat), str(c1.lat + 0.02))] + good[1:], "o luoi"),     # < 1 o luoi 3 km
+                         ([good[0].replace(str(c1.lon), str(c1.lon + 0.02))] + good[1:], "o luoi"),
                          (good[:100] + [",".join(row[:5] + ["x43.21"] + row[6:])] + good[101:], "1 o NaN"),
                          (good[:100] + ["x43.21," + good[100]] + good[101:], "khong doc duoc"),
                          (good[:100] + [",".join(["x43.21"] + row[1:])] + good[101:], "khong doc duoc")):
@@ -309,7 +311,7 @@ def _selftest():
         os.remove(p)
         synth_year(raw, "C1", c1, 2020)                              # thieu nam giua
         assert "khong lien tuc" in fails(run, raw, out)
-    print("selftest OK: 525860 hang, 28 dong cuon, khoa 2019-2021, 10 kieu file hong")
+    print("selftest OK: 525860 hang, 28 dong cuon, khoa 2019-2021, 12 kieu file hong")
 
 
 def main():
