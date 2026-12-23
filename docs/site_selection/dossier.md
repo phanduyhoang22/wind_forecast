@@ -58,7 +58,7 @@ Geography from `site_metrics.py` (output in the T39 report). Distances are equir
 ### Mekong intertidal
 - M1 Bac Lieu 1-3, 9.2367, 105.8223 (TWP 16325, precise). Operational 99.2 MW + 142 MW under construction (TWP); Zenodo Bac Lieu 1 16 MW + 2 83.2 MW stage D, Bac Lieu 3 142 MW stage C. Land cell 0.4 km from the coast, elevation 0 m. GWA 6.48 m/s. Changed from M28 (Zenodo point, 2.0 km away).
 - M2 Duyen Hai cluster (Tra Vinh), 9.690, 106.577 (M28, Zenodo). Han Quoc - Tra Vinh 48 MW stage D at 0.8 km, V1-2 48 MW at 1.4 km, Hiep Thanh 77.3 MW at 3.4 km (Zenodo); TWP Hiep Thanh 143 MW operational (imprecise). Coast 0.2 km. GWA 6.58.
-- M3 Tan Phu Dong 1+2 (Tien Giang), 10.392, 106.779 (Zenodo, 150 MW stage D). TWP: TPD1 100 MW operational at 10.28,106.85, TPD2 50 MW at 10.24,106.83 (both imprecise). The sources disagree by 13-17 km: COORDINATE NOT_VERIFIED. Reserve only.
+- M3 Tan Phu Dong 1+2 (Tien Giang), 10.392, 106.779 (Zenodo, 150 MW stage D). TWP: TPD1 100 MW operational at 10.28,106.85, TPD2 50 MW at 10.24,106.83 (both imprecise). The sources disagree by 14.6-17.8 km: COORDINATE NOT_VERIFIED. Reserve only.
 - M4 Khai Long - Ca Mau phase 1, 8.567, 104.829 (Zenodo). 100 MW, groundbreaking 2026-07-01, operation planned 2028-05 (VietnamPlus 2026-07-01: "dự kiến đưa vào vận hành tháng 5/2028"). Under construction -> relevant under 3.1(a). GWA 5.49 (lowest Mekong value).
 - M5 Hoa Dong 2 (Vinh Chau, Soc Trang), 9.4092, 106.0869 (Zenodo, 72 MW stage D). Added for QA-M28-02. Coast 7.9 km. It is 35 km from M1 and 62 km from M2, so it can enter only if both fail.
 
@@ -80,10 +80,10 @@ Geography from `site_metrics.py` (output in the T39 report). Distances are equir
 ### Offshore
 Region of each sea cell = rule 3.5 of `rule.md` (nearest mainland coast point; column `pdp8_region` in `candidates.csv`).
 - O1 = pilot H cell, 20.3038, 107.1887 (Gulf of Tonkin). PDP8 Bac Bo region (rule 3.5: mainland point 20.684, 106.799) (262 Bang 1: 2,500 MW; 1509 Bang 17: Bac Bo 1-3). No named project within 20 km; TWP "Hai Phong - Corio" 1,000 MW planned at 20.7,106.94 (imprecise, ~50 km). Nearest land: island ~3 km2 at 34.7 km (20.614,107.149). No land in the 3x3 block.
-- O2 La Gan (off Binh Thuan), 10.900, 108.600. 3.5 GW developer project (MoU 2020-07-22, CIP with Asiapetro and Novasia; baochinhphu.vn); TWP 3,500 MW planned at 10.97,108.75 (imprecise, 18 km). Nam Trung Bo region. Nearest land: mainland 21.2 km. GWA 9.92 m/s.
+- O2 La Gan (off Binh Thuan), 10.900, 108.600. Developer project with a "potential capacity of up to 3.5GW" (MoU 2020-07-22, CIP with Asiapetro and Novasia; baochinhphu.vn); TWP 3,500 MW planned at 10.97,108.75 (imprecise, 18 km). Nam Trung Bo region. Nearest land: mainland 21.2 km. GWA 9.92 m/s.
 - O3 = pilot D cell, 10.4920, 109.3011. Nam Trung Bo region, zone-level only. Nearest land: Phu Quy island (~21 km2) at 37.2 km.
 - O4 Mekong shelf, 9.000, 106.400. Nam Bo region (1509 Bang 17: 1,500 MW). TWP "Tra Vinh V4" 2,000 MW planned (imprecise 9.48,106.65); 1509 Bang 20 "TGS Duyen Hai" 2,000 MW (export, no coordinates). Nearest land: islet ~1 km2 at 35.6 km (8.740,106.590, Con Dao group).
-- O5 Ba Ria - Vung Tau offshore, 10.150, 107.400. TWP "Vung Tau" 3,300 MW planned (imprecise 10.1,107.26; 16 km). Nam Bo region. Nearest land: mainland 29.8 km.
+- O5 Ba Ria - Vung Tau offshore, 10.150, 107.400. TWP "Vung Tau" 3,300 MW planned is three projects (imprecise points): FECON 500 MW at 16 km, Sembcorp-PTSC 2,300 MW at 22 km, HBRE 500 MW at 31 km. Nam Bo region. Nearest land: mainland 29.8 km.
 - O6 Quang Tri offshore (Con Co), 16.950, 107.450: DROPPED. Only a developer proposal (TWP "Con Co Island" 1,000 MW planned at 17.14,107.41). 1509 Bang 17 moved the only Trung Trung Bo block to Nam Bo, so its region has 0 MW to 2030. Rule 3.5 assigns it to Trung Trung Bo (nearest mainland point 16.790, 107.330, Quang Tri coast; Decision 262 Bang 2 lists Quang Tri in Trung Trung Bo). Label corrected from Bac Trung Bo on 2026-12-23 (QA-T39-05); the status does not change.
 
 ## 4. Literature using these sites or regions
