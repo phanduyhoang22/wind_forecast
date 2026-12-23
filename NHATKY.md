@@ -1,11 +1,11 @@
 # NHATKY
 
-## 2026-12-23 23:07 — leader — T46 sao lưu dữ liệu lên Drive, qa PASS
+## 2026-12-23 23:10 — leader — T46 sao lưu dữ liệu lên Drive, qa PASS, bàn giao Director
 - Làm được: T45 DONE. 24 file (518,5 MB) đã lên `MyDrive/wind_forecast_redesign_backup`; 150/150 file gốc khớp SHA-256 khi đọc lại từ Drive; thư mục không chia sẻ; qa PASS trên `39efa7d`.
 - Đã cài: `rclone` 1.76.1 (winget), quyền `drive.file`; khóa đăng nhập ở thư mục tạm, xóa khi T46 DONE.
 - Quyết định (User): duyệt bỏ `tmp_t06/` và `scripts/` trong `WIND_FORECAST_DATA` vào thùng rác; giữ hai thư mục `_4fold`.
 - Chưa kiểm: qa không xem được `WIND_FORECAST_DATA`; status cell Colab.
-- Dở dang / bước tiếp: Director duyệt T46; User bỏ hai thư mục trên vào thùng rác; sau đó T48. T47 làm được ngay.
+- Dở dang / bước tiếp: Director duyệt T46; User bỏ hai thư mục trên vào thùng rác; Leader xóa khóa `rclone`, rồi T48. T47 chưa có contract, làm được ngay.
 - Mở chat tiếp: /role director T46
 
 ## 2026-12-23 22:54 — director — họp M33 (feature), M34 (dự án cũ), bàn giao Leader
