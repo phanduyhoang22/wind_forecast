@@ -2,6 +2,9 @@
 data_raw*/
 # tap dung lai 10 tram, 15 nam (T45, ~320 MB): giu tren Drive rieng, khong commit
 /data_redesign/
+# trong so va du doan cua thiet ke lai: lon, giu tren Drive; CSV va JSON van commit
+/results_redesign/models*/
+/results_redesign/preds*/
 *.pt
 __pycache__/
 # data_v2: CSV 52 MB/tram -> chi commit ban .npz (cung noi dung, nho hon 5x)

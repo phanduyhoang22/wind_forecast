@@ -16,6 +16,7 @@ import argparse
 import importlib.util
 import json
 import os
+import sys
 import time
 
 import numpy as np
@@ -36,15 +37,32 @@ def _load(mod, path):
 dp = _load("dp", "04_data_pipeline.py")
 
 
-# ----------------------------------------------------------------------------
+def load_tuned(path, models, redesign):
+    """Cau hinh chot. Pilot: thieu -> mac dinh (nhu cu). Thiet ke lai: thieu thi dung, khong am tham dung mac dinh."""
+    tuned = json.load(open(path)) if os.path.exists(path) else {}
+    missing = [m for m in models if m not in tuned]
+    if redesign and missing:
+        sys.exit("{} thieu cau hinh cua: {} (chay 12_tune.py truoc)".format(path, ", ".join(missing)))
+    return tuned
 
-def run_rf(d, seed, n_estimators=500, max_depth=16, save_path=None, **_):
+
+def _save_split(d, save_path, split, idx, p):
+    """Du doan (thang chuan hoa) tren idx -> <ten>_<split>.npz, don vi cua dich. Pooled: scaler theo tung hang."""
+    sy = d.scaler_at(idx) if hasattr(d, "scaler_at") else d.scaler_y
+    np.savez_compressed(save_path[:-3] + "_{}.npz".format(split),
+                        y_pred=sy.inverse(p.reshape(-1, 1)).reshape(p.shape))
+
+
+# ----------------------------------------------------------------------------
+# score=False (12_tune): khong doc idx_test/idx_calib, y_pred = None, do tre do tren val.
+
+def run_rf(d, seed, n_estimators=500, max_depth=16, save_path=None, score=True, **_):
     from sklearn.ensemble import RandomForestRegressor
 
     # RF nhin dac trung tai buoc cuoi cua cua so -- CUNG bo chi so voi cac
     # model chuoi, nen cung tap test, khac voi code cu.
     Xtr, ytr = d.flat(d.idx_train), d.y[d.idx_train]
-    Xte = d.flat(d.idx_test)
+    Xte = d.flat(d.idx_test if score else d.idx_val)
 
     m = RandomForestRegressor(
         n_estimators=n_estimators, max_depth=max_depth, min_samples_split=5,
@@ -58,13 +76,14 @@ def run_rf(d, seed, n_estimators=500, max_depth=16, save_path=None, **_):
     pred = m.predict(Xte)
     lat_ms = (time.time() - t0) / len(Xte) * 1000
 
-    y_pred = d.scaler_y.inverse(pred.reshape(-1, 1)).reshape(pred.shape)
+    y_pred = d.scaler_y.inverse(pred.reshape(-1, 1)).reshape(pred.shape) if score else None
     n_params = int(sum(e.tree_.node_count for e in m.estimators_))
     pv = m.predict(d.flat(d.idx_val))
     val_best = float(np.mean((pv - d.y[d.idx_val]) ** 2))
     if save_path:                                    # 11_conformal hieu chinh tren val
-        np.savez_compressed(save_path[:-3] + "_val.npz",
-                            y_pred=d.scaler_y.inverse(pv.reshape(-1, 1)).reshape(pv.shape))
+        _save_split(d, save_path, "val", d.idx_val, pv)
+        if score and len(d.idx_calib):               # 2019, chi thiet ke lai
+            _save_split(d, save_path, "calib", d.idx_calib, m.predict(d.flat(d.idx_calib)))
     # latency_ms o day la thong luong / mau (n_jobs=-1), KHONG phai batch 1 -> dung 13_latency.py
     return y_pred, dict(train_s=train_s, latency_ms=lat_ms, params=n_params,
                         epochs=1, best_epoch=1, val_best=val_best)
@@ -72,7 +91,7 @@ def run_rf(d, seed, n_estimators=500, max_depth=16, save_path=None, **_):
 
 def run_nn(d, seed, name, epochs=50, patience=10, batch_size=64, lr=1e-3,
            weight_decay=0.01, device=None, max_batches=0, save_path=None,
-           warmup_epochs=1, init_state=None, sched_patience=3, **kw):
+           warmup_epochs=1, init_state=None, sched_patience=3, score=True, **kw):
     import torch
     import torch.nn as nn
     from torch.utils.data import DataLoader, Dataset
@@ -101,7 +120,7 @@ def run_nn(d, seed, name, epochs=50, patience=10, batch_size=64, lr=1e-3,
     tr = DataLoader(W(d.idx_train), batch_size=batch_size, shuffle=True,
                     drop_last=True, pin_memory=pin)
     va = DataLoader(W(d.idx_val), batch_size=256, shuffle=False, pin_memory=pin)
-    te = DataLoader(W(d.idx_test), batch_size=256, shuffle=False, pin_memory=pin)
+    te = DataLoader(W(d.idx_test), batch_size=256, shuffle=False, pin_memory=pin) if score else None
 
     model = mo.build(name, d.n_features, len(d.horizons), **kw)
     if init_state is not None:                       # E9 few-shot: khoi tao tu mo hinh LOSO
@@ -186,7 +205,8 @@ def run_nn(d, seed, name, epochs=50, patience=10, batch_size=64, lr=1e-3,
     cpu_model = mo.build(name, d.n_features, len(d.horizons), **kw)
     cpu_model.load_state_dict(state)
     cpu_model.eval()
-    one = torch.from_numpy(d.X[d.idx_test[0] - L + 1: d.idx_test[0] + 1]).unsqueeze(0)
+    t_one = (d.idx_test if score else d.idx_val)[0]
+    one = torch.from_numpy(d.X[t_one - L + 1: t_one + 1]).unsqueeze(0)
     with torch.no_grad():
         for _ in range(10):
             cpu_model(one)
@@ -196,24 +216,26 @@ def run_nn(d, seed, name, epochs=50, patience=10, batch_size=64, lr=1e-3,
             cpu_model(one)
             lat.append((time.perf_counter() - s) * 1000)
 
-    preds = []
-    with torch.no_grad():
-        for xb, _ in te:
-            with torch.amp.autocast("cuda", enabled=amp):
-                preds.append(model(xb.to(dev)).float().cpu().numpy())
-    p = np.vstack(preds)
-    y_pred = d.scaler_y.inverse(p.reshape(-1, 1)).reshape(p.shape)
-
-    if save_path and hasattr(d.scaler_y, "lo") and np.ndim(d.scaler_y.lo) == 1:
-        # Du doan tap val -> 11_conformal.py hieu chinh khoang du bao tren day
-        vp = []
+    def predict(loader):
+        preds = []
         with torch.no_grad():
-            for xb, _ in va:
+            for xb, _ in loader:
                 with torch.amp.autocast("cuda", enabled=amp):
-                    vp.append(model(xb.to(dev)).float().cpu().numpy())
-        vp = np.vstack(vp)
-        np.savez_compressed(save_path[:-3] + "_val.npz",
-                            y_pred=d.scaler_y.inverse(vp.reshape(-1, 1)).reshape(vp.shape))
+                    preds.append(model(xb.to(dev)).float().cpu().numpy())
+        return np.vstack(preds)
+
+    y_pred = None
+    if score:
+        p = predict(te)
+        y_pred = d.scaler_y.inverse(p.reshape(-1, 1)).reshape(p.shape)
+
+    calib = d.idx_calib if score else ()            # 2019, chi thiet ke lai (rong o pilot)
+    if save_path and (len(calib) or hasattr(d.scaler_y, "lo") and np.ndim(d.scaler_y.lo) == 1):
+        # Du doan tap val -> 11_conformal.py hieu chinh khoang du bao tren day
+        _save_split(d, save_path, "val", d.idx_val, predict(va))
+        if len(calib):
+            _save_split(d, save_path, "calib", calib, predict(
+                DataLoader(W(calib), batch_size=256, shuffle=False, pin_memory=pin)))
 
     return y_pred, dict(train_s=train_s, latency_ms=float(np.median(lat)),
                         params=mo.count_params(model), epochs=ep, best_epoch=best_ep,
@@ -226,14 +248,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sites", default="A,B,C,D")
     ap.add_argument("--models", default="RF,LSTM,Transformer,Mamba,PatchTST,DLinear")
-    ap.add_argument("--tuned", default=os.path.join(RESULTS, "tuned.json"),
-                    help="cau hinh chot tu 12_tune.py; khong co file -> mac dinh")
+    ap.add_argument("--tuned", default=None,
+                    help="cau hinh chot tu 12_tune.py (mac dinh tuned.json trong thu muc ket qua); "
+                         "pilot: khong co file -> mac dinh; thiet ke lai: thieu -> dung")
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--epochs", type=int, default=50)
     ap.add_argument("--patience", type=int, default=10)
     ap.add_argument("--batch-size", type=int, default=128)
-    ap.add_argument("--data-dir", default=dp.DATA_DIR)
-    ap.add_argument("--out", default=os.path.join(RESULTS, "runs.csv"))
+    ap.add_argument("--data-dir", default=None, help="mac dinh theo loai tram (04.load_site)")
+    ap.add_argument("--out", default=None, help="mac dinh runs.csv trong thu muc ket qua cua loai tram")
     ap.add_argument("--features", default="all", choices=["all", "wind", "relative"],
                     help="E1-W (hop #6): luu vao models_<features>/, preds_<features>/")
     ap.add_argument("--device", default=None)
@@ -241,13 +264,16 @@ def main():
                     help="gioi han so batch/epoch -- CHI de chay thu, dat 0 khi chay that")
     args = ap.parse_args()
 
+    sites = [s.strip().upper() for s in args.sites.split(",")]
+    models = [m.strip() for m in args.models.split(",")]
+    redesign = dp.check_sites(sites)
+    res = dp.REDESIGN_RESULTS_DIR if redesign else RESULTS
+    args.out = args.out or os.path.join(res, "runs.csv")
+    tuned = load_tuned(args.tuned or os.path.join(res, "tuned.json"), models, redesign)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     sfx = "" if args.features == "all" else "_" + args.features
     mdir = os.path.join(os.path.dirname(args.out), "models" + sfx)
     os.makedirs(mdir, exist_ok=True)
-    sites = [s.strip().upper() for s in args.sites.split(",")]
-    models = [m.strip() for m in args.models.split(",")]
-    tuned = json.load(open(args.tuned)) if os.path.exists(args.tuned) else {}
     print("Cau hinh:", {m: tuned.get(m, "mac dinh") for m in models})
 
     done = set()
@@ -279,7 +305,7 @@ def main():
                         max_batches=args.max_batches,
                         save_path=os.path.join(mdir, "{}_{}_{}.pt".format(site, name, seed)),
                         **tuned.get(name, {}))
-                m = dp.metrics(d.y_raw[d.idx_test], y_pred)
+                m = dp.metrics(d.y_raw[d.idx_test], y_pred, d.horizons)
 
                 # Luu du doan tung mau -> 08 can cho kiem dinh Diebold-Mariano
                 pdir = os.path.join(os.path.dirname(args.out), "preds" + sfx)

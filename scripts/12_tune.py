@@ -9,6 +9,7 @@ Tram tune: A (dat lien) va D (ngoai khoi) -- hai dau cua dai che do gio.
 Chon cau hinh co val MSE (thang da chuan hoa) trung binh 2 tram nho nhat, ap chung cho ca 4 tram.
 
 Ghi: pilot_8site/results/tune.csv (moi lan thu), pilot_8site/results/tuned.json (cau hinh chot, 07 doc file nay).
+Tram thiet ke lai: phai neu ten bang --sites (dang ky truoc chon), ghi vao results_redesign/, khong doc 2019-2021.
 
     py scripts/12_tune.py --models RF                                   # CPU
     py scripts/12_tune.py --models LSTM,Transformer,Mamba,PatchTST,DLinear   # GPU
@@ -54,12 +55,15 @@ def main():
     ap.add_argument("--patience", type=int, default=10)
     ap.add_argument("--batch-size", type=int, default=128)
     ap.add_argument("--max-batches", type=int, default=0)
-    ap.add_argument("--out", default=os.path.join(RESULTS, "tune.csv"))
+    ap.add_argument("--out", default=None, help="mac dinh tune.csv trong thu muc ket qua cua loai tram")
     args = ap.parse_args()
 
     bm = _load("bm", "07_run_benchmark.py")
     dp = bm.dp
     sites = [s.strip().upper() for s in args.sites.split(",")]
+    redesign = dp.check_sites(sites)
+    args.out = args.out or os.path.join(dp.REDESIGN_RESULTS_DIR if redesign else RESULTS, "tune.csv")
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     data = {s: dp.load_site(s) for s in sites}
     models = [m.strip() for m in args.models.split(",")]
 
@@ -78,10 +82,10 @@ def main():
                     continue
                 t0 = time.time()
                 if name == "RF":
-                    _, info = bm.run_rf(data[s], 0, **cfg)
+                    _, info = bm.run_rf(data[s], 0, score=not redesign, **cfg)
                 else:
                     _, info = bm.run_nn(data[s], 0, name, epochs=args.epochs, patience=args.patience,
-                                        batch_size=args.batch_size, max_batches=args.max_batches, **cfg)
+                                        batch_size=args.batch_size, max_batches=args.max_batches, score=not redesign, **cfg)
                 row = dict(model=name, config=key, site=s, val_best=info["val_best"],
                            best_epoch=info["best_epoch"], train_s=info["train_s"])
                 print("{}  val={:.6f}  ep={}  {:.0f}s".format(tag, row["val_best"], row["best_epoch"],
