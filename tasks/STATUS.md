@@ -975,7 +975,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - last_update: 2026-12-24
 
 ## T50 — R2b: tuning, per-site and LOSO runners for the redesign (`07`, `09`, `12`), power input hidden from 2019 (M30-M33)
-- owner: worker | priority: P0 | status: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
+- owner: worker | priority: P0 | status: APPROVAL_PENDING (2026-12-24, Leader, qa PASS on `35250a3`; Director to confirm design 7) | history: IN_QA (2026-12-24, Leader pre-check: diff read in full, no defect found), IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
 - goal: `07`, `09` and `12` can run the redesign sites once the pre-registration exists, refuse to run before it, and behave exactly as today on the pilot sites.
 - design (Leader; "redesign site" = any id not in `dp.SITES`):
   1. `04`: while `PREREG_COMMIT` is None, `d.X[:, power]` is NaN for every row dated 2019-01-01 07:00 or later (Director condition 2026-12-24 08:09).
@@ -995,4 +995,10 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
   5. Each selftest takes about a minute or less; existing comments kept; Vietnamese comments; smallest diff.
 - mandatory checks: HANDOFF 2026-12-24 00:30 section 7, items 1-9; items 1, 8, 9 in `D:/Project/wind_forecast`; item 2 gives an empty output as long as T48 is not merged.
 - dependencies: T47 | allowed_paths: `scripts/04_data_pipeline.py`, `scripts/07_run_benchmark.py`, `scripts/09_global_loso.py`, `scripts/12_tune.py`, `.gitignore`
+- worker (2026-12-24, `35250a3`, branch `worktree-agent-a4d1801fba5db06a1`): 5 files, +315 / -66. Pilot equal to `80941ce` for the networks; RF equal only with one thread (`n_jobs=-1` changes the summation order; differences up to 5.3e-15, the old code also differs from itself). `09 --selftest` 31 s, `04 --selftest` 17 s. One real fold (10 sites, 20 columns): 3,216,132 train windows, peak 2,229 MB working set, 3,119 MB commit. NOT_VERIFIED: CUDA/AMP, real training memory and time, `10` and `16` end to end, `18` finetune/scratch, `09 --pool loro/match` as a run.
+- Leader notes for later tasks: `09` always runs the `global` folds first, but global is extended tier (M30): a way to run LOSO only is needed before R5 (R2f). With the guard closed, 2019-2021 wind speed and density stay readable in `d.X`; only power is hidden.
+- qa (2026-12-24, `35250a3`, own code): PASS on AC1-5 and design 1-8. Pilot runs of `07`, `09` (with and without `--delta`) and `12` equal to `80941ce` with RF on one thread (index sets cut identically for `09` and `12`; 2-config grid for `12`). Synthetic 3-site tests: refusal, NaN from 2019, no locked read with `score=False`, source-only scaler, alignment of all saved predictions. One real fold (target C3, build only): 3,216,132 train and 292,140 validation windows, peak 2,505 MB working set, 3,121 MB commit. `18`, `16`, `10` ran through on small pilot cuts. Mandatory checks 1-9: no new FAIL (check 1: 62 PASS, 3 WARN, 1 known FAIL, 3 NOT_VERIFIED).
+- findings (neither blocks): QA-T50-01 low, must be handled before R3/R5 (R2f): resume keys skip a different experiment silently; `07` key lacks `--features`, `09` key lacks the site list, so a shared default `--out` can mix folds trained on different source pools, and a smoke run counts as done. Until then: one explicit `--out` per experiment. QA-T50-02 low (by reading): `07` checks columns per site inside the training loop, so a missing column in the second site stops the run only after the first site has trained.
+- qa note for R2c: `_calib.npz` and `_val.npz` of a fold carry no site or time index; their order is the source sites in `--sites` order.
+- NOT_VERIFIED after qa: CUDA/AMP, real training memory and time, real Mamba run on redesign files, `09 --pool loro/match` as a full run, `10`, `16`, `18` at full size.
 - last_update: 2026-12-24
