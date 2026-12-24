@@ -940,7 +940,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - last_update: 2026-12-24
 
 ## T49 — `19_site_checks.py` ignores the `power` column on pilot sites (QA-T47-01) — light task
-- owner: worker | priority: P1 | status: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: light
+- owner: worker | priority: P1 | status: DONE (2026-12-24, Leader approval on qa PASS, light task; merged `a509f79`) | attempt_count: 1 | flow: light
 - goal: the pilot-only script `19` runs again with the `04` of T47, where the W set contains `power`, a column pilot sites do not have.
 - scope: the W column list at line 51 drops the power column (use the name constant of `04`, not a new literal). Nothing else.
 - acceptance_criteria:
@@ -949,19 +949,23 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
   3. Diff of 1-3 lines, existing comments kept.
 - mandatory checks: HANDOFF 2026-12-24 00:30 section 7, items 1-9; items 1, 8, 9 need git-ignored files, run them in `D:/Project/wind_forecast`.
 - dependencies: T47 | allowed_paths: `scripts/19_site_checks.py`
+- worker (2026-12-24, `be511b6`): 1 line, `- {dp.POWER}` in the W list.
+- qa (2026-12-24, `be511b6`): PASS on criteria 1-3, no findings. W list = the 19 columns of `43bfa26`; the parent version stops with `ValueError 'power' is not in list`; the new one runs to the end and both CSV files equal the committed ones (difference 0.0); no other script uses the sets unguarded. Mandatory checks 1-9 pass (check 1: 62 PASS, 3 WARN, 1 known FAIL, 3 NOT_VERIFIED). Closes QA-T47-01. Never run `19` without redirecting `RESULTS`: it overwrites committed files.
 - last_update: 2026-12-24
 
 ## T48 — Pilot cleanup, exactly the M34 list (User 2026-12-23 22:54, amended 2026-12-24 08:09)
-- owner: worker (tracked files) + Leader (local files, worktrees) | priority: P1 | status: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
+- owner: worker (tracked files) + Leader (local files, worktrees) | priority: P1 | status: IN_QA (2026-12-24, Leader pre-check of `f23346d`: only the 8 deletions and the two docs) | history: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
 - goal: the unused pilot items approved by the User are gone, and nothing else is.
 - scope, worker: delete the 8 tracked files in `pilot_8site/data/` (4) and `pilot_8site/model/` (4); remove or correct the references to both folders in `README.md` and `CLAUDE.md`; say there, where `05_pack_for_colab.py` is documented, that it needs the `*_15min.csv` files, which are rebuilt with `03_build_dataset.py`.
 - scope, Leader (main checkout): (a) `git worktree remove` without force for the 20 worktrees registered on 2026-12-23 and `agent-a7afc01b0bf40d508`, each clean and with its HEAD in `main`; the empty folder `agent-a19304611400d0ae5`; (b) the 16 `*_15min.csv` in `pilot_8site/data_v2/` and `pilot_8site/data_2016/`, after a new comparison with the `.npz`; (c) the 4 `.err` files in `pilot_8site/results/`.
 - out of scope: every other pilot file (raw files, logs, `paper_wind_prediction_ver2.md`), history documents, Drive, scripts.
 - acceptance_criteria:
-  1. `git diff -M100% --name-status pilot-8site HEAD | grep pilot_8site/ | grep -v "^R100"` -> exactly 8 `D` lines, all under `pilot_8site/data/` or `pilot_8site/model/`; the 8 blobs are still readable from the tag, and the tag is on origin.
+  1. `git diff -M100% --name-status pilot-8site HEAD | grep pilot_8site/ | grep -v "^R100"` -> empty, and the same diff limited to `D` lines -> exactly the 8 files, shown as `data/...` and `model/...` because the tag predates the move (wording corrected by the Leader 2026-12-24; the intent is unchanged); the 8 blobs are still readable from the tag, and the tag is on origin.
   2. No reference to the two deleted folders as existing content in `README.md`, `CLAUDE.md`, `scripts/`, `notebooks/`.
   3. The 16 CSV files equalled the `.npz` (rows, columns, times, float32 values) before deletion; the 16 `.npz`, both `_summary_table1.csv`, `PROVENANCE.md` and all `pilot_8site/data_raw*/` files are still there.
   4. The listed worktrees, the empty folder and the 4 `.err` files are gone; every deleted worktree HEAD is reachable from `main`.
 - mandatory checks: HANDOFF 2026-12-24 00:30 section 7, items 1-9 (item 2 in its after-T48 form); items 1, 8, 9 in `D:/Project/wind_forecast`.
 - dependencies: T46, T47 | allowed_paths: worker `pilot_8site/data/**`, `pilot_8site/model/**` (delete only), `README.md`, `CLAUDE.md`
+- worker (2026-12-24, `f23346d`, branch `worktree-agent-ae78e0673f0627844`): 8 files deleted, `README.md` and `CLAUDE.md` corrected; checks 1-9 run, no new FAIL.
+- Leader (2026-12-24): 21 worktrees removed without force, each clean and with its HEAD in `main` (the 2 worktrees of T47 too); empty folder removed; 16 of 16 CSV equal to the `.npz` (shape, columns, times, float32 values), then deleted; 4 `.err` files deleted. File list of `pilot_8site/` before and after differs by exactly these 20 files.
 - last_update: 2026-12-24

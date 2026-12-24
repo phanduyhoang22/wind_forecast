@@ -1,5 +1,11 @@
 # NHATKY
 
+## 2026-12-24 08:33 — leader — T47 và T49 DONE, T48 dọn pilot chờ qa
+- Làm được: merge T47 (`36c67da`), selftest 7 script exit 0. T49: `19_site_checks.py` chạy lại được, qa PASS, đã merge; 2 CSV khớp bản commit. T48: đã xóa 21 worktree cũ, 16 CSV pilot (16/16 khớp `.npz` trước khi xóa), 4 file `.err`; `f23346d` xóa 8 file ở `pilot_8site/data/` và `pilot_8site/model/`, đang chờ qa.
+- Quyết định: không có quyết định mới.
+- Dở dang / bước tiếp: qa rồi Director duyệt T48; viết contract R2b và R2c. Chờ User: bỏ `tmp_t06/` và `scripts/` trên Drive; có xóa bản sao lưu cục bộ của T46 không.
+- Mở chat tiếp: /role director T48
+
 ## 2026-12-24 08:09 — director — duyệt T47 (mục tiêu công suất trong `04`)
 - Làm được: đọc hết diff `c04176f`, không thấy lỗi; `04 --selftest` exit 0, lệch `windpowerlib` tối đa 4.9e-10 % định mức.
 - Quyết định (Director, User đồng ý): APPROVE T47. Sửa QA-T47-01 sau merge (T49); chưa chạy `19_site_checks.py` trước đó. R2b phải đặt NaN cho cột `power` từ 2019-01-01 07:00 trong `d.X` khi khóa còn đóng.
