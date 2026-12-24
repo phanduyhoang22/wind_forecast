@@ -973,3 +973,26 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - findings: QA-T48-01 info, closed by the note above. QA-T48-02 info: the note in `CLAUDE.md` section 3 covers `data_v2` only; `README.md` has the 2016 command; left as is.
 - after APPROVE: merge `f23346d`, check that both folders are gone from the main checkout, rerun check 2 on `main`, remove the worker worktree.
 - last_update: 2026-12-24
+
+## T50 — R2b: tuning, per-site and LOSO runners for the redesign (`07`, `09`, `12`), power input hidden from 2019 (M30-M33)
+- owner: worker | priority: P0 | status: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
+- goal: `07`, `09` and `12` can run the redesign sites once the pre-registration exists, refuse to run before it, and behave exactly as today on the pilot sites.
+- design (Leader; "redesign site" = any id not in `dp.SITES`):
+  1. `04`: while `PREREG_COMMIT` is None, `d.X[:, power]` is NaN for every row dated 2019-01-01 07:00 or later (Director condition 2026-12-24 08:09).
+  2. `07`, `09`, `12` stop with a clear message before any training when a redesign site is requested and `PREREG_COMMIT` is None. A mix of pilot and redesign sites in one run stops too.
+  3. `run_rf`, `run_nn`: new argument `score=True`. With `score=False` nothing reads `idx_test` or `idx_calib` and `y_pred` is None (the latency window then comes from `idx_val`). `12` uses it for redesign sites.
+  4. With `score=True` and a non-empty `idx_calib`, both also save `<name>_calib.npz` (2019 predictions, % of rated) next to `_val.npz`; nothing changes when `idx_calib` is empty (pilot).
+  5. Defaults for redesign sites: data from `data_redesign/`, outputs and `tuned.json` in `results_redesign/`; `--data-dir`, `--out`, `--tuned` still win. A missing entry in `tuned.json` stops the run instead of using defaults silently. Pilot `tuned.json` is never read. `12` has no default tuning sites for the redesign: `--sites` must name them (the choice belongs to the pre-registration). `metrics` gets `d.horizons` everywhere.
+  6. `Pooled` in `09`: columns through the same missing-column stop as `select_features` (QA-T47-02); horizons and target from the sites, `--delta` subtracts the target column (QA-T47-03).
+  7. LOSO on redesign sites = source-only scaling (M31 point 5): one MinMax per fold, fitted on the pooled train rows of the source sites only, applied to every site of the fold, target included; power stays at fixed 0-100. `idx_calib` of a fold = the 2019 rows of the source sites. Pilot scaling unchanged. Leader's reading of M31, to be confirmed by the Director at approval.
+  8. `.gitignore`: model and prediction folders under `results_redesign/`; CSV and JSON stay trackable.
+- out of scope: RF/LightGBM lags and RF memory (R2d), epoch checkpoints and the runner (R2f), the timed Mamba run (own contract), statistics scripts (R2c), choice of tuning sites.
+- acceptance_criteria:
+  1. Pilot unchanged against `80941ce`: on CPU, same command and seed, `07` (one site, Mamba and RF with a small `tuned` file), `09` (4 sites, `--features wind`, with and without `--delta`) and `12` (small run) give equal metrics, `val_best` and prediction arrays (`np.array_equal`); outputs go to a scratch folder.
+  2. `--selftest` of `04` covers design 1. One new `--selftest` (in `09`, or in each script where it fits) covers design 2-7 on synthetic redesign files with the guard opened inside the test and restored: refusal with the guard closed, no read of `idx_test` or `idx_calib` with `score=False`, calib file present and aligned, source-only scaler unchanged when the target site's data change, 17 outputs, stop on a missing column, on mixed sites and on a missing `tuned` entry.
+  3. Real redesign files: loading and building one LOSO fold only (counts, peak RAM, pass or fail). No training on them.
+  4. `--selftest` of `08`, `11`, `22`, `25`-`33` that exist exit 0; `10`, `16`, `18` import and their use of `Pooled`, `run_nn`, `run_rf` still fits the signatures.
+  5. Each selftest takes about a minute or less; existing comments kept; Vietnamese comments; smallest diff.
+- mandatory checks: HANDOFF 2026-12-24 00:30 section 7, items 1-9; items 1, 8, 9 in `D:/Project/wind_forecast`; item 2 gives an empty output as long as T48 is not merged.
+- dependencies: T47 | allowed_paths: `scripts/04_data_pipeline.py`, `scripts/07_run_benchmark.py`, `scripts/09_global_loso.py`, `scripts/12_tune.py`, `.gitignore`
+- last_update: 2026-12-24
