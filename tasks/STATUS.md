@@ -1044,7 +1044,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - last_update: 2026-12-24
 
 ## T52 — R3: one timed Mamba run and the T4-hour budget (M30 condition 2; User exception 2026-12-24)
-- owner: worker (script) + Leader (Colab run, budget) | priority: P1 | status: IN_PROGRESS (2026-12-24, Leader) | history: TODO (2026-12-24) | attempt_count: 1 | flow: full loop
+- owner: worker (script) + Leader (Colab run, budget) | priority: P1 | status: IN_QA (2026-12-24, Leader pre-check of `0aa8f55`: script read in full, no defect found; script part only, no Colab run yet) | history: IN_PROGRESS (2026-12-24), TODO (2026-12-24) | attempt_count: 1 | flow: full loop
 - goal: measured time and memory per training step on a free T4, turned into a T4-hour budget for the core and extended tiers, without learning anything about model quality on the redesign.
 - limit set by the User (binding): one timed Mamba run on one redesign site, train rows (2007-2017) only; output is time and memory only; no score, no loss value, no validation, no saved weights or predictions; free T4 only.
 - design (Leader):
@@ -1073,4 +1073,6 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - mandatory checks: `tasks/HANDOFF.md` section 7, items 1-9 (item 5 with this one exception).
 - dependencies: T45, T50 DONE; independent of T51 | allowed_paths: worker `scripts/36_time_training.py`; Leader `results_redesign/timing.csv`, `tasks/*.md`, `NHATKY.md`
 - budget_limit: one Colab session of at most 1 T4-hour, free runtime, no compute units; 3 fix rounds for the script.
+- worker (2026-12-24, `0aa8f55`, branch `worktree-agent-a61c7285b336ff4e4`): `scripts/36_time_training.py`, 343 lines; modes `calib`, `random` (13 cases), `redesign`; each case in its own process. `--selftest` 58 s on CPU; weights bit-equal to `run_nn` for all five models after 6 steps. AC1-3 reported as met on CPU; AC4-6 need the Colab run. No GPU branch has ever run.
+- Leader notes for the Colab run: an interrupted redesign run leaves no CSV row, so keep its stdout: a line `luot 1` means epoch 1 finished and no repeat is allowed; the script records the GPU name but does not refuse a non-T4, so read the calibration rows before `--mode redesign`; use the `*_mean` columns for the budget; PatchTST is timed with `revin=False` only.
 - last_update: 2026-12-24
