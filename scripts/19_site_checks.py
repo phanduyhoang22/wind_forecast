@@ -48,7 +48,7 @@ def main():
     print("\n2) Doan tram tu dac trung tai 1 thoi diem (8 lop, 20k mau train / 20k mau test):")
     rng = np.random.default_rng(0)
     out = []
-    for name, cols in (("khi tuong tuyet doi", METEO), ("chi toc do gio (W)", sorted(g.FEATURE_SETS["wind"]))):
+    for name, cols in (("khi tuong tuyet doi", METEO), ("chi toc do gio (W)", sorted(g.FEATURE_SETS["wind"] - {dp.POWER}))):
         Xtr, ytr, Xte, yte = [], [], [], []
         for k, s in enumerate(sites):
             d = dp.load_site(s)
