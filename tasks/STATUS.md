@@ -1010,7 +1010,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - last_update: 2026-12-24
 
 ## T51 — R2c: aggregate, calibration, transfer statistics and references for the redesign (`08`, `11`, `22`, `28`) (M30-M33)
-- owner: worker | priority: P0 | status: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
+- owner: worker | priority: P0 | status: IN_QA (2026-12-24, Leader pre-check of `58b0bfa`: diff read in full, no defect found) | history: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
 - goal: the four statistics scripts can process redesign results (power, % of rated, 17 horizons, 10 sites) once the pre-registration exists, refuse to run before it, and give exactly today's output on the pilot.
 - design (Leader; "redesign site" = any id not in `dp.SITES`; items marked (D) are method readings the Director confirms at approval):
   1. Sites come from a `--sites` argument (default: the pilot list, as today). `dp.check_sites` runs first: refusal with the guard closed, stop on mixed sites. Redesign defaults: inputs and outputs in `dp.REDESIGN_RESULTS_DIR`; explicit input and output paths win. Nothing of the redesign is ever written into `pilot_8site/`.
@@ -1034,4 +1034,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - mandatory checks: `tasks/HANDOFF.md` 2026-12-24 10:49 section 7, items 1-9; items 1, 8, 9 in `D:/Project/wind_forecast`. Item 5 applies to this task's tests too: synthetic or pilot data only.
 - dependencies: T47, T50 | allowed_paths: `scripts/08_aggregate.py`, `scripts/11_conformal.py`, `scripts/22_transfer_stats.py`, `scripts/28_references.py`
 - budget_limit: 3 fix rounds, CPU only, no Colab, no download.
+- amended (2026-12-24, Leader, before qa): for redesign sites `08` stops before writing when the runs CSV is not the full product sites x models x seeds x 17 horizons, or a prediction file is missing (no silent skip); pilot behaviour unchanged.
+- worker (2026-12-24, `58b0bfa`, branch `worktree-agent-ae1ee1137d010b251`): design 1-9 implemented; selftests exit 0; pilot CSV byte-equal to `88e942c` for every output that can be produced here (local pilot predictions exist for RF only). An output path inside `pilot_8site/` stops the run for redesign sites, even when given explicitly. Order check tolerance 1e-3 relative (correct order at most 1.2e-7, two swapped sites at least 58 %, fp16 on GPU not measured).
+- Leader notes: the `dm_*` files and `conformal.csv` on the real network predictions of the pilot are NOT_VERIFIED (files not on this machine). For R2d: `08 --runs` needs all 17 horizons, so LightGBM at 1, 4, 6 h only goes to `22 --lgbm`, not to `08`. `08` takes models and seeds from the CSV: a seed absent everywhere is not detected.
 - last_update: 2026-12-24
