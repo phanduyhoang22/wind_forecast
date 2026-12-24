@@ -1,11 +1,11 @@
 # NHATKY
 
-## 2026-12-24 — leader — T48, T50 DONE; T51 (R2c) qa PASS, chờ Director; T52 (đo thời gian Mamba) đang viết script
-- Làm được: merge T48 (`eb3549a`) và T50 (`e90f531`); hai thư mục pilot đã mất, check 2 rỗng; `--selftest` 16/16 script exit 0 sau merge; gỡ 2 worktree. Kiểm đầu ca: 63 PASS, 2 WARN, 1 FAIL đã biết (shap), 3 NOT_VERIFIED.
-- Quyết định: chưa có quyết định mới. Contract T51 có 3 cách hiểu phương pháp chờ Director xác nhận: DM trên chuỗi có khoảng trống, biên một phía 90 %, hiệu chuẩn trượt 365 ngày chỉ cho mô hình từng trạm.
-- Chưa kiểm: status cell Colab (không có phiên nào đang chạy).
-- T51 (`58b0bfa`, chưa merge): qa PASS, 4 lỗi nhẹ không chặn (QA-T51-01..04), sửa ở R2f trước khi chấm điểm trạm mới.
-- Dở dang / bước tiếp: Director duyệt T51; T52: worker viết script, qa, Director, rồi mới chạy Colab.
+## 2026-12-24 13:16 — leader — T48, T50 DONE; T51 (R2c) và T52 (script đo thời gian) qa PASS, chờ Director
+- Làm được: merge T48 (`eb3549a`), T50 (`e90f531`), selftest 16/16 exit 0 sau merge. T51 (`58b0bfa`, chưa merge): `08`, `11`, `22`, `28` chạy được trạm mới, pilot giữ nguyên ở phần so được. T52 (`0aa8f55`, chưa merge): `36_time_training.py`, trọng số trùng từng bit với `run_nn`.
+- Quyết định: chưa có quyết định mới. Director cần xác nhận 3 cách hiểu phương pháp của T51 (DM có khoảng trống, biên một phía, hiệu chuẩn trượt chỉ cho mô hình từng trạm).
+- Lỗi còn mở, không chặn: QA-T51-01..04 (ba lỗi đầu sửa ở R2f trước khi chấm điểm), QA-T52-01..03. Biên LOSO có thể phủ dưới 90 % ở trạm đích: phải ghi trong đăng ký trước.
+- Chưa kiểm: mọi thứ trên GPU, dự báo thật của mạng pilot, status cell Colab.
+- Dở dang / bước tiếp: Director duyệt T51, T52; Leader merge, chạy đo trên Colab, tính ngân sách giờ T4.
 - Mở chat tiếp: /role director T51
 
 ## 2026-12-24 10:55 — director — duyệt T48 (dọn pilot) và T50 (runner cho trạm mới)
