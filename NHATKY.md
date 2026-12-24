@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-24 08:09 — director — duyệt T47 (mục tiêu công suất trong `04`)
+- Làm được: đọc hết diff `c04176f`, không thấy lỗi; `04 --selftest` exit 0, lệch `windpowerlib` tối đa 4.9e-10 % định mức.
+- Quyết định (Director, User đồng ý): APPROVE T47. Sửa QA-T47-01 sau merge (T49); chưa chạy `19_site_checks.py` trước đó. R2b phải đặt NaN cho cột `power` từ 2019-01-01 07:00 trong `d.X` khi khóa còn đóng.
+- Quyết định (User): thêm worktree `agent-a7afc01b0bf40d508` vào danh sách xóa của T48.
+- Chưa kiểm: Director không chạy lại 10 trạm thật và các mục kiểm bắt buộc khác (dựa vào qa).
+- Dở dang / bước tiếp: Leader merge T47, T49, T48, R2b và R2c, đo thời gian Mamba. User bỏ `tmp_t06/` và `scripts/` trên Drive vào thùng rác.
+- Mở chat tiếp: /role leader T47
+
 ## 2026-12-24 00:30 — leader — T47 mục tiêu công suất trong `04`, qa PASS, bàn giao Director
 - Làm được: T46 DONE, đã xóa khóa `rclone`. T47 (`c04176f`, chưa merge): công suất tuabin % định mức có hiệu chỉnh mật độ, 16 bước cộng 6 h, 32/20 feature, khóa 2019-2021. qa PASS bằng code riêng: lệch `windpowerlib` tối đa 2.8e-14 %, 8 trạm pilot giữ nguyên, 10 trạm mới đạt 13/13.
 - Quyết định (User): cho phép một lần chạy thử Mamba để đo thời gian và bộ nhớ, chỉ dùng train, không chấm điểm. Bỏ 5 file nháp T26 ở worktree `agent-a7afc01b0bf40d508` (đã bỏ).
