@@ -913,7 +913,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - last_update: 2026-12-23
 
 ## T47 — R2a: power target, 16 steps + 6 h, current-power input and score guard in `04` (M31, M32 rule 4, M33)
-- owner: worker + Leader | priority: P0 | status: APPROVAL_PENDING (2026-12-24 00:30, Leader: qa PASS on `c04176f`, waits for the Director) | history: IN_QA (2026-12-24, Leader pre-check: diff read, selftest OK) | history: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
+- owner: worker + Leader | priority: P0 | status: DONE (2026-12-24, Leader: Director APPROVE 08:09; merged `36c67da`; on `main` `--selftest` of `04`, `08`, `11`, `27`, `28`, `29`, `33` exit 0, `04` prints `cong suat vs windpowerlib: lech lon nhat 4.9e-10 % dinh muc` and PILOT unchanged) | history: APPROVAL_PENDING (2026-12-24 00:30, Leader: qa PASS on `c04176f`) | history: IN_QA (2026-12-24, Leader pre-check: diff read, selftest OK) | history: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
 - goal: `load_site(<redesign id>)` returns everything a redesign model needs, with power as target, and nothing from 2019 on can be scored before the pre-registration. Pilot behaviour stays bit-identical.
 - scope: `scripts/04_data_pipeline.py` only, its `--selftest` included.
 - out of scope: every other script (`07`, `09`, `12` = R2b), rebuild of data, uncertainty margins, model training or scoring, source-only LOSO scaling, RF/LightGBM lags (R2b/R2d).
@@ -937,4 +937,31 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - worker (2026-12-24, `c04176f`, branch `worktree-agent-ae49fe2ffd426fe63`): `04` only, +216 / -36. One addition beyond the contract: `metrics` stops when the number of columns differs from the horizons. One real site loads in 3.3 s, peak 407 MB; selftest 19 s. Installed `windpowerlib` 0.2.2 (`--no-deps`), not imported by `04`.
 - qa (2026-12-24, `c04176f`): PASS on criteria 1-6, own code. Power against windpowerlib max 2.8e-14 % of rated (stored table 4.9e-10); 8 pilot sites exactly equal to `43bfa26`; 10 real sites 13/13 checks; guarded reads all raise; mandatory checks 1-9 pass (check 1: 63 PASS, 2 WARN, 1 known FAIL, 3 NOT_VERIFIED). NOT_VERIFIED: `07`, `09`, `10`, `12`-`16`, `18`, `20` end to end; the open guard on real files; Colab status; Drive-only CSVs.
 - findings: QA-T47-01 medium, open: `19_site_checks.py` (pilot only) crashes because `power` is in the W set (design 4 causes it); Leader proposes light task T49, one line, after the merge. QA-T47-02 low, `Pooled` in `09` filters columns itself, outside the missing-column stop: R2b. QA-T47-03 low, `09` hard-codes the pilot horizons and `--delta` uses the wind column: R2b. Accepted limit: `d.X[:, power]` still holds 2019-2021 values; R2b sets them to NaN while the guard is closed.
+- last_update: 2026-12-24
+
+## T49 — `19_site_checks.py` ignores the `power` column on pilot sites (QA-T47-01) — light task
+- owner: worker | priority: P1 | status: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: light
+- goal: the pilot-only script `19` runs again with the `04` of T47, where the W set contains `power`, a column pilot sites do not have.
+- scope: the W column list at line 51 drops the power column (use the name constant of `04`, not a new literal). Nothing else.
+- acceptance_criteria:
+  1. The W list of `19` holds exactly the 19 pilot wind columns and equals the list at commit `43bfa26`.
+  2. `19` runs to the end with exit 0 with its output folder redirected to a scratch folder (set `RESULTS` from a wrapper, no change to the script for it); both CSV files are compared with the committed `pilot_8site/results/diurnal_cycle.csv` and `site_id_classifier.csv` and any difference is reported. Nothing under `pilot_8site/` changes.
+  3. Diff of 1-3 lines, existing comments kept.
+- mandatory checks: HANDOFF 2026-12-24 00:30 section 7, items 1-9; items 1, 8, 9 need git-ignored files, run them in `D:/Project/wind_forecast`.
+- dependencies: T47 | allowed_paths: `scripts/19_site_checks.py`
+- last_update: 2026-12-24
+
+## T48 — Pilot cleanup, exactly the M34 list (User 2026-12-23 22:54, amended 2026-12-24 08:09)
+- owner: worker (tracked files) + Leader (local files, worktrees) | priority: P1 | status: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
+- goal: the unused pilot items approved by the User are gone, and nothing else is.
+- scope, worker: delete the 8 tracked files in `pilot_8site/data/` (4) and `pilot_8site/model/` (4); remove or correct the references to both folders in `README.md` and `CLAUDE.md`; say there, where `05_pack_for_colab.py` is documented, that it needs the `*_15min.csv` files, which are rebuilt with `03_build_dataset.py`.
+- scope, Leader (main checkout): (a) `git worktree remove` without force for the 20 worktrees registered on 2026-12-23 and `agent-a7afc01b0bf40d508`, each clean and with its HEAD in `main`; the empty folder `agent-a19304611400d0ae5`; (b) the 16 `*_15min.csv` in `pilot_8site/data_v2/` and `pilot_8site/data_2016/`, after a new comparison with the `.npz`; (c) the 4 `.err` files in `pilot_8site/results/`.
+- out of scope: every other pilot file (raw files, logs, `paper_wind_prediction_ver2.md`), history documents, Drive, scripts.
+- acceptance_criteria:
+  1. `git diff -M100% --name-status pilot-8site HEAD | grep pilot_8site/ | grep -v "^R100"` -> exactly 8 `D` lines, all under `pilot_8site/data/` or `pilot_8site/model/`; the 8 blobs are still readable from the tag, and the tag is on origin.
+  2. No reference to the two deleted folders as existing content in `README.md`, `CLAUDE.md`, `scripts/`, `notebooks/`.
+  3. The 16 CSV files equalled the `.npz` (rows, columns, times, float32 values) before deletion; the 16 `.npz`, both `_summary_table1.csv`, `PROVENANCE.md` and all `pilot_8site/data_raw*/` files are still there.
+  4. The listed worktrees, the empty folder and the 4 `.err` files are gone; every deleted worktree HEAD is reachable from `main`.
+- mandatory checks: HANDOFF 2026-12-24 00:30 section 7, items 1-9 (item 2 in its after-T48 form); items 1, 8, 9 in `D:/Project/wind_forecast`.
+- dependencies: T46, T47 | allowed_paths: worker `pilot_8site/data/**`, `pilot_8site/model/**` (delete only), `README.md`, `CLAUDE.md`
 - last_update: 2026-12-24
