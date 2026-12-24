@@ -1,5 +1,12 @@
 # NHATKY
 
+## 2026-12-24 — leader — T48, T50 DONE; bắt đầu T51 (R2c: `08`, `11`, `22`, `28`)
+- Làm được: merge T48 (`eb3549a`) và T50 (`e90f531`); hai thư mục pilot đã mất, check 2 rỗng; `--selftest` 16/16 script exit 0 sau merge; gỡ 2 worktree. Kiểm đầu ca: 63 PASS, 2 WARN, 1 FAIL đã biết (shap), 3 NOT_VERIFIED.
+- Quyết định: chưa có quyết định mới. Contract T51 có 3 cách hiểu phương pháp chờ Director xác nhận: DM trên chuỗi có khoảng trống, biên một phía 90 %, hiệu chuẩn trượt 365 ngày chỉ cho mô hình từng trạm.
+- Chưa kiểm: status cell Colab (không có phiên nào đang chạy).
+- Dở dang / bước tiếp: worker T51, rồi qa, rồi Director; sau đó contract đo thời gian Mamba.
+- Mở chat tiếp: /role leader T51
+
 ## 2026-12-24 10:55 — director — duyệt T48 (dọn pilot) và T50 (runner cho trạm mới)
 - Làm được: kiểm lại T48 (tag còn đủ 8 file trên origin, chỉ xóa đúng 8 file) và đọc hết diff T50; `--selftest` của `04`, `09` exit 0; cả hai merge không xung đột.
 - Quyết định (Director): APPROVE T48 (`f23346d`) và T50 (`35250a3`). Xác nhận chuẩn hóa LOSO: mỗi fold một MinMax fit trên hàng train gộp của các trạm nguồn, áp cho cả trạm đích; công suất cố định 0-100 %.
