@@ -13,7 +13,7 @@
 - GPU: Google Colab free T4 via MCP `colab`. Local CPU: i5-13500H, 16 GB RAM (RF depth 24 on ≥4 sites risks MemoryError; run RF jobs one at a time).
 
 ## 3. Commands
-- download data: `py scripts/01_download_seawtk.py` (needs NREL_* env vars) → verify gate: `py scripts/02_verify_raw.py` → build: `py scripts/03_build_dataset.py` → pack for Colab: `py scripts/05_pack_for_colab.py`
+- download data: `py scripts/01_download_seawtk.py` (needs NREL_* env vars) → verify gate: `py scripts/02_verify_raw.py` → build: `py scripts/03_build_dataset.py` → pack for Colab: `py scripts/05_pack_for_colab.py` (needs the `*_15min.csv` files, no longer kept locally; `py scripts/03_build_dataset.py` rebuilds them from `pilot_8site/data_raw/` but also overwrites the tracked `_summary_table1.csv`)
 - per-site benchmark (E1): `py scripts/07_run_benchmark.py --sites A,B,C,D --models RF,Mamba --seeds 5 [--features wind]`
 - global / LOSO: `py scripts/09_global_loso.py --sites A,B,C,D,E,F,G,H --models Mamba --seeds 3 --features wind --out pilot_8site/results/loso8_wind.csv`
 - cross-site 8×8: `py scripts/16_cross_eval.py --sites A,...,H [--features wind]`; few-shot: `py scripts/18_fewshot.py --modes finetune,scratch,rf`
@@ -23,10 +23,10 @@
 
 ## 4. Structure
 - `scripts/` — numbered pipeline `01`–`21` (data, models, experiments, stats, checks). Entry points only; no `src/` yet.
-- `pilot_8site/data_v2/` — processed 8-site dataset (`.npz` committed, `.csv` git-ignored) + `PROVENANCE.md`. Read-only.
-- `pilot_8site/data_2016/` — 2016 back-test set. `pilot_8site/data_raw*/` — raw NREL downloads (git-ignored, read-only). Root `data_raw*/` (git-ignored) is kept for new redesign downloads. `pilot_8site/data/` — OLD ERA5 set, rejected (do not use).
+- `pilot_8site/data_v2/` — processed 8-site dataset (`.npz` and `_summary_table1.csv` committed; `*_15min.csv` git-ignored and no longer kept) + `PROVENANCE.md`. Read-only.
+- `pilot_8site/data_2016/` — 2016 back-test set. `pilot_8site/data_raw*/` — raw NREL downloads (git-ignored, read-only). Root `data_raw*/` (git-ignored) is kept for new redesign downloads. The rejected ERA5 set and old notebooks were removed in T48 (readable under tag `pilot-8site` as `data/`, `model/`; do not use).
 - `pilot_8site/results/` — CSV results, `tuned.json`; `preds*/`, `models*/` (large, mostly git-ignored).
-- `notebooks/colab_resume.py` — current Colab runner (setup + keep-alive cells); `pilot_8site/notebooks/benchmark_colab.ipynb` — older runner. `pilot_8site/docs/` — pilot plan, journal, meetings, paper drafts; `pilot_8site/model/` — old notebooks (rejected). `References/`, `tailieu_rieng/` (copyrighted PDFs, git-ignored).
+- `notebooks/colab_resume.py` — current Colab runner (setup + keep-alive cells); `pilot_8site/notebooks/benchmark_colab.ipynb` — older runner. `pilot_8site/docs/` — pilot plan, journal, meetings, paper drafts. `References/`, `tailieu_rieng/` (copyrighted PDFs, git-ignored).
 
 ## 5. Data
 - Source: NREL Southeast Asia Wind Toolkit v3 (WRF 9 km/60 min → sup3r GAN 3 km/15 min). MODELLED data, never "measurements".
@@ -59,7 +59,7 @@ Current stage: **R1 redesign data** (T44 download, T45 verify and build); S3b is
 
 ## 9. Boundaries
 - Never write the NREL API key or emails into files, logs or commits.
-- Do not modify `pilot_8site/data_v2/`, `pilot_8site/data_2016/`, `pilot_8site/data_raw*/`; do not reuse `pilot_8site/data/` (rejected).
+- Do not modify `pilot_8site/data_v2/`, `pilot_8site/data_2016/`, `pilot_8site/data_raw*/`; do not reuse the rejected ERA5 set (`data/` under tag `pilot-8site`).
 - Colab: free T4 only; compute units / Pro need User OK. Keep-alive the runtime every ~15 min while jobs run.
 - When GPU is gone or Colab cannot be reconnected (or the queue finishes): commit + push, then `shutdown /s /t 600` (User rule).
 
