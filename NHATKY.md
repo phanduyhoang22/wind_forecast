@@ -2,10 +2,10 @@
 
 ## 2026-12-24 10:49 — leader — T50 (R2b: `07`, `09`, `12` cho trạm mới) qa PASS, T48 qa PASS, chờ Director
 - Làm được: T50 (`35250a3`, chưa merge): `07`, `09`, `12` chạy được trạm mới khi có đăng ký trước, từ chối khi chưa có; công suất từ 2019 là NaN; LOSO chuẩn hóa chỉ theo trạm nguồn. qa PASS bằng code riêng: pilot giữ nguyên (RF so ở chế độ một luồng), một fold thật cần khoảng 3,1 GB RAM (chưa train). T48 (`f23346d`, chưa merge): qa PASS.
-- Quyết định: không có quyết định mới.
+- Quyết định (User): Leader tự bỏ `tmp_t06/` và `scripts/` trên Drive vào thùng rác ở lần dùng Colab tiếp theo; đã xóa bản sao lưu cục bộ của T46 (24 file, 495 MB), bản trên Drive vẫn còn.
 - Lỗi còn mở: QA-T50-01, khóa chạy tiếp của `07` và `09` bỏ qua nhầm thí nghiệm khác bộ feature hoặc khác danh sách trạm; sửa ở R2f, trước đó mỗi thí nghiệm một `--out` riêng. QA-T50-02 nhẹ.
 - Chưa kiểm: CUDA/AMP, thời gian và bộ nhớ khi train thật, status cell Colab.
-- Dở dang / bước tiếp: Director duyệt T48 và T50, xác nhận cách hiểu chuẩn hóa LOSO (M31). Chờ User: bỏ `tmp_t06/` và `scripts/` trên Drive; có xóa bản sao lưu cục bộ của T46 (khoảng 500 MB) không.
+- Dở dang / bước tiếp: Director duyệt T48 và T50, xác nhận cách hiểu chuẩn hóa LOSO (M31).
 - Mở chat tiếp: /role director T48
 
 ## 2026-12-24 08:33 — leader — T47 và T49 DONE, T48 dọn pilot chờ qa

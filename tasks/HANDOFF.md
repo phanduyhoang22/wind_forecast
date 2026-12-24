@@ -40,6 +40,7 @@ Reported by qa to the Leader (own code):
 - On `origin/main`: `36c67da` (merge T47), `a509f79` (merge T49), docs `d0031af`, `54096ff`, `80941ce`, `f38f895` and this commit (`tasks/STATUS.md`, `NHATKY.md`, `tasks/HANDOFF.md`).
 - Not merged: `f23346d` (T48: deletes 4 CSV in `pilot_8site/data/` and 4 notebooks in `pilot_8site/model/`; edits `README.md`, `CLAUDE.md`); `35250a3` (T50: `04`, `07`, `09`, `12`, `.gitignore`).
 - Deleted locally under T48: 16 pilot `*_15min.csv` (git-ignored), 4 `.err` files, 23 worktrees, 13 merged branches (`git branch -d`). The T50 qa worktree was removed too.
+- Deleted with the User's OK: the local T46 backup package (24 files, 495 MB); the Drive copy stays.
 - Installed: none.
 
 ## 5. Environment traps
@@ -55,8 +56,7 @@ Reported by qa to the Leader (own code):
 - Run independent slow checks in parallel, none skipped. Commits carry no Claude attribution. Untracked in the main checkout, leave alone: `pilot_8site/paper_wind_prediction_ver2.md`.
 
 ## 6. Waiting on the User
-- Trash `tmp_t06/` and `scripts/` in Drive `WIND_FORECAST_DATA` (approved; not confirmed done).
-- Delete the local T46 backup folder `C:\Users\User\AppData\Local\Temp\claude\s\559532331113\scratchpad\backup` (about 500 MB; the Director found 24/24 files equal on Drive)? Not answered, so kept.
+none
 
 ## 7. Next step
 - do (Director): decide T48 (`f23346d`) and T50 (`35250a3`): APPROVE / REVISE / REJECT; confirm or correct the scaling reading in section 3.
@@ -65,6 +65,7 @@ Reported by qa to the Leader (own code):
   2. Merge T50; rerun `--selftest` of `04`, `09` and the callers; set DONE; remove its worktree without force.
   3. Contract R2c (`08`, `11`, `22`, `28`); then R2d (`29`, RF lags, `max_samples`), R2e (`10`, `25`, `32`), R2f (`16`, `18`, runner, `24`, checkpoints, LOSO-only option, QA-T50-01, QA-T50-02).
   4. One timed Mamba run (User exception 2026-12-24 in STATUS): own contract; train rows only; output time and memory only, no score, loss value, validation, saved weights or predictions.
+  5. In that Colab session (the next one that needs Colab; none only for this): move `tmp_t06/` and `scripts/` in Drive `WIND_FORECAST_DATA` to the trash (User approved, decision line 2026-12-24 10:52 in STATUS). First check that they still hold only 8 zips and 7 files as listed in T46; anything else: stop and ask. Nothing else on Drive is approved for removal.
 - done when: Director decisions on T48 and T50 recorded; both merged with the reruns above passing.
 - mandatory checks (the next worker/qa must run each one and report its real output; not run -> `NOT_VERIFIED`):
   1. `py scripts/24_shift_check.py --full` -> 0 FAIL except the known `shap_importance_{s1,s2}` line; read every WARN / NOT_VERIFIED.
