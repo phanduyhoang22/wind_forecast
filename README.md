@@ -20,7 +20,7 @@ The study covers accuracy per site, CPU inference cost, cross-site transfer (lea
 - Split per site: chronological 70/15/15; no window crosses a boundary; MinMax scaling is fitted on train only. The test set is Apr–Dec 2021.
 - `pilot_8site/data_v2/`: processed dataset (`.npz`). Provenance: `pilot_8site/data_v2/PROVENANCE.md`.
 - `pilot_8site/data_2016/`: out-of-period 2016 back-test set. Raw NREL downloads go to `pilot_8site/data_raw*/` (git-ignored).
-- `pilot_8site/data/` (and the notebooks in `pilot_8site/model/`) belong to an earlier, rejected version. Do not use them.
+- The rejected first version (ERA5 data and old notebooks) was removed in T48; it stays readable under tag `pilot-8site` (`data/`, `model/`). Do not use it.
 
 ## Install
 
@@ -49,7 +49,7 @@ Scripts with options accept `-h`. Scripts `07`, `09`, `16` and `18` resume: runs
 
 ### 1. Data (optional)
 
-The processed datasets are committed, so this step is only needed to rebuild them (it overwrites `pilot_8site/data_v2/` and `pilot_8site/data_2016/`). Set the environment variables `NREL_API_KEY` and `NREL_EMAIL` first.
+The processed datasets are committed, so this step is only needed to rebuild them (it overwrites `pilot_8site/data_v2/` and `pilot_8site/data_2016/`, including the committed `_summary_table1.csv`). `05_pack_for_colab.py` needs the `*_15min.csv` files, which are not kept; `03_build_dataset.py` rebuilds them from the raw downloads. Set the environment variables `NREL_API_KEY` and `NREL_EMAIL` first.
 
 ```
 py scripts/01_download_seawtk.py --sites A,B,C,D,E,F,G,H --years 2017-2021
