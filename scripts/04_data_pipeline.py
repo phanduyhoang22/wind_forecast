@@ -95,6 +95,18 @@ def _require_prereg():
         raise RuntimeError("2019-2021 con khoa: chua co dang ky truoc (pre-registration), PREREG_COMMIT = None")
 
 
+def check_sites(sites):
+    """True neu la tram thiet ke lai (ma khong co trong SITES). Dung truoc khi train neu tron voi tram pilot
+    hoac chua co dang ky truoc (M32, M33)."""
+    redesign = [s not in SITES for s in sites]
+    if any(redesign) and not all(redesign):
+        sys.exit("Khong tron tram pilot va tram thiet ke lai trong mot lan chay: " + ",".join(sites))
+    if any(redesign) and PREREG_COMMIT is None:
+        sys.exit("Tram thiet ke lai ({}) con khoa: chua co dang ky truoc (pre-registration), PREREG_COMMIT = None"
+                 .format(",".join(sites)))
+    return any(redesign)
+
+
 class _LockedSegs:
     """Cac tap [train, val, 2019, 2020-2021]; doc phan tu 2019 tro di (ke ca khi duyet) can dang ky truoc."""
 
@@ -126,6 +138,7 @@ class SiteData:
         self.idx_train, self.idx_val, self.idx_test = idx_tr, idx_va, idx_te
         self.features = features
         self.scaler_y = scaler_y
+        self.scaler_x = None               # load_site dien; Pooled (09) can de doi sang scaler cua tram nguon
         self.time = time_index
         self.seq_len = SEQ_LEN
         self.horizons = HORIZONS
@@ -242,13 +255,20 @@ FEATURE_SETS = {
 }
 
 
+def feature_columns(d, features):
+    """Vi tri cac cot thuoc FEATURE_SETS[features]; 'all' = moi cot."""
+    if features == "all":
+        return list(range(len(d.features)))
+    missing = FEATURE_SETS[features] - set(d.features) - ({POWER} if d.site in SITES else set())
+    if missing:                             # thieu cot ma chay tiep = am tham doi bo dac trung (M33)
+        raise ValueError("{} thieu cot: {}".format(d.site, ", ".join(sorted(missing))))
+    return [i for i, f in enumerate(d.features) if f in FEATURE_SETS[features]]
+
+
 def select_features(d, features):
     """Giu cac cot thuoc FEATURE_SETS[features] (tai cho); 'all' giu nguyen."""
     if features != "all":
-        missing = FEATURE_SETS[features] - set(d.features) - ({POWER} if d.site in SITES else set())
-        if missing:                         # thieu cot ma chay tiep = am tham doi bo dac trung (M33)
-            raise ValueError("{} thieu cot: {}".format(d.site, ", ".join(sorted(missing))))
-        keep = [i for i, f in enumerate(d.features) if f in FEATURE_SETS[features]]
+        keep = feature_columns(d, features)
         d.X, d.features = d.X[:, keep], [d.features[i] for i in keep]
     return d
 
@@ -306,11 +326,13 @@ def load_site(site, data_dir=None):
     else:
         sy = MinMax().fit(v[:n_tr].reshape(-1, 1))
     X = sx.transform(Xr).astype(np.float32)
+    if redesign and PREREG_COMMIT is None:
+        X[n_va:, -1] = np.nan                   # dau vao cong suat cung la dich: che nhu nhan
     y = sy.transform(y_raw.reshape(-1, 1)).reshape(y_raw.shape).astype(np.float32)
 
     # REDESIGN: idx_calib = 2019 (hieu chuan); idx_test = test khoa 2020-2021 (cham mot lan)
     d = SiteData(site, X, y, y_raw, segs[0], segs[1], segs[3 if redesign else 2], features, sy, df.index)
-    d.horizons, d.target = horizons, target
+    d.horizons, d.target, d.scaler_x = horizons, target, sx
     d.idx_excluded = split_idx(df.index, config, excluded=True)     # tung tap, cung thu tu segs
     if redesign:
         d.locked, d._idx_calib, d.idx_excluded = True, segs[2], _LockedSegs(d.idx_excluded)
@@ -491,7 +513,9 @@ def _check_redesign_site(d, pw, n_lab, keep, out):
         assert np.array_equal(d.y_raw[:, j], want, equal_nan=True), k
         assert np.array_equal(d.y[:, j], want / np.float32(100), equal_nan=True), k
     # thang: cong suat co dinh 0-100, cot khac MinMax chi tu hang train (hang n_tr = 50 m/s nam ngoai)
-    assert np.array_equal(d.X[:, -1], pw / np.float32(100)) and pw.max() < 100
+    want = pw / np.float32(100)
+    want[n_lab:] = np.nan                       # con khoa: cong suat dau vao tu 2019 cung bi che
+    assert np.array_equal(d.X[:, -1], want, equal_nan=True) and pw.max() < 100 and np.isfinite(d.X[:, :-1]).all()
     assert d.X[:n_tr, ws].min() == 0 and d.X[n_tr - 1, ws] == d.X[:n_tr, ws].max() == 1 and d.X[n_tr, ws] > 1
     # baseline theo dich va horizon rieng cua tram
     i = d.idx_val
@@ -523,8 +547,23 @@ def _check_redesign_site(d, pw, n_lab, keep, out):
     _raises(ValueError, "C1 thieu cot: power, ws_80m", lambda: select_features(d, "wind"))
 
 
+def _selftest_check_sites():
+    global PREREG_COMMIT
+    saved, PREREG_COMMIT = PREREG_COMMIT, None
+    try:
+        assert not check_sites(list(SITES))
+        _raises(SystemExit, "pre-registration", lambda: check_sites(["C1", "M3B"]))
+        _raises(SystemExit, "Khong tron", lambda: check_sites(["A", "C1"]))
+        PREREG_COMMIT = "selftest"
+        assert check_sites(["C1", "M3B"]) and not check_sites(["A"])
+        _raises(SystemExit, "Khong tron", lambda: check_sites(["C1", "A"]))
+    finally:
+        PREREG_COMMIT = saved
+
+
 def _selftest():
     err = _selftest_power()
+    _selftest_check_sites()
     lost = _selftest_redesign()
     # REDESIGN tren chi so 15 phut tong hop 2007-2021: moc dung dau nam UTC, purge = do dai cua so
     t = pd.date_range("2007-01-01", "2021-12-31 23:45", freq="15min")
