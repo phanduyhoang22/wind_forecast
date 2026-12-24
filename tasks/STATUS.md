@@ -954,7 +954,7 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - last_update: 2026-12-24
 
 ## T48 — Pilot cleanup, exactly the M34 list (User 2026-12-23 22:54, amended 2026-12-24 08:09)
-- owner: worker (tracked files) + Leader (local files, worktrees) | priority: P1 | status: IN_QA (2026-12-24, Leader pre-check of `f23346d`: only the 8 deletions and the two docs) | history: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
+- owner: worker (tracked files) + Leader (local files, worktrees) | priority: P1 | status: APPROVAL_PENDING (2026-12-24 08:44, Leader: qa PASS on `f23346d`, waits for the Director) | history: IN_QA (2026-12-24, Leader pre-check of `f23346d`: only the 8 deletions and the two docs) | history: IN_PROGRESS (2026-12-24, Leader) | attempt_count: 1 | flow: full loop
 - goal: the unused pilot items approved by the User are gone, and nothing else is.
 - scope, worker: delete the 8 tracked files in `pilot_8site/data/` (4) and `pilot_8site/model/` (4); remove or correct the references to both folders in `README.md` and `CLAUDE.md`; say there, where `05_pack_for_colab.py` is documented, that it needs the `*_15min.csv` files, which are rebuilt with `03_build_dataset.py`.
 - scope, Leader (main checkout): (a) `git worktree remove` without force for the 20 worktrees registered on 2026-12-23 and `agent-a7afc01b0bf40d508`, each clean and with its HEAD in `main`; the empty folder `agent-a19304611400d0ae5`; (b) the 16 `*_15min.csv` in `pilot_8site/data_v2/` and `pilot_8site/data_2016/`, after a new comparison with the `.npz`; (c) the 4 `.err` files in `pilot_8site/results/`.
@@ -968,4 +968,8 @@ Worker and qa run every item and report its real output; not run -> `NOT_VERIFIE
 - dependencies: T46, T47 | allowed_paths: worker `pilot_8site/data/**`, `pilot_8site/model/**` (delete only), `README.md`, `CLAUDE.md`
 - worker (2026-12-24, `f23346d`, branch `worktree-agent-ae78e0673f0627844`): 8 files deleted, `README.md` and `CLAUDE.md` corrected; checks 1-9 run, no new FAIL.
 - Leader (2026-12-24): 21 worktrees removed without force, each clean and with its HEAD in `main` (the 2 worktrees of T47 too); empty folder removed; 16 of 16 CSV equal to the `.npz` (shape, columns, times, float32 values), then deleted; 4 `.err` files deleted. File list of `pilot_8site/` before and after differs by exactly these 20 files.
+- Leader note (QA-T48-01): 13 local branches of the removed worktrees were deleted too, with `git branch -d` (merged only; file-safety rule 8); names in the qa evidence, no commit lost.
+- qa (2026-12-24, `f23346d` and the main checkout): PASS on criteria 1-4. All 16 CSV files rebuilt from `pilot_8site/data_raw*/` with `03` into a temporary folder equal the `.npz` (shape, columns, times, float32 values), so the deleted files can be rebuilt; 23 of 23 removed HEADs are in `main`; the file list differs by exactly the 20 approved files. Mandatory checks 1-9 pass (check 1: 62 PASS, 3 WARN, 1 known FAIL, 3 NOT_VERIFIED). NOT_VERIFIED by qa: the comparison before deletion, and that the worktrees were clean (Leader evidence).
+- findings: QA-T48-01 info, closed by the note above. QA-T48-02 info: the note in `CLAUDE.md` section 3 covers `data_v2` only; `README.md` has the 2016 command; left as is.
+- after APPROVE: merge `f23346d`, check that both folders are gone from the main checkout, rerun check 2 on `main`, remove the worker worktree.
 - last_update: 2026-12-24
