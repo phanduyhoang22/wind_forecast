@@ -22,13 +22,23 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "pilot_8site", "data_v2")
 RESULTS_DIR = os.path.join(ROOT, "pilot_8site", "results")
+REDESIGN_DIR = os.path.join(ROOT, "data_redesign")
+REDESIGN_RESULTS_DIR = os.path.join(ROOT, "results_redesign")
+POWER_CURVE = os.path.join(ROOT, "pilot_8site", "docs", "t26_power_curve.csv")
 
 # --- Hop dong: moi con so duoi day ap dung cho CA BON model ---
 SEQ_LEN = 96                       # 96 buoc x 15 phut = 24 gio nhin lai
 HORIZONS = [(4, "1h"), (12, "3h"), (24, "6h")]
 MAX_H = max(k for k, _ in HORIZONS)
+# Thiet ke lai (M31): 16 buoc den 4 h + 6 h; nhan 1h/3h/6h trung voi pilot
+HORIZONS_REDESIGN = [(k, "{}h".format(k // 4) if k % 4 == 0 else "{}min".format(15 * k))
+                     for k in (*range(1, 17), MAX_H)]
 LAG_24H = 96                       # do tre dai nhat trong dac trung (ws_lag_24h cua 03)
 TARGET = "wind_speed"
+POWER = "power"                    # dich cua thiet ke lai: % cong suat dinh muc, 0-100
+RATED_KW = 3370
+# Commit dang ky truoc. None = 2019-2021 cua tram thiet ke lai con khoa (M32, M33).
+PREREG_COMMIT = None
 # Chia tap theo NGAY (M27): moc = thoi diem dau tien cua tap ke tiep, gio dia phuong UTC+7.
 # PILOT = dung ranh gioi ma phan so cu (0.70, 0.15) tao ra tren data_v2 (175,200 hang, 8 tram nhu nhau;
 # int(N*0.70) = 122639 do lam tron float) -> cac run cu tai lap y het.
@@ -80,12 +90,32 @@ class MinMax:
         return a * self.span + self.lo
 
 
+def _require_prereg():
+    if PREREG_COMMIT is None:
+        raise RuntimeError("2019-2021 con khoa: chua co dang ky truoc (pre-registration), PREREG_COMMIT = None")
+
+
+class _LockedSegs:
+    """Cac tap [train, val, 2019, 2020-2021]; doc phan tu 2019 tro di (ke ca khi duyet) can dang ky truoc."""
+
+    def __init__(self, segs):
+        self._segs = segs
+
+    def __len__(self):
+        return len(self._segs)
+
+    def __getitem__(self, i):
+        if np.any(np.arange(len(self._segs))[i] >= 2):
+            _require_prereg()
+        return self._segs[i]
+
+
 class SiteData:
     """Toan bo thu mot model can cho mot tram.
 
     X      : (N, F) float32, da chuan hoa, chua cat cua so
     y      : (N, H) float32, da chuan hoa; y[t] la nhan cho cua so KET THUC tai t
-    y_raw  : (N, H) float32, don vi m/s, dung de cham diem
+    y_raw  : (N, H) float32, don vi m/s (thiet ke lai: % dinh muc), dung de cham diem
     idx_*  : chi so t hop le cua tung tap. Cua so la X[t-SEQ_LEN+1 : t+1]
     """
 
@@ -99,6 +129,26 @@ class SiteData:
         self.time = time_index
         self.seq_len = SEQ_LEN
         self.horizons = HORIZONS
+        self.target = TARGET
+        self.locked = False                # load_site bat cho tram thiet ke lai
+        self._idx_calib = np.empty(0, np.int64)
+
+    @property
+    def idx_test(self):
+        if self.locked:
+            _require_prereg()
+        return self._idx_test
+
+    @idx_test.setter
+    def idx_test(self, idx):
+        self._idx_test = idx
+
+    @property
+    def idx_calib(self):
+        """2019, hieu chuan khoang du bao (rong o pilot)."""
+        if self.locked:
+            _require_prereg()
+        return self._idx_calib
 
     @property
     def n_features(self):
@@ -121,7 +171,7 @@ class SiteData:
     def __repr__(self):
         return ("SiteData({} | {} dac trung | train {} / val {} / test {})"
                 .format(self.site, self.n_features, len(self.idx_train),
-                        len(self.idx_val), len(self.idx_test)))
+                        len(self.idx_val), len(self._idx_test)))
 
 
 def _valid_idx(start, stop):
@@ -183,7 +233,8 @@ def _read_site(site, data_dir):
 # nhiet do) la "site ID ngam" gay lech muc.
 _WIND = {"wind_speed", "ws_10m", "ws_80m", "ws_120m", "ws_200m", "ws_lag_15min", "ws_lag_1h",
          "ws_lag_3h", "ws_lag_6h", "ws_lag_24h", "ws_rolling_mean_1h", "ws_rolling_std_1h",
-         "ws_rolling_mean_6h", "ws_delta", "ws_delta_1h", "hr_sin", "hr_cos", "month_sin", "month_cos"}
+         "ws_rolling_mean_6h", "ws_delta", "ws_delta_1h", "hr_sin", "hr_cos", "month_sin", "month_cos",
+         POWER}                                                            # chi co o tram thiet ke lai (M33)
 FEATURE_SETS = {
     "wind": _WIND,                                                     # W: chi toc do gio + chu ky
     "relative": _WIND | {"wind_sin", "wind_cos", "u_wind", "v_wind",   # W+P: them dai luong tuong doi
@@ -194,48 +245,84 @@ FEATURE_SETS = {
 def select_features(d, features):
     """Giu cac cot thuoc FEATURE_SETS[features] (tai cho); 'all' giu nguyen."""
     if features != "all":
+        missing = FEATURE_SETS[features] - set(d.features) - ({POWER} if d.site in SITES else set())
+        if missing:                         # thieu cot ma chay tiep = am tham doi bo dac trung (M33)
+            raise ValueError("{} thieu cot: {}".format(d.site, ", ".join(sorted(missing))))
         keep = [i for i, f in enumerate(d.features) if f in FEATURE_SETS[features]]
         d.X, d.features = d.X[:, keep], [d.features[i] for i in keep]
     return d
 
 
-def load_site(site, data_dir=DATA_DIR):
-    df = _read_site(site, data_dir)
+def turbine_power(ws110, density):
+    """Cong suat (% dinh muc) tu toc do 110 m (m/s) va mat do khong khi (kg/m3).
+    Dich truc toc do cua duong cong theo mat do TUNG buoc nhu windpowerlib power_curve_density_correction
+    (M32); ngoai duong cong = 0. Duyet tung doan duong cong thay vi ma tran N x 50 de nhe RAM."""
+    v, p = np.loadtxt(POWER_CURVE, delimiter=",", skiprows=1, unpack=True)
+    p = np.minimum(p, RATED_KW) / RATED_KW * 100
+    ws, ratio = np.asarray(ws110, np.float64), 1.225 / np.asarray(density, np.float64)
+    expo = np.interp(v, [7.5, 12.5], [1 / 3, 2 / 3])
+    lo = v[0] * ratio ** expo[0]
+    out = np.where(np.isnan(ws + lo), np.nan, 0.0)      # NaN vao -> NaN ra, khong thanh 0
+    for i in range(1, len(v)):
+        hi = v[i] * ratio ** expo[i]
+        m = (ws >= lo) & (ws <= hi)
+        out[m] = p[i - 1] + (p[i] - p[i - 1]) * ((ws - lo)[m] / (hi - lo)[m])
+        lo = hi
+    return out
+
+
+def load_site(site, data_dir=None):
+    redesign = site not in SITES
+    df = _read_site(site, data_dir or (REDESIGN_DIR if redesign else DATA_DIR))
+    if redesign:                                # toc do 110 m = noi suy tuyen tinh 100 va 120 m (M32)
+        ws110 = (df[TARGET].to_numpy(np.float64) + df["ws_120m"].to_numpy(np.float64)) / 2
+        df[POWER] = turbine_power(ws110, df["air_density"]).astype(np.float32)
     if df.isna().any().any():
         raise ValueError("{} con NaN".format(site))
 
     features = [c for c in df.columns]          # gom ca wind_speed lam dac trung
     Xr = df[features].to_numpy(np.float32)
-    ws = df[TARGET].to_numpy(np.float32)
+    target, horizons = (POWER, HORIZONS_REDESIGN) if redesign else (TARGET, HORIZONS)
+    v = df[target].to_numpy(np.float32, copy=True)
 
     N = len(df)
     # tram ngoai pilot luon theo REDESIGN: quen doi SPLIT_CONFIG khong duoc lam lo test khoa
-    config = SPLIT_CONFIG if site in SITES else "REDESIGN"
-    n_tr = split_bounds(df.index, config)[0]
+    config = "REDESIGN" if redesign else SPLIT_CONFIG
+    n_tr, n_va = split_bounds(df.index, config)[:2]
     segs = split_idx(df.index, config)
+    if redesign and PREREG_COMMIT is None:
+        v[n_va:] = np.nan                       # nhan tu 2019-01-01 07:00: khong co gi de cham
 
-    # Nhan: y_raw[t, j] = toc do gio tai t + horizon_j
-    y_raw = np.full((N, len(HORIZONS)), np.nan, np.float32)
-    for j, (k, _) in enumerate(HORIZONS):
-        y_raw[:N - k, j] = ws[k:]
+    # Nhan: y_raw[t, j] = dich (toc do gio hoac cong suat) tai t + horizon_j
+    y_raw = np.full((N, len(horizons)), np.nan, np.float32)
+    for j, (k, _) in enumerate(horizons):
+        y_raw[:N - k, j] = v[k:]
 
     # Chuan hoa: fit CHI tren hang train
     sx = MinMax().fit(Xr[:n_tr])
-    sy = MinMax().fit(ws[:n_tr].reshape(-1, 1))
+    if redesign:                                # cong suat: thang co dinh 0-100 cho moi tram (M33); POWER la cot cuoi
+        sy = MinMax().fit(np.array([[0], [100]], np.float32))
+        sx.lo[-1], sx.hi[-1], sx.span[-1] = 0, 100, 100
+    else:
+        sy = MinMax().fit(v[:n_tr].reshape(-1, 1))
     X = sx.transform(Xr).astype(np.float32)
     y = sy.transform(y_raw.reshape(-1, 1)).reshape(y_raw.shape).astype(np.float32)
 
-    # REDESIGN: idx_test = 2019 (hieu chuan); test khoa 2020-2021 de rieng o idx_locked (cham mot lan)
-    d = SiteData(site, X, y, y_raw, segs[0], segs[1], segs[2], features, sy, df.index)
-    d.idx_locked = segs[3] if len(segs) > 3 else np.empty(0, np.int64)
+    # REDESIGN: idx_calib = 2019 (hieu chuan); idx_test = test khoa 2020-2021 (cham mot lan)
+    d = SiteData(site, X, y, y_raw, segs[0], segs[1], segs[3 if redesign else 2], features, sy, df.index)
+    d.horizons, d.target = horizons, target
     d.idx_excluded = split_idx(df.index, config, excluded=True)     # tung tap, cung thu tu segs
+    if redesign:
+        d.locked, d._idx_calib, d.idx_excluded = True, segs[2], _LockedSegs(d.idx_excluded)
     return d
 
 
-def metrics(y_true, y_pred):
-    """RMSE / MAE / R2 cho tung horizon. Nhan vao (n, H) don vi m/s."""
+def metrics(y_true, y_pred, horizons=HORIZONS):
+    """RMSE / MAE / R2 cho tung horizon. Nhan vao (n, H) don vi m/s (thiet ke lai: % dinh muc)."""
+    if y_true.shape[1] != len(horizons):        # quen truyen horizons cua tram -> nhan 1h/3h/6h gan sai cot
+        raise ValueError("y co {} cot, horizons co {}".format(y_true.shape[1], len(horizons)))
     out = []
-    for j, (_, lab) in enumerate(HORIZONS):
+    for j, (_, lab) in enumerate(horizons):
         t, p = y_true[:, j], y_pred[:, j]
         rmse = float(np.sqrt(np.mean((t - p) ** 2)))
         mae = float(np.mean(np.abs(t - p)))
@@ -245,18 +332,18 @@ def metrics(y_true, y_pred):
 
 
 def persistence(d, idx):
-    """Baseline: y_hat(t+h) = ws(t). Muc san moi model phai vuot.
+    """Baseline: y_hat(t+h) = ws(t) (thiet ke lai: cong suat tai t). Muc san moi model phai vuot.
     Chay tren DUNG tap chi so idx -> so sanh duoc truc tiep."""
-    ws_col = d.features.index(TARGET)
+    ws_col = d.features.index(getattr(d, "target", TARGET))     # Backtest cua 17 khong co target
     now = d.scaler_y.inverse(d.X[idx, ws_col].reshape(-1, 1)).ravel()
-    return metrics(d.y_raw[idx], np.repeat(now[:, None], len(HORIZONS), axis=1))
+    return metrics(d.y_raw[idx], np.repeat(now[:, None], len(d.horizons), axis=1), d.horizons)
 
 
 def climatology(d, idx_fit, idx):
     """Baseline yeu hon: luon doan trung binh cua tap train."""
-    ws_col = d.features.index(TARGET)
+    ws_col = d.features.index(getattr(d, "target", TARGET))
     mu = d.scaler_y.inverse(d.X[idx_fit, ws_col].reshape(-1, 1)).mean()
-    return metrics(d.y_raw[idx], np.full((len(idx), len(HORIZONS)), mu, np.float32))
+    return metrics(d.y_raw[idx], np.full((len(idx), len(d.horizons)), mu, np.float32), d.horizons)
 
 
 def main():
@@ -297,6 +384,40 @@ def main():
           .to_string(float_format=lambda x: "%.4f" % x))
 
 
+# Gia tri chuan (% dinh muc) cua windpowerlib 0.2.2, tao MOT lan (T47, 2026-12-24), hang = mat do, cot = toc do:
+#   v, p = cot cua POWER_CURVE; W = np.minimum(p, 3370) * 1000
+#   power_output.power_curve(ws, v, W, density=np.full(len(ws), rho), density_correction=True) / 33700
+_REF_WS = [2.5, 3.1, 4.7, 6.3, 7.4, 8.1, 8.6, 9.4, 10.1, 12.4, 20.0, 24.8, 26.0, 29.0]
+_REF_POWER = {
+    1.0: [0.0, 0.0, 8.582069033, 21.817102362, 35.258738768, 46.115106643, 54.276085565,
+          69.005892847, 83.59994926, 100.0, 100.0, 99.999998809, 100.0, 0.0],
+    1.08: [0.0, 0.0, 9.329851199, 23.533697577, 38.084864778, 49.619729916, 58.750365811,
+           75.349381556, 92.040199713, 100.0, 100.0, 100.0, 100.0, 0.0],
+    1.15: [0.0, 1.671537962, 10.047567203, 25.045742173, 40.552473241, 52.894965212, 62.960754112,
+           81.439240088, 99.50340096, 100.0, 100.0, 100.0, 100.0, 0.0],
+    1.225: [0.0, 1.926637015, 10.810375317, 26.693181294, 43.187523022, 56.642150931, 67.805370611,
+            88.617624393, 100.0, 100.0, 100.0, 100.0, 0.0, 0.0],
+    1.25: [0.0, 2.009350155, 11.057707689, 27.227345807, 44.070886131, 57.976016885, 69.55208956,
+           91.12321544, 100.0, 100.0, 100.0, 0.0, 0.0, 0.0],
+}
+
+
+def _raises(exc, text, fn):
+    try:
+        fn()
+    except exc as e:
+        assert text in str(e), e
+    else:
+        raise RuntimeError("phai bao loi: " + text)
+
+
+def _selftest_power():
+    err = max(np.abs(turbine_power(_REF_WS, np.full(len(_REF_WS), rho)) - ref).max() for rho, ref in _REF_POWER.items())
+    assert err <= 1e-6, err
+    assert np.isnan(turbine_power([np.nan, 8.0], [1.2, np.nan])).all()
+    return err
+
+
 def _selftest_redesign():
     import tempfile
     # chi so cua file dung that; chuoi tho bat dau som hon 96 buoc (ws_lag_24h)
@@ -324,17 +445,26 @@ def _selftest_redesign():
         raise RuntimeError("chuoi dut phai bao loi")
     except AssertionError:
         pass
-    # load_site: scaler chi tu hang truoc 2018-01-01 07:00, cau hinh theo ten tram du SPLIT_CONFIG = PILOT
-    ws = np.random.default_rng(0).uniform(3, 9, len(t)).astype(np.float32)
-    n_tr = b[1]
-    ws[n_tr - 1], ws[n_tr], ws[-1] = 10, 50, 0
-    with tempfile.TemporaryDirectory() as tmp:
-        np.savez(os.path.join(tmp, "C1_15min.npz"), X=ws[:, None], time=t.as_unit("ns").asi8, cols=np.array([TARGET]))
-        d = load_site("C1", tmp)
-    assert t[n_tr] == pd.Timestamp("2018-01-01 07:00")
-    assert d.scaler_y.hi[0] == 10 and d.scaler_y.lo[0] == ws[:n_tr].min() and d.X.max() > 1
-    for a, c in zip((d.idx_train, d.idx_val, d.idx_test, d.idx_locked, *d.idx_excluded), (*keep, *out)):
-        assert np.array_equal(a, c)
+    # load_site: cau hinh theo ten tram du SPLIT_CONFIG = PILOT; 31 cot nhu file dung that, so lieu tong hop
+    n_tr, n_va = b[1], b[2]
+    assert t[n_tr] == pd.Timestamp("2018-01-01 07:00") and t[n_va] == pd.Timestamp("2019-01-01 07:00")
+    cols = [TARGET, "air_density"] + sorted(FEATURE_SETS["relative"] - {TARGET, POWER}) + ["temperature", "pressure", "dP_0_200"]
+    Xr = np.random.default_rng(0).uniform(3, 9, (len(t), len(cols))).astype(np.float32)
+    Xr[:, 1] = Xr[:, 1] / 30 + 0.95                                  # mat do 1.05-1.25
+    Xr[n_tr - 1, 0], Xr[n_tr, 0], Xr[-1, 0] = 10, 50, 0
+    pw = turbine_power((Xr[:, 0].astype(np.float64) + Xr[:, cols.index("ws_120m")]) / 2, Xr[:, 1]).astype(np.float32)
+    global PREREG_COMMIT, REDESIGN_DIR
+    saved, PREREG_COMMIT = (PREREG_COMMIT, REDESIGN_DIR), None
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            np.savez(os.path.join(tmp, "C1_15min.npz"), X=Xr, time=t.as_unit("ns").asi8, cols=np.array(cols))
+            _raises(FileNotFoundError, "C1", lambda: load_site("C1", DATA_DIR))     # data_dir truyen vao phai thang
+            REDESIGN_DIR = tmp
+            _check_redesign_site(load_site("C1"), pw, n_va, keep, out)
+            PREREG_COMMIT = "selftest"
+            _check_redesign_site(load_site("C1"), pw, len(t), keep, out)
+    finally:
+        PREREG_COMMIT, REDESIGN_DIR = saved
     # bang baseline tu choi REDESIGN
     global SPLIT_CONFIG
     SPLIT_CONFIG = "REDESIGN"
@@ -348,7 +478,53 @@ def _selftest_redesign():
     return lost
 
 
+def _check_redesign_site(d, pw, n_lab, keep, out):
+    """d = load_site cua tram tong hop; pw = cong suat dung; nhan chi duoc co den truoc hang n_lab."""
+    N, n_tr, ws = len(pw), split_bounds(d.time, "REDESIGN")[0], d.features.index(TARGET)
+    assert d.X.shape == (N, 32) and d.features[-1] == d.target == POWER
+    assert [k for k, _ in d.horizons] == [*range(1, 17), 24]
+    assert {k: lab for k, lab in d.horizons if lab in ("1h", "3h", "4h", "6h")} == {4: "1h", 12: "3h", 16: "4h", 24: "6h"}
+    assert len({lab for _, lab in d.horizons}) == 17
+    for j, (k, _) in enumerate(d.horizons):
+        want = np.full(N, np.nan, np.float32)
+        want[:n_lab - k] = pw[k:n_lab]
+        assert np.array_equal(d.y_raw[:, j], want, equal_nan=True), k
+        assert np.array_equal(d.y[:, j], want / np.float32(100), equal_nan=True), k
+    # thang: cong suat co dinh 0-100, cot khac MinMax chi tu hang train (hang n_tr = 50 m/s nam ngoai)
+    assert np.array_equal(d.X[:, -1], pw / np.float32(100)) and pw.max() < 100
+    assert d.X[:n_tr, ws].min() == 0 and d.X[n_tr - 1, ws] == d.X[:n_tr, ws].max() == 1 and d.X[n_tr, ws] > 1
+    # baseline theo dich va horizon rieng cua tram
+    i = d.idx_val
+    p, c = persistence(d, i), climatology(d, d.idx_train, i)
+    assert list(p.index) == list(c.index) == [lab for _, lab in d.horizons]
+    for j, (k, lab) in enumerate(d.horizons):
+        assert np.isclose(p.RMSE[lab], np.sqrt(np.mean((pw[i + k] - pw[i]) ** 2)), rtol=1e-4)
+        assert np.isclose(c.MAE[lab], np.mean(np.abs(pw[i + k] - pw[d.idx_train].mean())), rtol=1e-4)
+    _raises(ValueError, "17", lambda: metrics(d.y_raw[i], d.y_raw[i]))
+    # khoa 2019+: train/val doc duoc, phan con lai chi khi da dang ky truoc
+    assert np.array_equal(d.idx_train, keep[0]) and np.array_equal(d.idx_val, keep[1])
+    assert np.array_equal(d.idx_excluded[0], out[0]) and np.array_equal(d.idx_excluded[1], out[1])
+    assert len(d.idx_excluded) == 4 and "SiteData" in repr(d)
+    locked = [lambda: d.idx_calib, lambda: d.idx_test, lambda: d.idx_excluded[2], lambda: d.idx_excluded[-1],
+              lambda: d.idx_excluded[1:], lambda: list(d.idx_excluded)]
+    if PREREG_COMMIT is None:
+        for fn in locked:
+            _raises(RuntimeError, "pre-registration", fn)
+    else:
+        for fn, want in zip(locked, (keep[2], keep[3], out[2], out[3])):
+            assert np.array_equal(fn(), want)
+        assert len(locked[4]()) == 3 and len(locked[5]()) == 4
+    # bo W: 20 cot; thieu cot thi dung va neu ten
+    select_features(d, "relative")
+    assert d.n_features == 28
+    select_features(d, "wind")
+    assert d.n_features == 20 and POWER in d.features
+    d.features = ["x" if f in (POWER, "ws_80m") else f for f in d.features]
+    _raises(ValueError, "C1 thieu cot: power, ws_80m", lambda: select_features(d, "wind"))
+
+
 def _selftest():
+    err = _selftest_power()
     lost = _selftest_redesign()
     # REDESIGN tren chi so 15 phut tong hop 2007-2021: moc dung dau nam UTC, purge = do dai cua so
     t = pd.date_range("2007-01-01", "2021-12-31 23:45", freq="15min")
@@ -371,7 +547,11 @@ def _selftest():
             assert np.array_equal(new, old), site
         ws = _read_site(site, DATA_DIR)[TARGET].to_numpy(np.float32)
         assert d.scaler_y.lo[0] == ws[:n_tr].min() and d.scaler_y.hi[0] == ws[:n_tr].max(), site  # MinMax chi train
-        assert len(d.idx_locked) == 0 and sum(map(len, d.idx_excluded)) == 0
+        assert len(d.idx_calib) == 0 and sum(map(len, d.idx_excluded)) == 0
+        assert d.horizons == HORIZONS and d.target == TARGET and select_features(d, "wind").n_features == 19
+    d.features = ["x" if f == "ws_80m" else f for f in d.features]
+    _raises(ValueError, "thieu cot: ws_80m", lambda: select_features(d, "wind"))
+    print("cong suat vs windpowerlib: lech lon nhat {:.1e} % dinh muc".format(err))
     print("mat vi cho noi thang (train / val / 2019 / khoa): " + " / ".join("{:.2%}".format(x) for x in lost))
     print("selftest OK: REDESIGN moc 2018/2019/2020, PILOT == phan so cu tren {} tram".format(len(SITES)))
 
