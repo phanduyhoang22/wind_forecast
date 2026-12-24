@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-24 10:55 — director — duyệt T48 (dọn pilot) và T50 (runner cho trạm mới)
+- Làm được: kiểm lại T48 (tag còn đủ 8 file trên origin, chỉ xóa đúng 8 file) và đọc hết diff T50; `--selftest` của `04`, `09` exit 0; cả hai merge không xung đột.
+- Quyết định (Director): APPROVE T48 (`f23346d`) và T50 (`35250a3`). Xác nhận chuẩn hóa LOSO: mỗi fold một MinMax fit trên hàng train gộp của các trạm nguồn, áp cho cả trạm đích; công suất cố định 0-100 %.
+- Điều kiện: sửa QA-T50-01 ở R2f trước R3/R5; trước đó mỗi thí nghiệm một `--out` riêng.
+- Chưa kiểm: Director không chạy lại so sánh pilot, fold thật và các mục kiểm bắt buộc khác (dựa vào qa); CUDA/AMP chưa ai kiểm.
+- Dở dang / bước tiếp: Leader merge T48, T50; contract R2c; đo thời gian Mamba.
+- Mở chat tiếp: /role leader T50
+
 ## 2026-12-24 10:49 — leader — T50 (R2b: `07`, `09`, `12` cho trạm mới) qa PASS, T48 qa PASS, chờ Director
 - Làm được: T50 (`35250a3`, chưa merge): `07`, `09`, `12` chạy được trạm mới khi có đăng ký trước, từ chối khi chưa có; công suất từ 2019 là NaN; LOSO chuẩn hóa chỉ theo trạm nguồn. qa PASS bằng code riêng: pilot giữ nguyên (RF so ở chế độ một luồng), một fold thật cần khoảng 3,1 GB RAM (chưa train). T48 (`f23346d`, chưa merge): qa PASS.
 - Quyết định (User): Leader tự bỏ `tmp_t06/` và `scripts/` trên Drive vào thùng rác ở lần dùng Colab tiếp theo; đã xóa bản sao lưu cục bộ của T46 (24 file, 495 MB), bản trên Drive vẫn còn.
