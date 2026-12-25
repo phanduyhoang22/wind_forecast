@@ -1,5 +1,13 @@
 # NHATKY
 
+## 2026-12-26 01:15 — director — Họp M35 về dữ liệu: chốt phương án H (cột đo gió thật làm dữ liệu chính)
+- Làm được: EDA 10 trạm NREL trên các hàng trước 2019; họp qa + worker nhiều vòng; biên bản M35 (`a1e692f`, `21fca72`). Bạn tải 2 file cột đo GIZ và MOIT, đã chép vào `data_raw_masts/` (git bỏ qua).
+- Phát hiện: gió NREL 15 phút mang thông tin của giờ kế tiếp (10/10 trạm; Director, qa, worker kiểm riêng); gió NREL có quán tính giả (0,33–0,49, đo thật −0,11 đến 0,06). Ảnh hưởng tới điểm số mô hình chưa đo; pilot dùng cùng nguồn.
+- Quyết định (User): phương án H: H0 làm sạch cột đo, H1 dự báo gió đo thật (kết luận chính), H2 so gió mô phỏng với gió thật, H3 huấn luyện trước cho Mamba. Bỏ ngoài khơi và 10 trạm NREL khỏi bài này.
+- Lưu ý: 80 m năm 2015 chỉ còn 8 cột kiểm tra được; có số 0 sai và giá trị điền bù phải lọc. Khóa giá trị cột đo từ 2015.
+- Dở dang / bước tiếp: T51, T52 chưa duyệt (Director chưa đọc diff), không chạy đo thời gian T52; Leader cập nhật ROADMAP, viết contract H0.
+- Mở chat tiếp: /role leader H0
+
 ## 2026-12-24 13:16 — leader — T48, T50 DONE; T51 (R2c) và T52 (script đo thời gian) qa PASS, chờ Director
 - Làm được: merge T48 (`eb3549a`), T50 (`e90f531`), selftest 16/16 exit 0 sau merge. T51 (`58b0bfa`, chưa merge): `08`, `11`, `22`, `28` chạy được trạm mới, pilot giữ nguyên ở phần so được. T52 (`0aa8f55`, chưa merge): `36_time_training.py`, trọng số trùng từng bit với `run_nn`.
 - Quyết định: chưa có quyết định mới. Director cần xác nhận 3 cách hiểu phương pháp của T51 (DM có khoảng trống, biên một phía, hiệu chuẩn trượt chỉ cho mô hình từng trạm).

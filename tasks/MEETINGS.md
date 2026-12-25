@@ -47,7 +47,8 @@ Meetings M01–M08 (2026-11-09 → 2026-11-15) were held before the kit with thr
   - cost (worker, estimates, without qa): H0 1 h, H1 2 h, H2 1 h, H3 1 h of agent time; T4 5-35 h (H1), 1-5 h (H2), about 8 h (H3).
   - objective (evidence in this entry): measured main claims; look-ahead and artificial momentum of SEA-WTK avoided in H1; about 123,000 training origins; 8 correlated test masts, one test year, no offshore, no NWP, power calculated. Judgement only: pretraining helps Mamba; the committee prefers measured data; all tiers fit one paper; 14-day blocks.
   - director recommendation: H, with one pre-registration for H1-H3 written before any model run, including the wording if Mamba only ties.
-- decision (User): pending   | status: DECISION_PENDING
+- decision (User): option H as in the final text above ("for now, settle on that"), 2026-12-26   | status: DECIDED
+- action items (Leader contracts, not written yet): H0 mast cleaning, EDA and feasibility table; ROADMAP stages for H0-H3; then loader and split; pre-registration of H1-H3 before any model run
 
 ## M34 — 2026-12-23 — What the redesign takes from the 8-site pilot, and what is deleted
 - trigger: the User asks for a meeting: take what is useful from the old project, delete what is not used, then start the next work. It touches the freeze decisions of 2026-12-18 and 2026-12-21 (`pilot_8site/` read-only, tag `pilot-8site`).
